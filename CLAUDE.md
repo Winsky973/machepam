@@ -13,8 +13,8 @@ Une V1 tourne sur https://machepam-zeta.vercel.app/. Le projet **s'élargit** ve
 Elles passent avant la rapidité, l'esthétique et la conversion. Celles marquées ⚠ ne sont pas encore respectées par le code actuel : la feuille de route les corrige.
 
 1. **Aucune adresse exacte.** Il n'existe aucun champ adresse, latitude/longitude ou carte de position. La localisation publique est : département, commune, quartier (texte court).
-2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. ⚠ Aucun test ne le vérifie encore.
-3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.** ⚠ Tant que la migration `fermer_profils_whatsapp` n'est pas appliquée en production, `profils.whatsapp` reste lisible par tous.
+2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. Réglages dans [src/lib/compression.ts](src/lib/compression.ts), vérifiés par `e2e/exif.spec.ts`.
+3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.**
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
    - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
@@ -230,9 +230,9 @@ NATCASH_MERCHANT_ID= / NATCASH_SECRET= / NATCASH_MODE=sandbox        # V1
 Chaque phase part du code existant et garde le site en ligne fonctionnel.
 
 1. **Sécurité et fondations**
-   - Sortir le WhatsApp dans `contacts_vendeur`, créer la fonction `contact_vendeur` et la route `kontak/[id]` (redirection serveur, connexion exigée, journal, limite de débit).
+   - Sortir le WhatsApp dans `contacts_vendeur`, créer la fonction `contact_vendeur` et la route `kontak/[id]` (redirection serveur, connexion exigée, journal, limite de débit) (fait).
    - Passer de `schema.sql` aux migrations (fait).
-   - Ajouter Zod, `typecheck`, Vitest, Playwright, et un test « pas d'EXIF ».
+   - Ajouter Zod, `typecheck`, Vitest, Playwright, et un test « pas d'EXIF » (fait).
 2. **Comptes**
    - Email d'abord : envoi par Resend (offre gratuite) avec un nom de domaine (~12 $ par an), pour lever la limite de 2 emails par heure ; suppression du compte en libre-service.
    - Code par WhatsApp ensuite, quand il y aura un budget : compte WhatsApp Business vérifié chez Meta et Twilio. Il vérifie aussi le numéro WhatsApp du vendeur.
