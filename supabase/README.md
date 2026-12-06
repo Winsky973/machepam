@@ -9,7 +9,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261206000000_etat_initial.sql` | Profils, annonces, recherche sans accents, RLS, GRANT, bucket `foto` (ancien `schema.sql`) | Appliquée le 6 décembre 2026 |
 | `20261206010000_contacts_vendeur.sql` | Table `contacts_vendeur` (numéro WhatsApp lisible par son seul propriétaire), copie des numéros, pont temporaire depuis `profils.whatsapp` | Appliquée le 6 décembre 2026 |
 | `20261206020000_contact_vendeur.sql` | Journal `evenements_contact` (fermé à l'API) et fonction `contact_vendeur(annonce)` : connexion exigée, 30 contacts par heure, journal, renvoie le numéro | Appliquée le 6 décembre 2026 |
-| `20261206030000_fermer_profils_whatsapp.sql` | Suppression de `profils.whatsapp` et du pont, lecture publique de `profils` limitée à `id`, `nom`, `cree_le` | **À appliquer après le déploiement** du code de la phase 1 (étape 6) |
+| `20261206030000_fermer_profils_whatsapp.sql` | Suppression de `profils.whatsapp` et du pont, lecture publique de `profils` limitée à `id`, `nom`, `cree_le` | Appliquée le 6 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 

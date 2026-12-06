@@ -3,6 +3,7 @@
 import imageCompression from "browser-image-compression";
 import { useEffect, useRef, useState } from "react";
 import { urlPhoto } from "@/lib/format";
+import { OPTIONS_GRANDE, OPTIONS_MINIATURE } from "@/lib/compression";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseNavigateur } from "@/lib/supabase/client";
 
@@ -50,18 +51,9 @@ export default function SelecteurPhotos({
       choisis.map(async (fichier) => {
         try {
           const [grande, petite] = await Promise.all([
-            imageCompression(fichier, {
-              maxWidthOrHeight: 1280,
-              maxSizeMB: 0.35,
-              fileType: "image/webp",
-              useWebWorker: true,
-            }),
-            imageCompression(fichier, {
-              maxWidthOrHeight: 400,
-              maxSizeMB: 0.04,
-              fileType: "image/webp",
-              useWebWorker: true,
-            }),
+            // Réencodage WebP : retire EXIF et GPS (règle 2, voir @/lib/compression)
+            imageCompression(fichier, { ...OPTIONS_GRANDE }),
+            imageCompression(fichier, { ...OPTIONS_MINIATURE }),
           ]);
           const chemin = `${dossier}/${crypto.randomUUID()}.webp`;
           const options = { contentType: "image/webp", cacheControl: "31536000" };
