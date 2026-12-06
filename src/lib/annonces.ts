@@ -1,0 +1,99 @@
+import { cacheLife, cacheTag } from "next/cache";
+import type { Devise } from "./format";
+import { supabasePublic } from "./supabase/public";
+
+export type Annonce = {
+  id: string;
+  vendeur_id: string;
+  titre: string;
+  description: string;
+  prix: number;
+  devise: Devise;
+  categorie: string;
+  departement: string;
+  commune: string;
+  photos: string[];
+  statut: "aktif" | "vann";
+  cree_le: string;
+};
+
+export type AnnonceAvecVendeur = Annonce & {
+  vendeur: { nom: string; whatsapp: string | null } | null;
+};
+
+export const COLONNES =
+  "id,vendeur_id,titre,description,prix,devise,categorie,departement,commune,photos,statut,cree_le";
+
+export const PAR_PAGE = 24;
+export const TAG_ANNONCES = "annonces";
+
+export type Filtres = {
+  q?: string;
+  kat?: string;
+  dep?: string;
+  min?: number; // en gourdes
+  max?: number; // en gourdes
+};
+
+// Même normalisation que la colonne "recherche" en base : minuscules, sans accents.
+function normaliser(texte: string) {
+  return texte
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+}
+
+// % et _ sont des jokers dans ILIKE : on les neutralise dans le texte saisi.
+function echapperLike(texte: string) {
+  return texte.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+// PostgREST renvoie parfois les "numeric" en texte.
+function versAnnonce<T extends { prix: unknown }>(ligne: T) {
+  return { ...ligne, prix: Number(ligne.prix) };
+}
+
+// Liste publique, mise en cache quelques minutes et invalidée à chaque publication.
+export async function rechercherAnnonces(filtres: Filtres, page: number) {
+  "use cache";
+  cacheTag(TAG_ANNONCES);
+  cacheLife("minutes");
+
+  let requete = supabasePublic()
+    .from("annonces")
+    .select(COLONNES, { count: "exact" })
+    .eq("statut", "aktif");
+
+  if (filtres.q) requete = requete.ilike("recherche", `%${echapperLike(normaliser(filtres.q))}%`);
+  if (filtres.kat) requete = requete.eq("categorie", filtres.kat);
+  if (filtres.dep) requete = requete.eq("departement", filtres.dep);
+  if (filtres.min !== undefined) requete = requete.gte("prix_htg", filtres.min);
+  if (filtres.max !== undefined) requete = requete.lte("prix_htg", filtres.max);
+
+  const debut = (page - 1) * PAR_PAGE;
+  const { data, count, error } = await requete
+    .order("cree_le", { ascending: false })
+    .range(debut, debut + PAR_PAGE - 1);
+
+  if (error) throw new Error(`Lecture des annonces impossible : ${error.message}`);
+  return { annonces: (data ?? []).map(versAnnonce) as Annonce[], total: count ?? 0 };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function trouverAnnonce(id: string) {
+  "use cache";
+  cacheTag(TAG_ANNONCES);
+  cacheLife("minutes");
+
+  if (!UUID.test(id)) return null;
+  const { data, error } = await supabasePublic()
+    .from("annonces")
+    .select(`${COLONNES},vendeur:profils(nom,whatsapp)`)
+    .eq("id", id)
+    .eq("statut", "aktif")
+    .maybeSingle();
+
+  if (error) throw new Error(`Lecture de l'annonce impossible : ${error.message}`);
+  return data ? (versAnnonce(data) as unknown as AnnonceAvecVendeur) : null;
+}

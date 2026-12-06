@@ -1,0 +1,136 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { dekonekte } from "@/app/auth/actions";
+import { classeBoutonPrincipal } from "@/components/Champ";
+import { COLONNES, type Annonce } from "@/lib/annonces";
+import { exigerConnexion, getProfil } from "@/lib/auth";
+import { formatDate, formatPrix, urlPhoto } from "@/lib/format";
+import { trouverCategorie } from "@/lib/haiti";
+import { cheminMiniature } from "@/lib/photos";
+import { supabaseServeur } from "@/lib/supabase/server";
+import { changerStatut } from "./actions";
+import BoutonSupprimer from "./BoutonSupprimer";
+
+export const metadata = { title: "Kont mwen · MachePam" };
+
+const bouton =
+  "flex h-11 items-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu";
+
+export default function AnonsMwen() {
+  return (
+    <main
+      id="kontni"
+      className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-8 sm:py-10"
+    >
+      <Suspense fallback={<div className="h-96 rounded-card bg-surface-strong" />}>
+        <Contenu />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Contenu() {
+  const utilisateur = await exigerConnexion("/anons-mwen");
+  const supabase = await supabaseServeur();
+  const [profil, { data }] = await Promise.all([
+    getProfil(utilisateur.id),
+    supabase
+      .from("annonces")
+      .select(COLONNES)
+      .eq("vendeur_id", utilisateur.id)
+      .order("cree_le", { ascending: false }),
+  ]);
+  const annonces = (data ?? []).map((a) => ({ ...a, prix: Number(a.prix) })) as Annonce[];
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold">Kont mwen</h1>
+          <p className="mt-1 break-words text-sm text-muted">
+            {profil?.nom || utilisateur.email}
+            {profil?.whatsapp && <> · WhatsApp +{profil.whatsapp}</>}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <Link href="/pwofil" className={bouton}>
+            Modifye pwofil
+          </Link>
+          <form action={dekonekte}>
+            <button type="submit" className={bouton}>
+              Dekonekte
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <h2 className="mt-8 text-lg font-semibold">
+        Anons mwen yo <span className="font-normal text-muted tabular-nums">({annonces.length})</span>
+      </h2>
+
+      {annonces.length === 0 ? (
+        <div className="mt-4 rounded-card bg-surface-soft p-8 text-center">
+          <p className="font-semibold">Ou poko gen okenn anons.</p>
+          <Link href="/mete-anons" className={`${classeBoutonPrincipal} mx-auto mt-4 w-fit`}>
+            Mete premye anons ou
+          </Link>
+        </div>
+      ) : (
+        <ul className="mt-4 divide-y divide-hairline">
+          {annonces.map((a) => (
+            <li key={a.id} className="flex gap-3 py-4">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-btn bg-surface-strong sm:h-24 sm:w-24">
+                {a.photos[0] ? (
+                  <Image
+                    src={urlPhoto(cheminMiniature(a.photos[0]))}
+                    alt=""
+                    width={96}
+                    height={96}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
+                    {trouverCategorie(a.categorie)?.icone ?? "📦"}
+                  </span>
+                )}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="line-clamp-2 break-words font-semibold">{a.titre}</p>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      a.statut === "aktif" ? "bg-bleu/10 text-bleu" : "bg-surface-strong text-muted"
+                    }`}
+                  >
+                    {a.statut === "aktif" ? "An liy" : "Vann"}
+                  </span>
+                </div>
+                <p className="text-sm text-muted">
+                  <span className="tabular-nums">{formatPrix(a.prix, a.devise)}</span> · {formatDate(a.cree_le)}
+                </p>
+                <div className="-ml-3 mt-1 flex flex-wrap items-center">
+                  {a.statut === "aktif" && (
+                    <Link href={`/anons/${a.id}`} className={bouton}>
+                      Wè
+                    </Link>
+                  )}
+                  <Link href={`/anons-mwen/${a.id}/modifye`} className={bouton}>
+                    Modifye
+                  </Link>
+                  <form action={changerStatut.bind(null, a.id, a.statut === "aktif" ? "vann" : "aktif")}>
+                    <button type="submit" className={bouton}>
+                      {a.statut === "aktif" ? "Make l vann" : "Remete l an vant"}
+                    </button>
+                  </form>
+                  <BoutonSupprimer id={a.id} titre={a.titre} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

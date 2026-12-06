@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { getUtilisateur } from "@/lib/auth";
+
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu";
+const lienSecondaire = `flex h-11 items-center rounded-full px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong ${focus}`;
+
+export default function Header() {
+  return (
+    <header className="sticky top-0 z-20 border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-[max(1rem,env(safe-area-inset-left))] sm:h-20 sm:px-6">
+        <Link
+          href="/"
+          translate="no"
+          aria-label="MachePam, akèy"
+          className={`flex h-11 shrink-0 items-center rounded-btn text-xl font-bold sm:text-2xl tracking-tight ${focus}`}
+        >
+          <span className="text-bleu">Mache</span>
+          <span className="text-wouj">Pam</span>
+        </Link>
+        <nav aria-label="Kont" className="flex items-center gap-1 sm:gap-2">
+          {/* Lit la session : affiché juste après le reste de l'en-tête */}
+          <Suspense fallback={<span className="h-11 w-20" />}>
+            <LienCompte />
+          </Suspense>
+          <Link
+            href="/mete-anons"
+            className={`flex h-11 items-center gap-1.5 rounded-full border border-hairline px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong ${focus}`}
+          >
+            <span aria-hidden="true" className="text-lg leading-none">
+              +
+            </span>
+            <span className="sm:hidden">Pibliye</span>
+            <span className="hidden sm:inline">Mete yon anons</span>
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+// Mobile : icône seule (texte lu par les lecteurs d'écran) ; grand écran : texte.
+async function LienCompte() {
+  const utilisateur = await getUtilisateur();
+  const libelle = utilisateur ? "Kont mwen" : "Konekte";
+  return (
+    <Link href={utilisateur ? "/anons-mwen" : "/konekte"} className={`${lienSecondaire} min-w-11 justify-center`}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-6 w-6 sm:hidden"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+      </svg>
+      <span className="sr-only sm:not-sr-only">{libelle}</span>
+    </Link>
+  );
+}

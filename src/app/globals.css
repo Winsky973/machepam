@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/*
+  Système visuel de MachePam : style « marketplace chaleureuse » (inspiré du
+  DESIGN.md Airbnb de awesome-design-md), avec les couleurs du drapeau haïtien.
+  Règles : une seule couleur d'action (wouj), fond blanc, formes arrondies,
+  une seule ombre (au survol), la photo porte la page.
+*/
+@theme inline {
+  /* Marque */
+  --color-bleu: #00209f; /* logo, éléments actifs */
+  --color-wouj: #d21034; /* SEULE couleur d'action : boutons, recherche */
+  --color-wouj-active: #a80c29;
+
+  /* Texte */
+  --color-ink: #222222;
+  --color-body: #3f3f3f;
+  --color-muted: #6a6a6a;
+
+  /* Surfaces et traits */
+  --color-canvas: #ffffff;
+  --color-surface-soft: #f7f7f7;
+  --color-surface-strong: #f2f2f2;
+  --color-hairline: #dddddd;
+
+  /* Rayons */
+  --radius-btn: 8px;
+  --radius-card: 14px;
+
+  /* L'unique ombre du système */
+  --shadow-float: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0,
+    rgba(0, 0, 0, 0.1) 0 4px 8px 0;
+
+  --font-sans: var(--font-inter), -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+}
+
+html {
+  color-scheme: light;
+  /* L'en-tête collant ne doit pas cacher l'élément ciblé (ancre, focus clavier) */
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Effet « élastique » supprimé seulement à la souris : on garde le tirer-pour-rafraîchir sur mobile */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Mobile : pas de délai de double-tap, pas de flash bleu Android au toucher */
+a,
+button,
+input,
+select,
+label,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Menus déroulants natifs : couleurs explicites (sinon liste sombre sous Windows en mode sombre) */
+select,
+option {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Bande défilante horizontale sans barre visible (le contenu coupé suffit à indiquer le défilement) */
+.sans-barre {
+  scrollbar-width: none;
+}
+.sans-barre::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respecter le réglage « réduire les animations » du téléphone / de l'ordinateur */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

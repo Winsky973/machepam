@@ -1,0 +1,165 @@
+"use client";
+
+import imageCompression from "browser-image-compression";
+import { useEffect, useRef, useState } from "react";
+import { urlPhoto } from "@/lib/format";
+import { cheminMiniature } from "@/lib/photos";
+import { supabaseNavigateur } from "@/lib/supabase/client";
+
+const MAX_PHOTOS = 5;
+
+// dejaPubliee : photo enregistrée sur l'annonce. On ne la supprime pas du stockage ici :
+// c'est le serveur qui le fait après l'enregistrement (si le vendeur abandonne, rien n'est perdu).
+type Photo = { chemin: string; apercu: string; dejaPubliee: boolean };
+
+// Compresse sur le téléphone (économise les données), puis envoie directement à Supabase Storage.
+export default function SelecteurPhotos({
+  dossier,
+  initiales = [],
+  erreur,
+  onEnvoiEnCours,
+}: {
+  dossier: string; // id de l'utilisateur
+  initiales?: string[]; // photos déjà publiées (modification d'annonce)
+  erreur?: string;
+  onEnvoiEnCours: (enCours: boolean) => void;
+}) {
+  const [photos, setPhotos] = useState<Photo[]>(() =>
+    initiales.map((chemin) => ({ chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: true })),
+  );
+  const [enCours, setEnCours] = useState(0);
+  const [message, setMessage] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  // Prévient le formulaire tant qu'au moins une photo est en cours d'envoi
+  useEffect(() => onEnvoiEnCours(enCours > 0), [enCours, onEnvoiEnCours]);
+
+  async function ajouter(fichiers: FileList | null) {
+    if (!fichiers?.length) return;
+    const place = MAX_PHOTOS - photos.length - enCours;
+    const choisis = Array.from(fichiers).slice(0, place);
+    if (fichiers.length > place) setMessage(`${MAX_PHOTOS} foto maksimòm.`);
+    else setMessage("");
+    if (input.current) input.current.value = "";
+    if (!choisis.length) return;
+
+    setEnCours((n) => n + choisis.length);
+    const supabase = supabaseNavigateur();
+
+    await Promise.all(
+      choisis.map(async (fichier) => {
+        try {
+          const [grande, petite] = await Promise.all([
+            imageCompression(fichier, {
+              maxWidthOrHeight: 1280,
+              maxSizeMB: 0.35,
+              fileType: "image/webp",
+              useWebWorker: true,
+            }),
+            imageCompression(fichier, {
+              maxWidthOrHeight: 400,
+              maxSizeMB: 0.04,
+              fileType: "image/webp",
+              useWebWorker: true,
+            }),
+          ]);
+          const chemin = `${dossier}/${crypto.randomUUID()}.webp`;
+          const options = { contentType: "image/webp", cacheControl: "31536000" };
+          const [r1, r2] = await Promise.all([
+            supabase.storage.from("foto").upload(chemin, grande, options),
+            supabase.storage.from("foto").upload(cheminMiniature(chemin), petite, options),
+          ]);
+          if (r1.error || r2.error) throw r1.error ?? r2.error;
+          setPhotos((p) => [...p, { chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: false }]);
+        } catch {
+          setMessage("Yon foto pa rive monte. Verifye koneksyon ou epi eseye ankò.");
+        } finally {
+          setEnCours((n) => n - 1);
+        }
+      }),
+    );
+  }
+
+  async function retirer(photo: Photo) {
+    setPhotos((p) => p.filter((x) => x.chemin !== photo.chemin));
+    // Photo envoyée pendant cette session et jamais enregistrée : on peut l'effacer tout de suite
+    if (!photo.dejaPubliee) {
+      await supabaseNavigateur()
+        .storage.from("foto")
+        .remove([photo.chemin, cheminMiniature(photo.chemin)]);
+    }
+  }
+
+  function mettrePrincipale(chemin: string) {
+    setPhotos((p) => [...p.filter((x) => x.chemin === chemin), ...p.filter((x) => x.chemin !== chemin)]);
+  }
+
+  const plein = photos.length + enCours >= MAX_PHOTOS;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span id="photos-label" className="text-sm font-semibold">
+        Foto <span className="font-normal text-muted">({photos.length}/{MAX_PHOTOS}, touche ★ pou chwazi foto prensipal la)</span>
+      </span>
+      {photos.map((p) => (
+        <input key={p.chemin} type="hidden" name="photos" value={p.chemin} />
+      ))}
+      <ul aria-labelledby="photos-label" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {photos.map((p, i) => (
+          <li key={p.chemin} className="relative aspect-square overflow-hidden rounded-btn bg-surface-strong">
+            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, déjà compressé */}
+            <img src={p.apercu} alt={`Foto ${i + 1}`} width={400} height={400} className="h-full w-full object-cover" />
+            {i === 0 ? (
+              <span className="absolute bottom-1 left-1 rounded-full bg-bleu px-2 py-0.5 text-[11px] font-semibold text-white">
+                Prensipal
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => mettrePrincipale(p.chemin)}
+                aria-label={`Fè foto ${i + 1} vin foto prensipal`}
+                className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/90 text-base shadow-float hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu"
+              >
+                <span aria-hidden="true">★</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => retirer(p)}
+              aria-label={`Retire foto ${i + 1}`}
+              className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-ink/80 text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </li>
+        ))}
+        {Array.from({ length: enCours }, (_, i) => (
+          <li key={`c${i}`} className="flex aspect-square items-center justify-center rounded-btn bg-surface-strong text-xs text-muted motion-safe:animate-pulse">
+            Ap monte…
+          </li>
+        ))}
+        {!plein && (
+          <li>
+            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-btn border-2 border-dashed border-hairline text-sm text-muted transition-colors hover:border-ink hover:text-ink focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink">
+              <span aria-hidden="true" className="text-2xl">
+                📷
+              </span>
+              Ajoute
+              <input
+                ref={input}
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => ajouter(e.target.files)}
+              />
+            </label>
+          </li>
+        )}
+      </ul>
+      <p aria-live="polite" className="text-sm text-wouj empty:hidden">
+        {erreur ?? message}
+      </p>
+    </div>
+  );
+}
