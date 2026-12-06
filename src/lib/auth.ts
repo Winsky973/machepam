@@ -23,14 +23,15 @@ export async function exigerConnexion(retour: string): Promise<Utilisateur> {
   return utilisateur;
 }
 
+// Profil du compte connecté : son nom (public) et son numéro WhatsApp, lu dans
+// contacts_vendeur où la RLS ne le montre qu'à son propriétaire.
 export async function getProfil(id: string): Promise<Profil | null> {
   const supabase = await supabaseServeur();
-  const { data } = await supabase
-    .from("profils")
-    .select("id,nom,whatsapp")
-    .eq("id", id)
-    .maybeSingle();
-  return data;
+  const [{ data: profil }, { data: contact }] = await Promise.all([
+    supabase.from("profils").select("id,nom").eq("id", id).maybeSingle(),
+    supabase.from("contacts_vendeur").select("whatsapp").eq("utilisateur_id", id).maybeSingle(),
+  ]);
+  return profil ? { ...profil, whatsapp: contact?.whatsapp ?? null } : null;
 }
 
 // N'accepte qu'un chemin interne (évite les redirections vers un autre site).

@@ -14,7 +14,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 
 1. **Aucune adresse exacte.** Il n'existe aucun champ adresse, latitude/longitude ou carte de position. La localisation publique est : département, commune, quartier (texte court).
 2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. ⚠ Aucun test ne le vérifie encore.
-3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.** ⚠ Aujourd'hui, `profils.whatsapp` est lisible par tous et le lien `wa.me` est dans la page.
+3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.** ⚠ Tant que la migration `fermer_profils_whatsapp` n'est pas appliquée en production, `profils.whatsapp` reste lisible par tous.
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
    - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
@@ -77,7 +77,8 @@ src/
   proxy.ts                      # remplace middleware.ts (Next 16) : session + pages privées
   app/
     page.tsx                    # accueil : recherche, catégories, résultats paginés
-    anons/[id]/page.tsx         # fiche annonce + bouton WhatsApp
+    anons/[id]/page.tsx         # fiche annonce, bouton vers /kontak/[id]
+    kontak/[id]/route.ts        # contact : contact_vendeur() puis 302 vers wa.me
     mete-anons/                 # publier (FormAnnonce, SelecteurPhotos, actions)
     anons-mwen/                 # mes annonces ; [id]/modifye pour modifier
     konekte/, auth/callback/    # connexion par lien magique
@@ -116,7 +117,8 @@ Conventions pour ce qui s'ajoute :
 
 ### Aujourd'hui
 
-- `profils` contient `id`, `nom` et `whatsapp`. Il est créé par un trigger à l'inscription.
+- `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
+- `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
 - `annonces` :
   - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
   - `photos text[]` (5 au plus), `statut` (`aktif` ou `vann`) ;

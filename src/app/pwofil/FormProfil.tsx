@@ -36,7 +36,7 @@ export default function FormProfil({
       <Champ
         id="whatsapp"
         label="Nimewo WhatsApp"
-        aide="Achtè yo ap kontakte w sou nimewo sa a. Li parèt sou anons ou yo."
+        aide="Achtè ki konekte yo ap kontakte w sou nimewo sa a. Li pa parèt sou anons ou yo."
         erreur={e.whatsapp}
       >
         <input

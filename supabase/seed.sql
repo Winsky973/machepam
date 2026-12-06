@@ -30,8 +30,11 @@ insert into auth.users (
 );
 
 update public.profils
-set nom = 'Vandè Demo', whatsapp = '50900000000' -- numéro fictif
+set nom = 'Vandè Demo'
 where id = '11111111-1111-1111-1111-111111111111';
+
+insert into public.contacts_vendeur (utilisateur_id, whatsapp)
+values ('11111111-1111-1111-1111-111111111111', '50900000000'); -- numéro fictif
 
 -- Quelques annonces sans photo (les slugs viennent de src/lib/haiti.ts)
 insert into public.annonces (vendeur_id, titre, description, prix, devise, categorie, departement, commune)
