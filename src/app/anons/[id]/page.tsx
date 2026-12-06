@@ -4,10 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { trouverAnnonce } from "@/lib/annonces";
-import { formatDate, formatPrix, lienWhatsApp, urlPhoto } from "@/lib/format";
+import { formatDate, formatPrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement } from "@/lib/haiti";
+import { cheminKontak } from "@/lib/kontak";
 
 type Props = { params: Promise<{ id: string }> };
+type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const annonce = await trouverAnnonce((await params).id);
@@ -23,12 +25,15 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 // La page n'attend pas params elle-même : l'enveloppe s'affiche tout de suite,
 // le contenu de l'annonce arrive dans la zone <Suspense>.
-export default function PageAnnonce({ params }: Props) {
+export default function PageAnnonce({ params, searchParams }: PropsPage) {
   return (
     <main
       id="kontni"
       className="mx-auto w-full max-w-[1080px] flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-4 sm:px-6 sm:pt-6"
     >
+      <Suspense fallback={null}>
+        <AvisKontak searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<Squelette />}>
         <Contenu params={params} />
       </Suspense>
@@ -49,12 +54,31 @@ function Squelette() {
   );
 }
 
-function BoutonWhatsApp({ href, className = "" }: { href: string; className?: string }) {
+// Retour de /kontak/[id] quand WhatsApp n'a pas pu s'ouvrir (?kontak=…)
+const AVIS_KONTAK: Record<string, string> = {
+  limit: "Ou kontakte twòp vandè nan yon èdtan. Tann yon ti tan epi eseye ankò.",
+  "san-nimewo": "Vandè sa a poko mete nimewo WhatsApp li. Eseye ankò pita.",
+  ere: "Nou pa t rive louvri WhatsApp. Eseye ankò.",
+};
+
+async function AvisKontak({ searchParams }: Pick<PropsPage, "searchParams">) {
+  const { kontak } = await searchParams;
+  const avis = typeof kontak === "string" ? AVIS_KONTAK[kontak] : undefined;
+  if (!avis) return null;
+  return (
+    <p role="alert" className="mb-4 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+      {avis}
+    </p>
+  );
+}
+
+// Lien vers le Route Handler : le numéro du vendeur n'est jamais dans la page.
+// Un simple <a> (pas de <Link>) : aucun préchargement, chaque clic est un vrai contact.
+function BoutonWhatsApp({ id, className = "" }: { id: string; className?: string }) {
   return (
     <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={cheminKontak(id)}
+      rel="nofollow"
       className={`flex h-12 items-center justify-center rounded-btn bg-wouj px-5 font-medium text-white transition-colors hover:bg-wouj-active active:bg-wouj-active ${focus} ${className}`}
     >
       Kontakte sou WhatsApp
@@ -71,7 +95,6 @@ async function Contenu({ params }: Props) {
   const lieu = [annonce.commune, departement?.nom].filter(Boolean).join(", ");
   const prix = formatPrix(annonce.prix, annonce.devise);
   const vendeur = annonce.vendeur?.nom || "Vandè";
-  const whatsapp = annonce.vendeur?.whatsapp ? lienWhatsApp(annonce.vendeur.whatsapp, annonce.titre) : null;
 
   return (
     <>
@@ -114,7 +137,7 @@ async function Contenu({ params }: Props) {
             <div className="min-w-0">
               <p className="break-words font-semibold">Vandè : {vendeur}</p>
               <p className="text-sm text-muted">
-                {whatsapp ? "Kontak dirèk sou WhatsApp" : "Vandè a poko mete nimewo WhatsApp li"}
+                Kontak dirèk sou WhatsApp
               </p>
             </div>
           </div>
@@ -150,32 +173,24 @@ async function Contenu({ params }: Props) {
           <div className="sticky top-28 rounded-card border border-hairline p-6 shadow-float">
             <p className="text-[22px] font-semibold tabular-nums">{prix}</p>
             <p className="mt-1 text-sm text-muted">{lieu}</p>
-            {whatsapp ? (
-              <>
-                <BoutonWhatsApp href={whatsapp} className="mt-5" />
-                <p className="mt-3 text-center text-xs text-muted">
-                  Mesaj la ap gen tit anons lan ladan l deja.
-                </p>
-              </>
-            ) : (
-              <p className="mt-5 text-sm text-muted">Pa gen kontak disponib pou kounye a.</p>
-            )}
+            <BoutonWhatsApp id={annonce.id} className="mt-5" />
+            <p className="mt-3 text-center text-xs text-muted">
+              Mesaj la ap gen tit anons lan ladan l deja.
+            </p>
           </div>
         </aside>
       </div>
 
       {/* Mobile : barre d'action collée en bas de l'écran tant qu'on lit l'annonce */}
-      {whatsapp && (
-        <div className="sticky bottom-0 z-10 -mx-[max(1rem,env(safe-area-inset-left))] mt-8 border-t border-hairline bg-canvas/95 px-[max(1rem,env(safe-area-inset-left))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold tabular-nums">{prix}</p>
-              <p className="truncate text-xs text-muted">{lieu}</p>
-            </div>
-            <BoutonWhatsApp href={whatsapp} className="shrink-0" />
+      <div className="sticky bottom-0 z-10 -mx-[max(1rem,env(safe-area-inset-left))] mt-8 border-t border-hairline bg-canvas/95 px-[max(1rem,env(safe-area-inset-left))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold tabular-nums">{prix}</p>
+            <p className="truncate text-xs text-muted">{lieu}</p>
           </div>
+          <BoutonWhatsApp id={annonce.id} className="shrink-0" />
         </div>
-      )}
+      </div>
     </>
   );
 }

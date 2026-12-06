@@ -18,7 +18,8 @@ export type Annonce = {
 };
 
 export type AnnonceAvecVendeur = Annonce & {
-  vendeur: { nom: string; whatsapp: string | null } | null;
+  // Jamais le numéro WhatsApp : il ne sort que par /kontak/[id]
+  vendeur: { nom: string } | null;
 };
 
 export const COLONNES =
@@ -89,7 +90,7 @@ export async function trouverAnnonce(id: string) {
   if (!UUID.test(id)) return null;
   const { data, error } = await supabasePublic()
     .from("annonces")
-    .select(`${COLONNES},vendeur:profils(nom,whatsapp)`)
+    .select(`${COLONNES},vendeur:profils(nom)`)
     .eq("id", id)
     .eq("statut", "aktif")
     .maybeSingle();

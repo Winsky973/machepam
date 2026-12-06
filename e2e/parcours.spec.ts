@@ -38,4 +38,20 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   await expect(page).toHaveURL(/\/anons\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Konsèy sekirite" })).toBeVisible();
+
+  // Règle 3 : le bouton passe par /kontak/[id], le numéro n'est nulle part dans le HTML
+  const id = page.url().split("/anons/")[1];
+  const bouton = page.getByRole("link", { name: "Kontakte sou WhatsApp" }).first();
+  await expect(bouton).toHaveAttribute("href", `/kontak/${id}`);
+  const html = await (await page.request.get(`/anons/${id}`)).text();
+  expect(html).not.toMatch(/wa\.me|whatsapp"\s*:/i);
+});
+
+test("la fiche explique un contact refusé", async ({ page }) => {
+  await page.goto("/");
+  const carte = page.locator('a[href^="/anons/"]').first();
+  test.skip((await carte.count()) === 0, "Aucune annonce en ligne pour l'instant");
+  const href = await carte.getAttribute("href");
+  await page.goto(`${href}?kontak=limit`);
+  await expect(page.getByRole("alert").filter({ hasText: "twòp vandè" })).toBeVisible();
 });
