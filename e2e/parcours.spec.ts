@@ -11,10 +11,19 @@ test("l'accueil s'affiche avec la recherche et les catégories", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("lang", "ht");
 });
 
-test("Konekte propose la connexion par email", async ({ page }) => {
+test("Konekte propose le code par email, WhatsApp plus tard", async ({ page }) => {
   await page.goto("/konekte");
-  await expect(page.getByRole("heading", { name: "Konekte sou MachePam" })).toBeVisible();
-  await expect(page.getByLabel("Imèl ou")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Byenveni sou MachePam" })).toBeVisible();
+  await expect(page.getByLabel("Imèl")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Voye kòd la" })).toBeVisible();
+  await expect(page.getByText("Ap vini byento")).toBeVisible();
+});
+
+test("Konekte refuse une adresse invalide sans rien envoyer", async ({ page }) => {
+  await page.goto("/konekte");
+  await page.getByLabel("Imèl").fill("pa-bon@");
+  await page.getByRole("button", { name: "Voye kòd la" }).click();
+  await expect(page.getByText("Imèl sa a pa bon")).toBeVisible();
 });
 
 test("une page privée renvoie vers Konekte sans session", async ({ page }) => {
