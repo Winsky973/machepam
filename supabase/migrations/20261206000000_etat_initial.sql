@@ -1,7 +1,12 @@
 -- =====================================================================
--- MachePam : schéma de la base de données (Supabase / PostgreSQL)
--- À exécuter une fois dans Supabase : SQL Editor → New query → coller → Run.
--- Le script peut être relancé sans danger (il ne supprime aucune donnée).
+-- MachePam · Migration 1 : état initial de la base (Supabase / PostgreSQL)
+--
+-- DÉJÀ APPLIQUÉE EN PRODUCTION (6 décembre 2026) : ne pas la relancer sur
+-- la base en ligne. Elle décrit la base telle qu'elle est, pour pouvoir
+-- recréer une base neuve (locale ou de test) en appliquant les migrations
+-- dans l'ordre. Ancien nom du fichier : supabase/schema.sql.
+--
+-- Le script reste idempotent : relancé par erreur, il ne supprime aucune donnée.
 -- =====================================================================
 
 -- ---------- Recherche sans accents (telefon = telefòn) ----------
