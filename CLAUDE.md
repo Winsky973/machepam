@@ -52,7 +52,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Lien magique par email (2 emails/heure) | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
 | Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
-| Tests | Aucun | Vitest (unitaires), Playwright (mobile, Slow 3G), tests RLS en SQL |
+| Tests | Vitest (unitaires), Playwright (mobile, Slow 3G, lecture seule) | Idem, plus des tests RLS en SQL |
 | Hébergement | Vercel, production sur `main` | Idem, prévisualisation par branche |
 
 Gestionnaire de paquets : **npm** (il y a un `package-lock.json`, pas pnpm).
@@ -65,9 +65,10 @@ npm run build    # obligatoire avant un commit : détecte les erreurs de préren
 npm run lint
 npm run typecheck   # tsc --noEmit
 npm test            # Vitest : tests unitaires src/**/*.test.ts (fonctions pures, sans base ni navigateur)
+npm run test:e2e    # Playwright : parcours e2e/*.spec.ts sur téléphone en Slow 3G (build de production, port 3100)
 ```
 
-À ajouter avec la phase 1 : `test:e2e` (Playwright). Le schéma Supabase s'applique encore à la main dans l'éditeur SQL. Pas de Supabase local tant que Docker n'est pas en place.
+Les tests Playwright lisent la base en ligne : ils ne doivent **jamais** y écrire (ni connexion, ni publication). Le schéma Supabase s'applique encore à la main dans l'éditeur SQL. Pas de Supabase local tant que Docker n'est pas en place.
 
 ## Structure actuelle
 
