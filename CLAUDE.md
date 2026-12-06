@@ -1,0 +1,249 @@
+@AGENTS.md
+
+# MachePam
+
+Place de marché d'occasion pour Haïti, en kreyòl d'abord. Les annonces sont structurées et cherchables (catégorie, prix, zone) ; la vente se conclut sur WhatsApp. MachePam ne gère jamais l'argent d'une transaction entre acheteur et vendeur.
+
+Une V1 tourne sur https://machepam-zeta.vercel.app/. Le projet **s'élargit** vers le périmètre du PRD (`docs/PRD-MachePam.pdf`, copie du document en ligne), qui fait foi en cas de doute. Les écrans cibles sont décrits dans `docs/maquette.md`.
+
+**On fait évoluer le code existant, on ne repart jamais de zéro.** Chaque étape de la [feuille de route](#feuille-de-route-de-lélargissement) part du dépôt tel qu'il est.
+
+## Règles non négociables
+
+Elles passent avant la rapidité, l'esthétique et la conversion. Celles marquées ⚠ ne sont pas encore respectées par le code actuel : la feuille de route les corrige.
+
+1. **Aucune adresse exacte.** Il n'existe aucun champ adresse, latitude/longitude ou carte de position. La localisation publique est : département, commune, quartier (texte court).
+2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. ⚠ Aucun test ne le vérifie encore.
+3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.** ⚠ Aujourd'hui, `profils.whatsapp` est lisible par tous et le lien `wa.me` est dans la page.
+   - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
+   - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
+   - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
+4. **Kreyòl par défaut.** L'interface est en kreyòl, le français arrive en option. ⚠ Les textes sont aujourd'hui écrits en dur dans les composants : ils passeront dans des fichiers de traduction.
+5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
+6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
+7. **Chaque octet compte.**
+   - LCP < 2,5 s en Slow 3G.
+   - JS initial < 100 Ko gzip.
+   - Accueil < 200 Ko hors images, miniature < 15 Ko.
+   - ⚠ Les miniatures font aujourd'hui ~30 Ko.
+
+## Règles de travail avec Claude
+
+- **Clés** :
+  - ne jamais demander, lire, écrire ni stocker la clé secrète / `service_role` de Supabase, le mot de passe de la base, ni les identifiants MonCash et NatCash ;
+  - l'utilisateur les place lui-même dans les variables d'environnement Vercel ;
+  - le code les lit par `process.env`.
+- **Base en ligne** : aucune écriture de test sur la base de production. Les vérifications sur la prod se font en lecture seule.
+- **Question ou demande** : une question appelle une réponse et une proposition. Ne coder qu'après un accord explicite (« fais-le », « vas-y », « oui »).
+- **Périmètre** : ne rien implémenter hors périmètre sans demande explicite.
+- **Git** :
+  - commiter seulement sur demande, avec l'auteur `Winsky973 <30198191+Winsky973@users.noreply.github.com>` (config locale du dépôt) ;
+  - le `git push` est fait par l'utilisateur ;
+  - un push sur `main` déploie en production sur Vercel : demander avant.
+
+## Stack
+
+| Couche | Aujourd'hui | Cible |
+| --- | --- | --- |
+| Framework | Next.js 16.5 (App Router, Turbopack, `cacheComponents`), React 19, TypeScript strict | Idem |
+| Style | Tailwind v4, composants maison | Idem, pas de librairie UI lourde |
+| Langues | Kreyòl en dur | `ht` (défaut) et `fr`, fichiers de traduction. Vérifier la compatibilité de la librairie i18n avec Next 16 avant de la choisir |
+| Validation | Contrôles à la main dans les Server Actions | Zod, schémas partagés client et serveur |
+| Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
+| Auth | Lien magique par email (2 emails/heure) | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
+| Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
+| Tests | Aucun | Vitest (unitaires), Playwright (mobile, Slow 3G), tests RLS en SQL |
+| Hébergement | Vercel, production sur `main` | Idem, prévisualisation par branche |
+
+Gestionnaire de paquets : **npm** (il y a un `package-lock.json`, pas pnpm).
+
+## Commandes
+
+```bash
+npm run dev      # http://localhost:3000
+npm run build    # obligatoire avant un commit : détecte les erreurs de prérendu de cacheComponents
+npm run lint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest : tests unitaires src/**/*.test.ts (fonctions pures, sans base ni navigateur)
+```
+
+À ajouter avec la phase 1 : `test:e2e` (Playwright). Le schéma Supabase s'applique encore à la main dans l'éditeur SQL. Pas de Supabase local tant que Docker n'est pas en place.
+
+## Structure actuelle
+
+```text
+src/
+  proxy.ts                      # remplace middleware.ts (Next 16) : session + pages privées
+  app/
+    page.tsx                    # accueil : recherche, catégories, résultats paginés
+    anons/[id]/page.tsx         # fiche annonce + bouton WhatsApp
+    mete-anons/                 # publier (FormAnnonce, SelecteurPhotos, actions)
+    anons-mwen/                 # mes annonces ; [id]/modifye pour modifier
+    konekte/, auth/callback/    # connexion par lien magique
+    pwofil/                     # profil (nom, WhatsApp)
+  components/                   # Header, AnnonceCard, Champ
+  lib/
+    supabase/                   # config, public (sans session), server (cookies), client
+    annonces.ts                 # lectures cachées ("use cache")
+    auth.ts, format.ts, photos.ts, haiti.ts
+supabase/migrations/             # SQL versionné, voir supabase/README.md
+supabase/seed.sql                # données de démo, base locale uniquement
+docs/                           # PRD-MachePam.pdf, maquette.md
+```
+
+Conventions pour ce qui s'ajoute :
+
+- **Segments d'URL** : en kreyòl. On garde les segments existants (`mete-anons`, `anons-mwen`, `konekte`, `pwofil`). Les nouveaux s'écrivent aussi en kreyòl : `kontak`, `favori`, `moderasyon`.
+- **Préfixe de langue** : le passage à `/ht/…` et `/fr/…` doit conserver des redirections depuis les anciennes URL, déjà partagées dans les groupes.
+- **Rangement** :
+  - pas de client `service_role` : ce qui demande plus de droits que la session passe par une fonction SQL `security definer` au périmètre étroit ;
+  - paiements dans `src/lib/paiements/` ;
+  - schémas Zod dans `src/lib/validation/`.
+- **Langue du code** : noms de fonctions, variables et commentaires en français, textes affichés en kreyòl.
+
+## Next.js 16 : les pièges
+
+- `params` et `searchParams` sont des Promises. Il faut les lire dans un composant enfant sous `<Suspense>`, sinon le prérendu échoue.
+- Lectures publiques :
+  - elles passent par `"use cache"`, avec `cacheTag(TAG_ANNONCES)` et `cacheLife("minutes")` ([src/lib/annonces.ts](src/lib/annonces.ts)) ;
+  - après une écriture, la Server Action appelle `updateTag(TAG_ANNONCES)` ;
+  - dans une fonction cachée, utiliser `supabasePublic()`, jamais `supabaseServeur()` : les cookies sont interdits dans un cache.
+- Le code qui lit l'heure ou la session appelle `await io()` d'abord, comme `getUtilisateur()`.
+- `error.tsx` reçoit `{ error, retry }`. La doc officielle est dans `node_modules/next/dist/docs/`.
+
+## Données
+
+### Aujourd'hui
+
+- `profils` contient `id`, `nom` et `whatsapp`. Il est créé par un trigger à l'inscription.
+- `annonces` :
+  - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
+  - `photos text[]` (5 au plus), `statut` (`aktif` ou `vann`) ;
+  - colonne `recherche` sans accents, cherchée en `ilike`.
+- Photos : bucket `foto`, une photo à `<uid>/<fichier>.webp` (1280 px) et sa miniature à `-ti.webp` (400 px).
+- ⚠ Le taux 131 est écrit à deux endroits : le schéma et `TAUX_USD_HTG` dans [src/lib/format.ts](src/lib/format.ts).
+
+### Cible
+
+On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée rien. Les nouvelles tables sont nommées en français, comme les tables actuelles.
+
+**Tables existantes, enrichies :**
+
+- **`profils`** : ajouter `commune`, `photo`, `role` (`user`, `moderator` ou `admin`), `banni`, `langue`. Le WhatsApp en sort.
+- **`annonces`** : ajouter :
+  - `etat` (neuf, comme neuf, bon état, à réparer) ;
+  - `quartier`, `a_debattre`, `gratuit` ;
+  - `expire_le` (30 jours, renouvelable) et `en_avant_jusqua`.
+  - `statut` passe à : brouillon, en revue, aktif, vann, expirée, masquée.
+  - 8 photos au plus.
+
+**Nouvelles tables :**
+
+- **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
+- **Référentiels** : `categories` (avec une devise par défaut, USD pour véhicules, terrains et logements), `departements`, `communes`. Ils sont aujourd'hui dans `src/lib/haiti.ts`.
+  - Le PRD prévoit d'autres catégories que les 12 actuelles. Les annonces existantes devront être migrées vers les nouveaux slugs.
+- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `evenements_contact`, `paiements`, `taux_change` (taux du jour), `actions_moderation`.
+
+**Conventions :**
+
+- Montants en entiers, jamais de `float` pour l'argent. Les offres payantes sont facturées en HTG.
+- Recherche :
+  - colonne `tsvector` générée avec `unaccent`, configuration `simple`, car le kreyòl n'a pas de dictionnaire Postgres ;
+  - index GIN, et `pg_trgm` pour tolérer les fautes.
+- Le rôle modérateur se vérifie par `public.is_moderator()`, en `security definer` avec `search_path` fixé.
+- Chaque changement de schéma est une nouvelle migration, qui contient sa RLS, ses `GRANT` et son test. Ne jamais modifier une migration déjà appliquée.
+
+## Conventions
+
+### Front
+
+- Server Components par défaut. `"use client"` seulement pour une vraie interactivité (formulaires, upload, favoris).
+- Listes : miniatures seules, `loading="lazy"`, 20 par page avec pagination par curseur. Aujourd'hui, c'est 24 par page avec une pagination par numéro.
+- Images en trois tailles : ~320, ~800 et ~1600 px.
+- Mode « économie de données » : sans carrousel, miniatures seules.
+- Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
+- Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
+- Design (inspiration Airbnb, jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css)) :
+  - `wouj` est la seule couleur d'action, `bleu` sert à la marque ;
+  - une seule ombre, `shadow-float` ;
+  - classes de formulaire `classeChamp` et `classeBoutonPrincipal` ([src/components/Champ.tsx](src/components/Champ.tsx)).
+
+### Sécurité
+
+- Valider toutes les entrées côté serveur (Zod), même si le client valide déjà.
+- Limites de débit :
+  - codes ou liens de connexion : 5 par heure et par adresse email (ou par numéro, une fois WhatsApp en place) ;
+  - contact WhatsApp : 30 par heure et par compte ;
+  - publication : 5 par jour, 10 annonces actives gratuites.
+- À la publication, refuser les numéros de téléphone et les adresses dans la description.
+- 3 signalements distincts masquent l'annonce automatiquement, en attente de revue.
+
+### Paiements (V1)
+
+- Interface `PaymentProvider { createPayment(order) → { redirectUrl, providerRef }; getTransaction(ref) → statut }`, avec deux adaptateurs : `moncash` et `natcash`.
+- Déroulé d'un paiement :
+  1. le serveur crée la ligne de paiement en `pending` ;
+  2. il redirige vers l'URL de l'opérateur ;
+  3. l'opérateur revient (retour ou webhook) ;
+  4. le serveur **revérifie** la transaction auprès de l'opérateur ;
+  5. le paiement passe en `paid` et l'offre est activée.
+- Ne jamais valider un paiement sur la foi d'un paramètre d'URL ou du navigateur.
+- Idempotence par référence de commande. Les paiements restés en `pending` sont réconciliés toutes les 15 minutes.
+
+### Textes
+
+- Kreyòl standard (orthographe officielle), ton simple et direct, phrases courtes.
+- Clés de traduction en anglais, rangées par domaine : `listing.form.price`.
+- Libellés de référence : « Kontakte sou WhatsApp », « Pibliye yon anons », « Chache », « Konsey sekirite ».
+
+## Variables d'environnement
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=               # en place
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # en place
+NEXT_PUBLIC_SITE_URL=
+MONCASH_CLIENT_ID= / MONCASH_CLIENT_SECRET= / MONCASH_MODE=sandbox   # V1
+NATCASH_MERCHANT_ID= / NATCASH_SECRET= / NATCASH_MODE=sandbox        # V1
+```
+
+`.env.local` n'est jamais commité.
+
+## Définition de « terminé »
+
+- [ ] `npm run lint` et `npm run build` passent (plus `typecheck` et `test` une fois ajoutés).
+- [ ] Toute nouvelle table a sa RLS, ses `GRANT` et un test.
+- [ ] Toute nouvelle chaîne existe en `ht` (et en `fr` une fois l'i18n en place).
+- [ ] Aucune localisation précise ni aucun numéro WhatsApp n'est exposé.
+- [ ] La page reste dans les budgets de poids (Lighthouse mobile).
+
+## Périmètre
+
+- **MVP** : comptes par email (code WhatsApp ensuite), profils, publication, recherche et filtres, contact WhatsApp, favoris, mes annonces, signalements, modération, PWA ht/fr.
+- **V1** : boosts et forfaits boutique (MonCash, NatCash), badge vendeur vérifié, alertes de recherche, import depuis un message WhatsApp.
+- **Hors périmètre** : paiement entre utilisateurs, séquestre, livraison, messagerie interne, enchères, application native, géolocalisation précise.
+
+## Feuille de route de l'élargissement
+
+Chaque phase part du code existant et garde le site en ligne fonctionnel.
+
+1. **Sécurité et fondations**
+   - Sortir le WhatsApp dans `contacts_vendeur`, créer la fonction `contact_vendeur` et la route `kontak/[id]` (redirection serveur, connexion exigée, journal, limite de débit).
+   - Passer de `schema.sql` aux migrations (fait).
+   - Ajouter Zod, `typecheck`, Vitest, Playwright, et un test « pas d'EXIF ».
+2. **Comptes**
+   - Email d'abord : envoi par Resend (offre gratuite) avec un nom de domaine (~12 $ par an), pour lever la limite de 2 emails par heure ; suppression du compte en libre-service.
+   - Code par WhatsApp ensuite, quand il y aura un budget : compte WhatsApp Business vérifié chez Meta et Twilio. Il vérifie aussi le numéro WhatsApp du vendeur.
+   - Pas de SMS : trop cher pour l'instant.
+3. **Annonces enrichies**
+   - Champs : état, quartier, à débattre, gratuit.
+   - Photos : 8 au plus, en trois tailles.
+   - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
+   - Référentiels en base, catégories du PRD, devise par défaut, taux du jour.
+4. **Recherche et partage**
+   - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.
+   - URL `anons/[slug]-[id]`, Open Graph, sitemap.
+5. **Confiance** : favoris, signalements, masquage automatique, détection des numéros dans les descriptions, back-office de modération.
+6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
+7. **V1 Revenus**
+   - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
+   - Passer à Vercel Pro d'abord : l'offre gratuite interdit l'usage commercial.
