@@ -1,0 +1,25 @@
+# Base de données MachePam (Supabase)
+
+## Migrations
+
+Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHHMMSS_nom.sql` (format de la CLI Supabase). Les fichiers s'appliquent **dans l'ordre des noms** et une migration appliquée n'est **jamais modifiée** : on en écrit une nouvelle.
+
+| Migration | Contenu | En production |
+| --- | --- | --- |
+| `20261206000000_etat_initial.sql` | Profils, annonces, recherche sans accents, RLS, GRANT, bucket `foto` (ancien `schema.sql`) | Appliquée le 6 décembre 2026 |
+
+Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et son test.
+
+### Appliquer une migration sur la base en ligne
+
+Il n'y a pas encore de Supabase local ni de CLI reliée au projet : les migrations se lancent à la main.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Coller le contenu du fichier, **Run**.
+3. Mettre à jour la colonne « En production » du tableau ci-dessus dans le même commit que le code qui en dépend.
+
+Quand la CLI Supabase sera branchée, marquer les migrations déjà passées comme appliquées (`supabase migration repair --status applied <version>`) avant tout `supabase db push`.
+
+## Données de démonstration
+
+`seed.sql` sert seulement à une base locale ou de test (`supabase db reset`). Il refuse de s'exécuter si la base contient déjà des comptes, ce qui protège la base en ligne.

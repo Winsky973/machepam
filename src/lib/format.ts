@@ -1,7 +1,7 @@
 export type Devise = "HTG" | "USD";
 
 // Taux indicatif pour comparer les prix HTG / USD dans les filtres.
-// ⚠️ Doit rester identique au taux de la colonne prix_htg (supabase/schema.sql).
+// ⚠️ Doit rester identique au taux de la colonne prix_htg (supabase/migrations/20261206000000_etat_initial.sql).
 export const TAUX_USD_HTG = 131;
 
 const ESPACE_INSECABLE = " ";
