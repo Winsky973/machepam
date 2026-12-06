@@ -22,6 +22,14 @@ test("une page privée renvoie vers Konekte sans session", async ({ page }) => {
   await expect(page).toHaveURL(/\/konekte\?next=%2Fmete-anons$/);
 });
 
+test("Kontakte sans session renvoie vers Konekte, sans numéro", async ({ request }) => {
+  const id = "10000000-0000-0000-0000-000000000001";
+  const r = await request.get(`/kontak/${id}`, { maxRedirects: 0 });
+  expect(r.status()).toBe(302);
+  expect(r.headers()["location"]).toMatch(new RegExp(`/konekte\\?next=%2Fkontak%2F${id}$`));
+  expect(r.headers()["cache-control"]).toContain("no-store");
+});
+
 test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   await page.goto("/");
   const carte = page.locator('a[href^="/anons/"]').first();
