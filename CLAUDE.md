@@ -52,7 +52,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Lien magique par email (2 emails/heure) | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
 | Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
-| Tests | Vitest (unitaires), Playwright (mobile, Slow 3G, lecture seule) | Idem, plus des tests RLS en SQL |
+| Tests | Vitest (unitaires et RLS des migrations sur PGlite), Playwright (mobile, Slow 3G, lecture seule) | Idem |
 | Hébergement | Vercel, production sur `main` | Idem, prévisualisation par branche |
 
 Gestionnaire de paquets : **npm** (il y a un `package-lock.json`, pas pnpm).
@@ -64,7 +64,7 @@ npm run dev      # http://localhost:3000
 npm run build    # obligatoire avant un commit : détecte les erreurs de prérendu de cacheComponents
 npm run lint
 npm run typecheck   # tsc --noEmit
-npm test            # Vitest : tests unitaires src/**/*.test.ts (fonctions pures, sans base ni navigateur)
+npm test            # Vitest : tests unitaires (src/) et tests des migrations sur un Postgres jetable (supabase/tests/)
 npm run test:e2e    # Playwright : parcours e2e/*.spec.ts sur téléphone en Slow 3G (build de production, port 3100)
 ```
 

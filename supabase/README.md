@@ -7,10 +7,15 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | Migration | Contenu | En production |
 | --- | --- | --- |
 | `20261206000000_etat_initial.sql` | Profils, annonces, recherche sans accents, RLS, GRANT, bucket `foto` (ancien `schema.sql`) | Appliquée le 6 décembre 2026 |
+| `20261206010000_contacts_vendeur.sql` | Table `contacts_vendeur` (numéro WhatsApp lisible par son seul propriétaire), copie des numéros, pont temporaire depuis `profils.whatsapp` | **À appliquer** (phase 1, étape 3) |
 
-Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et son test.
+Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
-### Appliquer une migration sur la base en ligne
+## Tests
+
+`supabase/tests/` rejoue toutes les migrations sur un Postgres jetable en mémoire (PGlite), avec des bouchons pour les objets Supabase (`auth.uid()`, rôles, Storage), puis vérifie la RLS rôle par rôle. Ils tournent avec `npm test`, sans réseau ni base en ligne.
+
+## Appliquer une migration sur la base en ligne
 
 Il n'y a pas encore de Supabase local ni de CLI reliée au projet : les migrations se lancent à la main.
 
