@@ -51,7 +51,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | Validation | Zod dans `src/lib/validation/` (connexion, compte, annonce) | Idem, pour toutes les entrées |
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Code à 6 chiffres par email, lien en secours. Envoi par Resend (domaine `eventh.fr`, expéditeur `no-reply@eventh.fr`) branché dans le SMTP de Supabase : aucune clé Resend dans l'application. Longueur du code réglée à 6 dans Supabase | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
-| Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
+| Tâches | `pg_cron` : `expirer_annonces()` toutes les heures | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
 | Tests | Vitest (unitaires et RLS des migrations sur PGlite), Playwright (mobile, Slow 3G, lecture seule) | Idem |
 | Hébergement | Vercel, production sur `main` | Idem, prévisualisation par branche |
 
@@ -123,7 +123,10 @@ Conventions pour ce qui s'ajoute :
 - `annonces` :
   - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
-  - `photos text[]` (8 au plus), `statut` (`aktif` ou `vann`) ;
+  - `photos text[]` (8 au plus) ;
+  - `statut` : `bouyon`, `revi`, `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` à 30 jours, renouvelable par `renouveler_annonce()` dans les 3 derniers jours ou une fois expirée ([src/lib/cycle.ts](src/lib/cycle.ts) suit la même règle) ;
+  - trigger `garder_cycle_annonce` : par l'API, le vendeur ne fixe ni `cree_le` ni `expire_le`, et ne change le statut que de `aktif` à `vann` et retour. Ce qui demande plus (modération, renouvellement) passe par une fonction `security definer` ;
+  - la RLS cache au public une annonce dont `expire_le` est passé, sans attendre `pg_cron` ;
   - colonne `recherche` sans accents, cherchée en `ilike`.
 - Photos : bucket `foto`, trois fichiers par photo : `<uid>/<id>-gwo.webp` (1600 px, ~200 Ko, seul chemin gardé en base), `-mwayen.webp` (800 px) et `-ti.webp` (320 px, < 15 Ko). Les photos d'avant la phase 3 (`<id>.webp` 1280 px + `-ti.webp` 400 px) n'ont pas de moyenne. Toujours passer par [src/lib/photos.ts](src/lib/photos.ts) (`cheminMoyen`, `cheminMiniature`, `fichiersPhoto` pour effacer).
 - `taux_change` : un taux USD/HTG par jour, **saisi à la main** (commande dans `supabase/README.md`) ; `taux_du_jour()` renvoie le dernier. L'application le lit par `lireTaux()` (cache d'une heure) et n'invente jamais de taux s'il manque.
@@ -136,8 +139,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - **`profils`** : ajouter `commune`, `photo`, `role` (`user`, `moderator` ou `admin`), `banni`, `langue`. Le WhatsApp en sort.
 - **`annonces`** : ajouter :
-  - `expire_le` (30 jours, renouvelable) et `en_avant_jusqua`.
-  - `statut` passe à : brouillon, en revue, aktif, vann, expirée, masquée.
+  - `en_avant_jusqua` (boosts, V1).
 
 **Nouvelles tables :**
 
@@ -241,7 +243,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
 3. **Annonces enrichies**
    - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles (fait).
-   - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
+   - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), rappel et renouvellement dans Anons mwen (fait) ; limites anti-spam.
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.

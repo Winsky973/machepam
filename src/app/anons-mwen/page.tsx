@@ -4,13 +4,14 @@ import { Suspense } from "react";
 import { dekonekte } from "@/app/auth/actions";
 import BadgeStatut from "@/components/BadgeStatut";
 import { classeBoutonPrincipal } from "@/components/Champ";
-import { COLONNES, type Annonce } from "@/lib/annonces";
+import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
+import { heureDeLaRequete, libelleRappel, suiviExpiration } from "@/lib/cycle";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
-import { changerStatut } from "./actions";
+import { changerStatut, renouvelerAnnonce } from "./actions";
 import BoutonSupprimer from "./BoutonSupprimer";
 
 export const metadata = { title: "Kont mwen · MachePam" };
@@ -34,15 +35,16 @@ export default function AnonsMwen() {
 async function Contenu() {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();
-  const [profil, { data }] = await Promise.all([
+  const [profil, { data }, maintenant] = await Promise.all([
     getProfil(utilisateur.id),
     supabase
       .from("annonces")
-      .select(COLONNES)
+      .select(COLONNES_VENDEUR)
       .eq("vendeur_id", utilisateur.id)
       .order("cree_le", { ascending: false }),
+    heureDeLaRequete(),
   ]);
-  const annonces = (data ?? []).map((a) => ({ ...a, prix: Number(a.prix) })) as Annonce[];
+  const annonces = (data ?? []).map((a) => ({ ...a, prix: Number(a.prix) })) as AnnonceDuVendeur[];
 
   return (
     <>
@@ -79,51 +81,74 @@ async function Contenu() {
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-hairline">
-          {annonces.map((a) => (
-            <li key={a.id} className="flex gap-3 py-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-btn bg-surface-strong sm:h-24 sm:w-24">
-                {a.photos[0] ? (
-                  <Image
-                    src={urlPhoto(cheminMiniature(a.photos[0]))}
-                    alt=""
-                    width={96}
-                    height={96}
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
-                    {trouverCategorie(a.categorie)?.icone ?? "📦"}
-                  </span>
-                )}
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="line-clamp-2 break-words font-semibold">{a.titre}</p>
-                  <BadgeStatut statut={a.statut} />
-                </div>
-                <p className="text-sm text-muted">
-                  <span className="tabular-nums">{libellePrix(a)}</span> · {formatDate(a.cree_le)}
-                </p>
-                <div className="-ml-3 mt-1 flex flex-wrap items-center">
-                  {a.statut === "aktif" && (
-                    <Link href={`/anons/${a.id}`} className={bouton}>
-                      Wè
-                    </Link>
+          {annonces.map((a) => {
+            const suivi = suiviExpiration(a, maintenant);
+            // Une annonce « aktif » dont la date vient de passer s'affiche déjà comme expirée
+            const statut = suivi.expiree ? "ekspire" : a.statut;
+            return (
+              <li key={a.id} className="flex gap-3 py-4">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-btn bg-surface-strong sm:h-24 sm:w-24">
+                  {a.photos[0] ? (
+                    <Image
+                      src={urlPhoto(cheminMiniature(a.photos[0]))}
+                      alt=""
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
+                      {trouverCategorie(a.categorie)?.icone ?? "📦"}
+                    </span>
                   )}
-                  <Link href={`/anons-mwen/${a.id}/modifye`} className={bouton}>
-                    Modifye
-                  </Link>
-                  <form action={changerStatut.bind(null, a.id, a.statut === "aktif" ? "vann" : "aktif")}>
-                    <button type="submit" className={bouton}>
-                      {a.statut === "aktif" ? "Make l vann" : "Remete l an vant"}
-                    </button>
-                  </form>
-                  <BoutonSupprimer id={a.id} titre={a.titre} />
                 </div>
-              </div>
-            </li>
-          ))}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="line-clamp-2 break-words font-semibold">{a.titre}</p>
+                    <BadgeStatut statut={statut} />
+                  </div>
+                  <p className="text-sm text-muted">
+                    <span className="tabular-nums">{libellePrix(a)}</span> · {formatDate(a.cree_le)}
+                    {statut === "aktif" && <> · jiska {formatDate(a.expire_le)}</>}
+                  </p>
+                  {suivi.joursRestants !== null && (
+                    <p className="mt-1 w-fit rounded-full bg-statut-revi px-2.5 py-0.5 text-xs font-semibold text-statut-revi-texte">
+                      {libelleRappel(suivi.joursRestants)}
+                    </p>
+                  )}
+                  {statut === "kache" && (
+                    <p className="mt-1 text-sm text-muted">Moun siyale anons sa a. Ekip MachePam ap gade l.</p>
+                  )}
+                  <div className="-ml-3 mt-1 flex flex-wrap items-center">
+                    {suivi.renouvelable && (
+                      <form action={renouvelerAnnonce.bind(null, a.id)}>
+                        <button type="submit" className={`${bouton} text-wouj underline underline-offset-4`}>
+                          Renouvle pou 30 jou
+                        </button>
+                      </form>
+                    )}
+                    {statut === "aktif" && (
+                      <Link href={`/anons/${a.id}`} className={bouton}>
+                        Wè
+                      </Link>
+                    )}
+                    <Link href={`/anons-mwen/${a.id}/modifye`} className={bouton}>
+                      Modifye
+                    </Link>
+                    {(statut === "aktif" || statut === "vann") && (
+                      <form action={changerStatut.bind(null, a.id, statut === "aktif" ? "vann" : "aktif")}>
+                        <button type="submit" className={bouton}>
+                          {statut === "aktif" ? "Make l vann" : "Remete l an vant"}
+                        </button>
+                      </form>
+                    )}
+                    <BoutonSupprimer id={a.id} titre={a.titre} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
