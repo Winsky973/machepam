@@ -31,8 +31,8 @@
   /* Badges de statut d'annonce (fond / texte) */
   --color-statut-aktif: #dcfce7;
   --color-statut-aktif-texte: #14532d;
-  --color-statut-revi: #fef3c7; /* an revi, an atant */
-  --color-statut-revi-texte: #78350f;
+  --color-statut-verifye: #fef3c7; /* n ap verifye l, rappel d'expiration */
+  --color-statut-verifye-texte: #78350f;
   --color-statut-ekspire: #f4f4f5;
   --color-statut-ekspire-texte: #3f3f46;
   --color-statut-vann: #dbeafe;

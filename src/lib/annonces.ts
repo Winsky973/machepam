@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import type { Statut } from "./cycle";
 import type { Devise } from "./format";
 import type { Etat } from "./haiti";
 import { supabasePublic } from "./supabase/public";
@@ -18,7 +19,7 @@ export type Annonce = {
   a_debattre: boolean;
   gratuit: boolean;
   photos: string[];
-  statut: "aktif" | "vann";
+  statut: Statut;
   cree_le: string;
 };
 
@@ -29,6 +30,10 @@ export type AnnonceAvecVendeur = Annonce & {
 
 export const COLONNES =
   "id,vendeur_id,titre,description,prix,devise,categorie,departement,commune,quartier,etat,a_debattre,gratuit,photos,statut,cree_le";
+
+// Pour le vendeur (Anons mwen) : la date d'expiration en plus, inutile au public
+export type AnnonceDuVendeur = Annonce & { expire_le: string };
+export const COLONNES_VENDEUR = `${COLONNES},expire_le`;
 
 export const PAR_PAGE = 24;
 export const TAG_ANNONCES = "annonces";

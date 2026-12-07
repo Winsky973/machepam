@@ -20,6 +20,16 @@ export async function changerStatut(id: string, statut: "aktif" | "vann") {
   updateTag(TAG_ANNONCES);
 }
 
+// 30 jours de plus, dans les 3 derniers jours ou une fois expirée. La règle
+// est vérifiée en base (renouveler_annonce) : ici, on transmet seulement.
+export async function renouvelerAnnonce(id: string) {
+  await exigerConnexion("/anons-mwen");
+  const supabase = await supabaseServeur();
+  const { error } = await supabase.rpc("renouveler_annonce", { p_annonce: id });
+  if (error) console.error("Renouvellement refusé :", error.code, error.message);
+  updateTag(TAG_ANNONCES);
+}
+
 export async function supprimerAnnonce(id: string) {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();

@@ -1,12 +1,13 @@
+import type { Statut } from "@/lib/cycle";
+
 // Badge de statut d'une annonce, couleurs de la maquette (jetons statut-* de
-// globals.css). Les statuts « revi », « ekspire » et « kache » arrivent en
-// phase 3 ; aujourd'hui la base n'a que « aktif » et « vann ».
-export type Statut = "aktif" | "vann" | "revi" | "ekspire" | "kache";
+// globals.css). « poko-pibliye » (brouillon) est prévu, sans usage pour l'instant.
 
 const STATUTS: Record<Statut, { libelle: string; classe: string }> = {
+  "poko-pibliye": { libelle: "Poko pibliye", classe: "bg-statut-ekspire text-statut-ekspire-texte" },
   aktif: { libelle: "Aktif", classe: "bg-statut-aktif text-statut-aktif-texte" },
   vann: { libelle: "Vann", classe: "bg-statut-vann text-statut-vann-texte" },
-  revi: { libelle: "An revi", classe: "bg-statut-revi text-statut-revi-texte" },
+  "ap-verifye": { libelle: "N ap verifye l", classe: "bg-statut-verifye text-statut-verifye-texte" },
   ekspire: { libelle: "Ekspire", classe: "bg-statut-ekspire text-statut-ekspire-texte" },
   kache: { libelle: "Kache otomatikman", classe: "bg-statut-kache text-statut-kache-texte" },
 };
