@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { libelleRappel, suiviExpiration } from "./cycle";
+import { dansOnglet, libelleRappel, lireOnglet, suiviExpiration, texteExpiration } from "./cycle";
 
 const MAINTENANT = Date.parse("2026-12-08T12:00:00Z");
 const dans = (heures: number) => new Date(MAINTENANT + heures * 3600_000).toISOString();
@@ -41,5 +41,29 @@ describe("libelleRappel", () => {
   it("annonce le nombre de jours en kreyòl", () => {
     expect(libelleRappel(3)).toBe("Ekspire nan 3 jou");
     expect(libelleRappel(1)).toBe("Ekspire jodi a oswa demen");
+  });
+});
+
+describe("texteExpiration", () => {
+  it("compte les jours restants, puis les jours passés", () => {
+    expect(texteExpiration(dans(24 * 27 + 2), MAINTENANT)).toBe("ekspire nan 28 j");
+    expect(texteExpiration(dans(-2), MAINTENANT)).toBe("Ekspire jodi a");
+    expect(texteExpiration(dans(-30), MAINTENANT)).toBe("Ekspire yè");
+    expect(texteExpiration(dans(-24 * 2 - 1), MAINTENANT)).toBe("Ekspire 2 jou de sa");
+  });
+});
+
+describe("onglets d'Anons mwen", () => {
+  it("lit l'onglet de l'adresse, Tout par défaut", () => {
+    expect(lireOnglet("vann")).toBe("vann");
+    expect(lireOnglet("nenpòt")).toBe("tout");
+    expect(lireOnglet(undefined)).toBe("tout");
+  });
+
+  it("range les annonces cachées avec celles en vérification", () => {
+    expect(dansOnglet("verifye", "kache")).toBe(true);
+    expect(dansOnglet("verifye", "ap-verifye")).toBe(true);
+    expect(dansOnglet("aktif", "vann")).toBe(false);
+    expect(dansOnglet("tout", "ekspire")).toBe(true);
   });
 });

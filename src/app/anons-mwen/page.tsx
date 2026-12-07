@@ -3,36 +3,47 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/auth/actions";
 import BadgeStatut from "@/components/BadgeStatut";
-import { classeBoutonPrincipal } from "@/components/Champ";
+import { classeBoutonPrincipal, classeBoutonSecondaire } from "@/components/Champ";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
-import { heureDeLaRequete, libelleRappel, suiviExpiration } from "@/lib/cycle";
-import { lireQuota, messageLimite } from "@/lib/limites";
+import {
+  dansOnglet,
+  heureDeLaRequete,
+  libelleRappel,
+  lireOnglet,
+  ONGLETS,
+  type Onglet,
+  suiviExpiration,
+  texteExpiration,
+} from "@/lib/cycle";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
+import { lireQuota, messageLimite } from "@/lib/limites";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { changerStatut, renouvelerAnnonce } from "./actions";
 import BoutonSupprimer from "./BoutonSupprimer";
 
-export const metadata = { title: "Kont mwen · MachePam" };
+export const metadata = { title: "Anons mwen · MachePam" };
 
-const bouton =
-  "flex h-11 items-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu";
+const lienDiscret = `flex h-11 items-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft ${focus}`;
+const elementMenu = `flex min-h-11 w-full items-center rounded-btn px-3 text-left text-sm font-semibold text-ink hover:bg-surface-soft ${focus}`;
 
-type Props = { searchParams: Promise<{ avi?: string | string[] }> };
+type Params = { avi?: string | string[]; onglet?: string | string[] };
+type Props = { searchParams: Promise<Params> };
 
 export default function AnonsMwen({ searchParams }: Props) {
   return (
     <main
       id="kontni"
-      className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-8 sm:py-10"
+      className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:py-10"
     >
       <Suspense fallback={null}>
         <Avis searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<div className="h-96 rounded-card bg-surface-strong" />}>
-        <Contenu />
+        <Contenu searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -50,125 +61,226 @@ async function Avis({ searchParams }: Props) {
   );
 }
 
-async function Contenu() {
+async function Contenu({ searchParams }: Props) {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();
-  const [profil, { data }, maintenant] = await Promise.all([
+  const [{ onglet: brut }, profil, { data }, { data: kliks }, maintenant] = await Promise.all([
+    searchParams,
     getProfil(utilisateur.id),
     supabase
       .from("annonces")
       .select(COLONNES_VENDEUR)
       .eq("vendeur_id", utilisateur.id)
       .order("cree_le", { ascending: false }),
+    // Totaux de contacts WhatsApp (jamais l'identité des acheteurs)
+    supabase.rpc("klik_mes_annonces"),
     heureDeLaRequete(),
   ]);
-  const annonces = (data ?? []).map((a) => ({ ...a, prix: Number(a.prix) })) as AnnonceDuVendeur[];
+
+  const klikParAnnonce = new Map(
+    ((kliks ?? []) as { annonce_id: string; klik: number }[]).map((k) => [k.annonce_id, k.klik]),
+  );
+  // Statut tel que le vendeur le voit : « aktif » dont la date est passée = expirée
+  const annonces = ((data ?? []) as AnnonceDuVendeur[]).map((a) => {
+    const suivi = suiviExpiration(a, maintenant);
+    return { ...a, prix: Number(a.prix), suivi, statut: suivi.expiree ? ("ekspire" as const) : a.statut };
+  });
+
+  const onglet = lireOnglet(brut);
+  const visibles = annonces.filter((a) => dansOnglet(onglet, a.statut));
+  const compte = (id: Onglet) => annonces.filter((a) => dansOnglet(id, a.statut)).length;
+  // « N ap verifye l » n'apparaît que s'il y a des annonces dedans
+  const onglets = ONGLETS.filter((o) => o.id !== "verifye" || compte("verifye") > 0);
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold">Kont mwen</h1>
-          <p className="mt-1 break-words text-sm text-muted">
-            {profil?.nom || utilisateur.email}
-            {profil?.whatsapp && <> · WhatsApp +{profil.whatsapp}</>}
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
-          <Link href="/pwofil" className={bouton}>
-            Modifye pwofil
-          </Link>
-          <form action={dekonekte}>
-            <button type="submit" className={bouton}>
-              Dekonekte
-            </button>
-          </form>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-[26px] font-bold">Anons mwen</h1>
+        <Link
+          href="/mete-anons"
+          aria-label="Pibliye yon anons"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wouj text-white transition-colors hover:bg-wouj-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </Link>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted">
+        <p className="min-w-0 break-words">
+          {profil?.nom || utilisateur.email}
+          {profil?.whatsapp && <> · WhatsApp +{profil.whatsapp}</>}
+        </p>
+        <span aria-hidden="true">·</span>
+        <Link href="/pwofil" className={`${lienDiscret} -mx-2 px-2 text-muted underline underline-offset-4`}>
+          Pwofil
+        </Link>
+        <form action={dekonekte}>
+          <button type="submit" className={`${lienDiscret} px-2 text-muted underline underline-offset-4`}>
+            Dekonekte
+          </button>
+        </form>
       </div>
 
-      <h2 className="mt-8 text-lg font-semibold">
-        Anons mwen yo <span className="font-normal text-muted tabular-nums">({annonces.length})</span>
-      </h2>
-
       {annonces.length === 0 ? (
-        <div className="mt-4 rounded-card bg-surface-soft p-8 text-center">
+        <div className="mt-6 rounded-card bg-surface-soft p-8 text-center">
           <p className="font-semibold">Ou poko gen okenn anons.</p>
           <Link href="/mete-anons" className={`${classeBoutonPrincipal} mx-auto mt-4 w-fit`}>
             Mete premye anons ou
           </Link>
         </div>
       ) : (
-        <ul className="mt-4 divide-y divide-hairline">
-          {annonces.map((a) => {
-            const suivi = suiviExpiration(a, maintenant);
-            // Une annonce « aktif » dont la date vient de passer s'affiche déjà comme expirée
-            const statut = suivi.expiree ? "ekspire" : a.statut;
-            return (
-              <li key={a.id} className="flex gap-3 py-4">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-btn bg-surface-strong sm:h-24 sm:w-24">
-                  {a.photos[0] ? (
-                    <Image
-                      src={urlPhoto(cheminMiniature(a.photos[0]))}
-                      alt=""
-                      width={96}
-                      height={96}
-                      unoptimized
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
-                      {trouverCategorie(a.categorie)?.icone ?? "📦"}
-                    </span>
-                  )}
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="line-clamp-2 break-words font-semibold">{a.titre}</p>
-                    <BadgeStatut statut={statut} />
-                  </div>
-                  <p className="text-sm text-muted">
-                    <span className="tabular-nums">{libellePrix(a)}</span> · {formatDate(a.cree_le)}
-                    {statut === "aktif" && <> · jiska {formatDate(a.expire_le)}</>}
-                  </p>
-                  {suivi.joursRestants !== null && (
-                    <p className="mt-1 w-fit rounded-full bg-statut-verifye px-2.5 py-0.5 text-xs font-semibold text-statut-verifye-texte">
-                      {libelleRappel(suivi.joursRestants)}
-                    </p>
-                  )}
-                  {statut === "kache" && (
-                    <p className="mt-1 text-sm text-muted">Moun siyale anons sa a. Ekip MachePam ap gade l.</p>
-                  )}
-                  <div className="-ml-3 mt-1 flex flex-wrap items-center">
-                    {suivi.renouvelable && (
-                      <form action={renouvelerAnnonce.bind(null, a.id)}>
-                        <button type="submit" className={`${bouton} text-wouj underline underline-offset-4`}>
-                          Renouvle pou 30 jou
-                        </button>
-                      </form>
-                    )}
-                    {statut === "aktif" && (
-                      <Link href={`/anons/${a.id}`} className={bouton}>
-                        Wè
-                      </Link>
-                    )}
-                    <Link href={`/anons-mwen/${a.id}/modifye`} className={bouton}>
-                      Modifye
+        <>
+          <nav aria-label="Triye anons yo" className="sans-barre -mx-[max(1rem,env(safe-area-inset-left))] mt-4 overflow-x-auto px-[max(1rem,env(safe-area-inset-left))]">
+            <ul className="flex gap-5 border-b border-hairline">
+              {onglets.map((o) => {
+                const actif = o.id === onglet;
+                return (
+                  <li key={o.id} className="shrink-0">
+                    <Link
+                      href={o.id === "tout" ? "/anons-mwen" : `/anons-mwen?onglet=${o.id}`}
+                      aria-current={actif ? "page" : undefined}
+                      className={`flex h-11 items-center whitespace-nowrap text-[15px] ${focus} ${
+                        actif ? "font-bold text-ink shadow-[inset_0_-2px_0_var(--color-ink)]" : "font-medium text-muted hover:text-ink"
+                      }`}
+                    >
+                      {o.libelle} <span className="ml-1 tabular-nums">({compte(o.id)})</span>
                     </Link>
-                    {(statut === "aktif" || statut === "vann") && (
-                      <form action={changerStatut.bind(null, a.id, statut === "aktif" ? "vann" : "aktif")}>
-                        <button type="submit" className={bouton}>
-                          {statut === "aktif" ? "Make l vann" : "Remete l an vant"}
-                        </button>
-                      </form>
-                    )}
-                    <BoutonSupprimer id={a.id} titre={a.titre} />
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {visibles.length === 0 ? (
+            <p className="mt-8 text-center text-muted">Pa gen anons nan pati sa a.</p>
+          ) : (
+            <ul className="mt-2 grid sm:grid-cols-2 sm:gap-x-6">
+              {visibles.map((a) => (
+                <CarteAnnonce key={a.id} annonce={a} klik={klikParAnnonce.get(a.id) ?? 0} maintenant={maintenant} />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </>
+  );
+}
+
+type AnnonceAffichee = Omit<AnnonceDuVendeur, "statut"> & {
+  statut: AnnonceDuVendeur["statut"];
+  suivi: ReturnType<typeof suiviExpiration>;
+};
+
+function CarteAnnonce({ annonce: a, klik, maintenant }: { annonce: AnnonceAffichee; klik: number; maintenant: number }) {
+  const enVerification = a.statut === "ap-verifye" || a.statut === "kache";
+  const infos =
+    a.statut === "aktif"
+      ? `${klik} klik WhatsApp · ${texteExpiration(a.expire_le, maintenant)}`
+      : a.statut === "ekspire"
+        ? texteExpiration(a.expire_le, maintenant)
+        : enVerification
+          ? "Kache pandan ekip MachePam ap gade l"
+          : `Pibliye ${formatDate(a.cree_le)}`;
+
+  return (
+    <li className="flex flex-col gap-3 border-b border-hairline py-4">
+      <Link href={a.statut === "aktif" ? `/anons/${a.id}` : `/anons-mwen/${a.id}/modifye`} className={`flex gap-3.5 rounded-btn ${focus}`}>
+        <div className="h-[84px] w-[84px] shrink-0 overflow-hidden rounded-btn bg-surface-strong">
+          {a.photos[0] ? (
+            <Image
+              src={urlPhoto(cheminMiniature(a.photos[0]))}
+              alt=""
+              width={84}
+              height={84}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
+              {trouverCategorie(a.categorie)?.icone ?? "📦"}
+            </span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <BadgeStatut statut={a.statut} />
+          <p className="line-clamp-2 break-words font-semibold text-ink">{a.titre}</p>
+          <p className="text-[15px] font-bold tabular-nums text-ink">{libellePrix(a)}</p>
+          <p className="text-sm text-muted">{infos}</p>
+        </div>
+      </Link>
+
+      {a.suivi.joursRestants !== null && (
+        <p className="w-fit rounded-full bg-statut-verifye px-2.5 py-0.5 text-xs font-semibold text-statut-verifye-texte">
+          {libelleRappel(a.suivi.joursRestants)}
+        </p>
+      )}
+      {enVerification && (
+        <p className="rounded-btn bg-statut-verifye px-3 py-2.5 text-sm leading-snug text-statut-verifye-texte">
+          Anons sa a resevwa plizyè siyalman. Yon moun nan ekip MachePam ap gade l anvan 24 è.
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        {a.suivi.renouvelable && (
+          <form action={renouvelerAnnonce.bind(null, a.id)} className="flex-1">
+            <button type="submit" className={`${classeBoutonPrincipal} h-11! w-full px-3! text-[15px]`}>
+              Renouvle pou 30 jou
+            </button>
+          </form>
+        )}
+        {a.statut === "aktif" && (
+          <>
+            <Link href={`/anons-mwen/${a.id}/modifye`} className={`${classeBoutonSecondaire} h-11! flex-1 px-3! text-[15px]`}>
+              Modifye
+            </Link>
+            <form action={changerStatut.bind(null, a.id, "vann")} className="flex-1">
+              <button type="submit" className={`${classeBoutonSecondaire} h-11! w-full px-3! text-[15px]`}>
+                Make vann
+              </button>
+            </form>
+          </>
+        )}
+        <MenuActions annonce={a} />
+      </div>
+    </li>
+  );
+}
+
+// Menu « … » : les actions moins fréquentes. <details> : aucun JavaScript.
+function MenuActions({ annonce: a }: { annonce: AnnonceAffichee }) {
+  return (
+    <details className="group relative ml-auto">
+      <summary
+        aria-label={`Plis aksyon pou ${a.titre}`}
+        className={`flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-btn border border-hairline bg-canvas hover:bg-surface-soft [&::-webkit-details-marker]:hidden ${focus}`}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="19" cy="12" r="1.8" />
+        </svg>
+      </summary>
+      <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-card border border-hairline bg-canvas p-1 shadow-float">
+        {a.statut === "aktif" && (
+          <Link href={`/anons/${a.id}`} className={elementMenu}>
+            Wè anons lan
+          </Link>
+        )}
+        {a.statut !== "aktif" && (
+          <Link href={`/anons-mwen/${a.id}/modifye`} className={elementMenu}>
+            Modifye
+          </Link>
+        )}
+        {a.statut === "vann" && (
+          <form action={changerStatut.bind(null, a.id, "aktif")}>
+            <button type="submit" className={elementMenu}>
+              Remete l an vant
+            </button>
+          </form>
+        )}
+        <BoutonSupprimer id={a.id} titre={a.titre} className={elementMenu} />
+      </div>
+    </details>
   );
 }
