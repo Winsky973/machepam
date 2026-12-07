@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";
+import { lireTaux } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
 import { limiteAtteinte, lireQuota } from "@/lib/limites";
 import { supabaseServeur } from "@/lib/supabase/server";
-import { publierAnnonce } from "./actions";
-import FormAnnonce from "./FormAnnonce";
+import FormNouvelleAnnonce from "./FormNouvelleAnnonce";
 
 export const metadata = { title: "Mete yon anons · MachePam" };
 
@@ -30,7 +30,7 @@ export default function MeteAnons() {
 async function Contenu() {
   const utilisateur = await exigerConnexion("/mete-anons");
   const supabase = await supabaseServeur();
-  const [profil, quota] = await Promise.all([getProfil(utilisateur.id), lireQuota(supabase)]);
+  const [profil, quota, taux] = await Promise.all([getProfil(utilisateur.id), lireQuota(supabase), lireTaux()]);
   // Sans WhatsApp, personne ne pourrait contacter le vendeur
   if (!profil?.whatsapp || !profil.nom) redirect("/pwofil?next=/mete-anons");
 
@@ -46,5 +46,5 @@ async function Contenu() {
       </div>
     );
   }
-  return <FormAnnonce dossierPhotos={utilisateur.id} action={publierAnnonce} />;
+  return <FormNouvelleAnnonce utilisateurId={utilisateur.id} taux={taux} />;
 }

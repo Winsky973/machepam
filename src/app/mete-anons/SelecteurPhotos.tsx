@@ -18,11 +18,13 @@ export default function SelecteurPhotos({
   initiales = [],
   erreur,
   onEnvoiEnCours,
+  onChange,
 }: {
   dossier: string; // id de l'utilisateur
   initiales?: string[]; // photos déjà publiées (modification d'annonce)
   erreur?: string;
   onEnvoiEnCours: (enCours: boolean) => void;
+  onChange?: () => void; // une photo ajoutée, retirée ou déplacée (brouillon)
 }) {
   const [photos, setPhotos] = useState<Photo[]>(() =>
     initiales.map((chemin) => ({ chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: true })),
@@ -33,6 +35,16 @@ export default function SelecteurPhotos({
 
   // Prévient le formulaire tant qu'au moins une photo est en cours d'envoi
   useEffect(() => onEnvoiEnCours(enCours > 0), [enCours, onEnvoiEnCours]);
+
+  // Prévient le formulaire après chaque changement de la liste (pas au montage)
+  const premierRendu = useRef(true);
+  useEffect(() => {
+    if (premierRendu.current) {
+      premierRendu.current = false;
+      return;
+    }
+    onChange?.();
+  }, [photos, onChange]);
 
   async function ajouter(fichiers: FileList | null) {
     if (!fichiers?.length) return;
@@ -99,12 +111,15 @@ export default function SelecteurPhotos({
   return (
     <div className="flex flex-col gap-2">
       <span id="photos-label" className="text-sm font-semibold">
-        Foto <span className="font-normal text-muted">({photos.length}/{MAX_PHOTOS}, touche ★ pou chwazi foto prensipal la)</span>
+        Foto{" "}
+        <span className="font-normal text-muted tabular-nums">
+          · {photos.length} sou {MAX_PHOTOS}
+        </span>
       </span>
       {photos.map((p) => (
         <input key={p.chemin} type="hidden" name="photos" value={p.chemin} />
       ))}
-      <ul aria-labelledby="photos-label" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <ul aria-labelledby="photos-label" className="grid grid-cols-4 gap-2">
         {photos.map((p, i) => (
           <li key={p.chemin} className="relative aspect-square overflow-hidden rounded-btn bg-surface-strong">
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, déjà compressé */}
@@ -117,7 +132,7 @@ export default function SelecteurPhotos({
               <button
                 type="button"
                 onClick={() => mettrePrincipale(p.chemin)}
-                aria-label={`Fè foto ${i + 1} vin foto prensipal`}
+                aria-label={`Fè foto ${i + 1} vin premye foto`}
                 className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/90 text-base shadow-float hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu"
               >
                 <span aria-hidden="true">★</span>
@@ -157,6 +172,9 @@ export default function SelecteurPhotos({
           </li>
         )}
       </ul>
+      <p className="text-xs text-muted">
+        Foto yo konprese sou telefòn ou. Nou retire pozisyon GPS yo. Touche ★ pou chwazi premye foto a.
+      </p>
       <p aria-live="polite" className="text-sm text-wouj empty:hidden">
         {erreur ?? message}
       </p>

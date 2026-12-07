@@ -79,15 +79,15 @@ src/
     page.tsx                    # accueil : recherche, catégories, résultats paginés
     anons/[id]/page.tsx         # fiche annonce, bouton vers /kontak/[id]
     kontak/[id]/route.ts        # contact : contact_vendeur() puis 302 vers wa.me
-    mete-anons/                 # publier (FormAnnonce, SelecteurPhotos, actions)
-    anons-mwen/                 # mes annonces ; [id]/modifye pour modifier
+    mete-anons/                 # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
+    anons-mwen/                 # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
     konekte/, auth/callback/    # connexion : email → code à 6 chiffres (lien de l'email en secours)
     pwofil/                     # profil (nom, WhatsApp), suppression du compte (EfaseKont)
   components/                   # Header, AnnonceCard, Champ
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
-    auth.ts, format.ts, photos.ts, haiti.ts
+    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts
 supabase/migrations/             # SQL versionné, voir supabase/README.md
 supabase/seed.sql                # données de démo, base locale uniquement
 docs/                           # PRD-MachePam.pdf, maquette.md
@@ -118,7 +118,7 @@ Conventions pour ce qui s'ajoute :
 ### Aujourd'hui
 
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
-- `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
+- `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts ; le vendeur en lit le compte par `klik_mes_annonces()`.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
   - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
@@ -240,10 +240,11 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Email d'abord : envoi par Resend (offre gratuite) avec un nom de domaine (~12 $ par an), pour lever la limite de 2 emails par heure ; suppression du compte en libre-service.
    - Code par WhatsApp ensuite, quand il y aura un budget : compte WhatsApp Business vérifié chez Meta et Twilio. Il vérifie aussi le numéro WhatsApp du vendeur.
    - Pas de SMS : trop cher pour l'instant.
-3. **Annonces enrichies**
+3. **Annonces enrichies** (fait)
    - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles (fait).
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), rappel et renouvellement dans Anons mwen, limites anti-spam (fait).
+   - Écrans de la maquette : Mete anons sur une page, brouillon `poko-pibliye` gardé sur le téléphone (localStorage, [src/lib/brouillon.ts](src/lib/brouillon.ts), 30 jours) ; Anons mwen par onglets ([src/lib/cycle.ts](src/lib/cycle.ts)) (fait).
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.

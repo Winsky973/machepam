@@ -98,7 +98,7 @@ async function Contenu({ params }: Props) {
   const prix = libellePrix(annonce);
   // Équivalent indicatif dans l'autre devise, au taux saisi pour le jour
   const equivalent = annonce.gratuit || !taux ? null : equivalentPrix(annonce.prix, annonce.devise, taux);
-  const discutable = annonce.a_debattre && !annonce.gratuit ? "Pri a ka diskite" : null;
+  const discutable = annonce.a_debattre && !annonce.gratuit ? "Pri a ka negosye" : null;
   const sousPrix = [equivalent && `≈ ${equivalent}`, discutable].filter(Boolean).join(" · ") || null;
   const vendeur = annonce.vendeur?.nom || "Vandè";
 

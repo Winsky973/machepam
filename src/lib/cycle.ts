@@ -33,3 +33,33 @@ export async function heureDeLaRequete() {
   await io();
   return Date.now();
 }
+
+// Ligne d'information sous une annonce, dans Anons mwen
+export function texteExpiration(expireLe: string, maintenant: number) {
+  const ecart = new Date(expireLe).getTime() - maintenant;
+  if (ecart > 0) return `ekspire nan ${Math.ceil(ecart / JOUR_MS)} jou`;
+  const jours = Math.floor(-ecart / JOUR_MS);
+  if (jours === 0) return "Ekspire jodi a";
+  return jours === 1 ? "Ekspire yè" : `Ekspire ${jours} jou de sa`;
+}
+
+// Onglets d'Anons mwen : statut tel que le vendeur le voit (une annonce
+// « aktif » dont la date est passée est déjà expirée pour lui)
+export const ONGLETS = [
+  { id: "tout", libelle: "Tout", statuts: null },
+  { id: "aktif", libelle: "Aktif", statuts: ["aktif"] },
+  { id: "ekspire", libelle: "Ekspire", statuts: ["ekspire"] },
+  { id: "vann", libelle: "Vann", statuts: ["vann"] },
+  { id: "verifye", libelle: "N ap verifye l", statuts: ["ap-verifye", "kache"] },
+] as const satisfies readonly { id: string; libelle: string; statuts: readonly Statut[] | null }[];
+
+export type Onglet = (typeof ONGLETS)[number]["id"];
+
+export function lireOnglet(valeur: unknown): Onglet {
+  return ONGLETS.find((o) => o.id === valeur)?.id ?? "tout";
+}
+
+export function dansOnglet(onglet: Onglet, statut: Statut) {
+  const statuts = ONGLETS.find((o) => o.id === onglet)?.statuts;
+  return !statuts || (statuts as readonly Statut[]).includes(statut);
+}
