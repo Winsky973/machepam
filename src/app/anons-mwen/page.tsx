@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/auth/actions";
+import BadgeStatut from "@/components/BadgeStatut";
 import { classeBoutonPrincipal } from "@/components/Champ";
 import { COLONNES, type Annonce } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
@@ -99,13 +100,7 @@ async function Contenu() {
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-start justify-between gap-2">
                   <p className="line-clamp-2 break-words font-semibold">{a.titre}</p>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      a.statut === "aktif" ? "bg-bleu/10 text-bleu" : "bg-surface-strong text-muted"
-                    }`}
-                  >
-                    {a.statut === "aktif" ? "An liy" : "Vann"}
-                  </span>
+                  <BadgeStatut statut={a.statut} />
                 </div>
                 <p className="text-sm text-muted">
                   <span className="tabular-nums">{formatPrix(a.prix, a.devise)}</span> · {formatDate(a.cree_le)}

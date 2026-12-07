@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 /*
-  Système visuel de MachePam : style « marketplace chaleureuse » (inspiré du
-  DESIGN.md Airbnb de awesome-design-md), avec les couleurs du drapeau haïtien.
-  Règles : une seule couleur d'action (wouj), fond blanc, formes arrondies,
-  une seule ombre (au survol), la photo porte la page.
+  Système visuel de MachePam : les valeurs de la maquette (docs/maquette/,
+  docs/maquette.md), avec les couleurs du drapeau haïtien pour la marque.
+  Règles : une seule couleur d'action (wouj), bleu pour la marque, fond blanc,
+  une seule ombre (shadow-float), la photo porte la page.
+  Contraste : texte ≥ 4,5:1 sur blanc (ink 17:1, body 10:1, muted 7,7:1).
 */
 @theme inline {
   /* Marque */
@@ -13,23 +14,38 @@
   --color-wouj-active: #a80c29;
 
   /* Texte */
-  --color-ink: #222222;
-  --color-body: #3f3f3f;
-  --color-muted: #6a6a6a;
+  --color-ink: #18181b; /* texte, puces sélectionnées, boutons secondaires */
+  --color-body: #3f3f46;
+  --color-muted: #52525b; /* lieux, dates, aides */
 
   /* Surfaces et traits */
   --color-canvas: #ffffff;
-  --color-surface-soft: #f7f7f7;
-  --color-surface-strong: #f2f2f2;
-  --color-hairline: #dddddd;
+  --color-surface-soft: #fafaf9; /* pied de page, fond de Konekte et Moderasyon */
+  --color-surface-strong: #f4f4f5;
+  --color-hairline: #e4e4e7; /* séparateurs, cartes */
+  --color-champ: #71717a; /* bordure des champs de formulaire (3:1 minimum) */
 
-  /* Rayons */
-  --radius-btn: 8px;
+  /* Danger : « Bani vandè a » uniquement (jamais un bouton ordinaire) */
+  --color-danger: #b91c1c;
+
+  /* Badges de statut d'annonce (fond / texte) */
+  --color-statut-aktif: #dcfce7;
+  --color-statut-aktif-texte: #14532d;
+  --color-statut-revi: #fef3c7; /* an revi, an atant */
+  --color-statut-revi-texte: #78350f;
+  --color-statut-ekspire: #f4f4f5;
+  --color-statut-ekspire-texte: #3f3f46;
+  --color-statut-vann: #dbeafe;
+  --color-statut-vann-texte: #1e3a8a;
+  --color-statut-kache: #fee2e2; /* kache otomatikman */
+  --color-statut-kache-texte: #7f1d1d;
+
+  /* Rayons : boutons et champs 12 px, cartes photo 14 px, puces en pilule (rounded-full) */
+  --radius-btn: 12px;
   --radius-card: 14px;
 
-  /* L'unique ombre du système */
-  --shadow-float: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0,
-    rgba(0, 0, 0, 0.1) 0 4px 8px 0;
+  /* L'unique ombre du système : recherche, boutons sur photo, carte prix, carte de connexion */
+  --shadow-float: 0 6px 16px rgba(0, 0, 0, 0.12);
 
   --font-sans: var(--font-inter), -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
 }

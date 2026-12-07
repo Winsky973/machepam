@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { classeBoutonSecondaire } from "@/components/Champ";
 
 // Erreur imprévue (base injoignable, coupure réseau…) : message clair + réessayer.
 export default function Erreur({ error, retry }: { error: unknown; retry: () => void }) {
@@ -28,7 +29,7 @@ export default function Erreur({ error, retry }: { error: unknown; retry: () => 
         </button>
         <Link
           href="/"
-          className="flex h-12 items-center rounded-btn border border-hairline px-6 font-medium hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu"
+          className={classeBoutonSecondaire}
         >
           Akèy
         </Link>

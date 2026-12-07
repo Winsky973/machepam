@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<title>MachePam — Konekte (ordinatè)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181B;background:#FAFAF9}
+a{color:inherit}a:hover{color:#D81E4A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAFAF9; display: flex; flex-direction: column">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E4E7">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 18px 40px">
+      <a href="LargeAkey.dc.html" style="font-size: 24px; font-weight: 700; color: #1E3A8A; letter-spacing: -0.5px; text-decoration: none">MachePam</a>
+    </div>
+  </header>
+  <main style="flex: 1; display: flex; justify-content: center; padding: 64px 24px">
+    <div style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 16px; border: 1px solid #E4E4E7; box-shadow: 0 6px 16px rgba(0,0,0,0.12); overflow: hidden; align-self: flex-start">
+      <div style="height: 64px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #F4F4F5; font-size: 17px; font-weight: 700">Konekte oswa enskri</div>
+      <sc-if value="{{stepEmail}}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 32px; display: flex; flex-direction: column; gap: 20px">
+          <h1 style="margin: 0; font-size: 26px; font-weight: 700">Byenveni sou MachePam</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #52525B">Antre imèl ou. N ap voye yon kòd 6 chif ba ou. Pa gen modpas.</p>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">Imèl
+            <input type="email" autocomplete="email" value="jean.pierre@gmail.com" style="height: 56px; border-radius: 12px; border: 1px solid #71717A; padding: 0 14px; font: inherit; font-weight: 400; font-size: 17px">
+          </label>
+          <button type="button" onClick="{{toCode}}" style="height: 56px; border: 0; border-radius: 12px; background: #D81E4A; color: #FFFFFF; font-size: 17px; font-weight: 600">Voye kòd la</button>
+          <div style="display: flex; align-items: center; gap: 12px; color: #71717A; font-size: 13px"><span style="flex: 1; height: 1px; background: #E4E4E7"></span>oswa<span style="flex: 1; height: 1px; background: #E4E4E7"></span></div>
+          <div aria-disabled="true" style="min-height: 56px; border-radius: 12px; border: 1px dashed #A1A1AA; padding: 10px 14px; display: flex; align-items: center; gap: 12px; color: #52525B">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Resevwa kòd la sou WhatsApp</span><span style="font-size: 13px">Ap vini byento</span></span>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #F4F4F5; color: #3F3F46">Pita</span>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #52525B">Lè w kontinye, ou dakò ak <a href="#">kondisyon itilizasyon</a> yo ak <a href="#">règ vi prive</a> MachePam.</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{stepCode}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px; display: flex; flex-direction: column; gap: 20px">
+          <button type="button" onClick="{{toEmail}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 600; text-decoration: underline; color: #18181B">Chanje imèl la</button>
+          <h1 style="margin: 0; font-size: 26px; font-weight: 700">Tcheke imèl ou</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #52525B">Nou voye yon kòd 6 chif nan jean.pierre@gmail.com. Gade tou nan dosye Spam la.</p>
+          <div role="group" aria-label="Kòd 6 chif" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+            <input aria-label="Chif 1" value="4" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 1px solid #71717A; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+            <input aria-label="Chif 2" value="8" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 1px solid #71717A; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+            <input aria-label="Chif 3" value="1" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 1px solid #71717A; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+            <input aria-label="Chif 4" value="" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 2px solid #18181B; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+            <input aria-label="Chif 5" value="" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 1px solid #71717A; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+            <input aria-label="Chif 6" value="" maxlength="1" inputmode="numeric" style="height: 64px; border-radius: 12px; border: 1px solid #71717A; text-align: center; font: inherit; font-size: 26px; font-weight: 700">
+          </div>
+          <a href="LargeMeteAnons.dc.html" style="height: 56px; border-radius: 12px; background: #D81E4A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; text-decoration: none">Konfime</a>
+          <span style="font-size: 15px; line-height: 1.5; color: #52525B">Ou ka klike sou lyen ki nan imèl la tou. Ou pa resevwa anyen? Mande yon lòt kòd nan 0:42.</span>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 'email' }; }
+  renderVals() {
+    return {
+      stepEmail: this.state.step === 'email',
+      stepCode: this.state.step === 'code',
+      toCode: () => this.setState({ step: 'code' }),
+      toEmail: () => this.setState({ step: 'email' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copié depuis node_modules par scripts/copier-compression.mjs
+    "public/vendor/**",
   ]),
 ]);
 

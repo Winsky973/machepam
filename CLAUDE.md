@@ -166,10 +166,13 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Mode « économie de données » : sans carrousel, miniatures seules.
 - Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
-- Design (inspiration Airbnb, jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css)) :
-  - `wouj` est la seule couleur d'action, `bleu` sert à la marque ;
-  - une seule ombre, `shadow-float` ;
-  - classes de formulaire `classeChamp` et `classeBoutonPrincipal` ([src/components/Champ.tsx](src/components/Champ.tsx)).
+- Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :
+  - `wouj` est la seule couleur d'action, `bleu` sert à la marque (couleurs du drapeau, pas celles, provisoires, de la maquette) ;
+  - texte `ink` / `body` / `muted`, bordure de champ `champ`, séparateurs `hairline`, fonds `surface-soft` / `surface-strong` ;
+  - `danger` seulement pour « Bani vandè a » ; badges de statut par `BadgeStatut` ([src/components/BadgeStatut.tsx](src/components/BadgeStatut.tsx)) ;
+  - rayons : boutons et champs 12 px (`rounded-btn`), cartes 14 px (`rounded-card`), puces et recherche en pilule ;
+  - une seule ombre, `shadow-float` ; police Inter 400 à 700 (`next/font`) ;
+  - classes `classeChamp`, `classeBoutonPrincipal`, `classeBoutonSecondaire`, `classeBoutonTexte` ([src/components/Champ.tsx](src/components/Champ.tsx)) : ne pas redessiner un bouton à la main.
 
 ### Sécurité
 
