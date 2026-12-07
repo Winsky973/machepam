@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<title>MachePam — Moderasyon (tablèt)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181B;background:#FAFAF9}
+a{color:inherit;text-decoration:none}a:hover{color:#D81E4A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 834px; height: 1194px; overflow: hidden; background: #FAFAF9; display: flex; flex-direction: column">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E4E7">
+    <div style="padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <span style="display: flex; align-items: center; gap: 12px"><a href="TabAkey.dc.html" style="font-size: 24px; font-weight: 700; color: #1E3A8A; letter-spacing: -0.5px">MachePam</a><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: #F4F4F5">Moderasyon</span></span>
+      <a href="#" style="min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: underline">Istorik aksyon yo</a>
+    </div>
+  </header>
+  <main style="flex: 1; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 14px; border: 1px solid #E4E4E7; padding: 16px 20px"><span style="display: block; font-size: 28px; font-weight: 700">7</span><span style="font-size: 14px; color: #52525B">Siyalman an atant</span></div>
+      <div style="background: #FFFFFF; border-radius: 14px; border: 1px solid #E4E4E7; padding: 16px 20px"><span style="display: block; font-size: 28px; font-weight: 700">2</span><span style="font-size: 14px; color: #52525B">Anons kache otomatikman</span></div>
+      <div style="background: #FFFFFF; border-radius: 14px; border: 1px solid #E4E4E7; padding: 16px 20px"><span style="display: block; font-size: 28px; font-weight: 700">6 è</span><span style="font-size: 14px; color: #52525B">Tan mwayen pou trete</span></div>
+      <div style="background: #FFFFFF; border-radius: 14px; border: 1px solid #E4E4E7; padding: 16px 20px"><span style="display: block; font-size: 28px; font-weight: 700">1</span><span style="font-size: 14px; color: #52525B">Kont bani semèn sa a</span></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-label="Lis siyalman" style="flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{cases}}" as="c" hint-placeholder-count="3">
+          <button type="button" onClick="{{c.pick}}" style="text-align: left; background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; gap: 12px; color: #18181B; {{c.ring}}">
+            <span style="width: 56px; height: 56px; flex: none; border-radius: 10px; background: #F1F1EF"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; {{c.badgeStyle}}">{{c.badge}}</span>
+              <span style="font-size: 15px; font-weight: 600">{{c.title}}</span>
+              <span style="font-size: 13px; color: #52525B">{{c.count}} · {{c.age}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </section>
+      <section aria-label="Detay" style="flex: 999 1 480px; min-width: 0; background: #FFFFFF; border-radius: 16px; border: 1px solid #E4E4E7; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 20px; flex-wrap: wrap">
+          <span style="width: 160px; height: 160px; flex: none; border-radius: 12px; background: #E9E9E6"></span>
+          <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px">
+            <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; {{sel.badgeStyle}}">{{sel.badge}}</span>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 700">{{sel.title}}</h1>
+            <span style="font-size: 18px; font-weight: 700">{{sel.price}}</span>
+            <span style="font-size: 14px; color: #52525B">{{sel.seller}}</span>
+            <a href="TabAnons.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: underline; margin-top: 4px">Wè anons lan</a>
+          </div>
+        </div>
+        <div style="border-top: 1px solid #E4E4E7; padding-top: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700">{{sel.count}}</h2>
+          <sc-for list="{{sel.reports}}" as="r" hint-placeholder-count="2">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 10px 12px; border-radius: 10px; background: #FAFAF9"><span><strong style="font-weight: 600">{{r.reason}}</strong> · {{r.note}}</span><span style="color: #52525B; font-size: 13px; white-space: nowrap">{{r.when}}</span></div>
+          </sc-for>
+        </div>
+        <div style="border-top: 1px solid #E4E4E7; padding-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+          <button type="button" style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid #18181B; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #18181B">Retabli anons lan</button>
+          <button type="button" style="height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #18181B; color: #FFFFFF; font-size: 15px; font-weight: 600">Kenbe l kache</button>
+          <button type="button" style="margin-left: auto; min-height: 44px; padding: 0 4px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: #B91C1C; text-decoration: underline">Bani vandè a</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":834,"height":1194}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 0 }; }
+  renderVals() {
+    const hidden = 'background: #FEE2E2; color: #7F1D1D';
+    const open = 'background: #FEF3C7; color: #78350F';
+    const data = [
+      { badge: 'Kache otomatikman', badgeStyle: hidden, title: 'Laptop HP 15 pous', price: '30 000 HTG', seller: 'Marc D. · manm depi 2 jou · 1 anons', count: '3 siyalman', age: 'depi 3 è',
+        reports: [{ reason: 'Eskwokri', note: 'Li mande lajan davans sou MonCash', when: 'jodi a 10:42' }, { reason: 'Eskwokri', note: 'Foto yo soti sou entènèt', when: 'jodi a 09:15' }, { reason: 'Anons double', note: 'Menm anons lan 2 fwa', when: 'yè 21:03' }] },
+      { badge: 'An atant', badgeStyle: open, title: 'Toyota Corolla 2012', price: '6 800 $ US', seller: 'Rose L. · manm depi out 2026 · 3 anons', count: '1 siyalman', age: 'depi 8 è',
+        reports: [{ reason: 'Move kategori', note: 'Ta dwe nan Machin', when: 'jodi a 05:30' }] },
+      { badge: 'An atant', badgeStyle: open, title: 'Pitbull pou vann', price: '12 000 HTG', seller: 'Kont nouvo · manm depi jodi a', count: '2 siyalman', age: 'depi 1 è',
+        reports: [{ reason: 'Atik entèdi', note: 'Bèt vivan', when: 'jodi a 12:10' }, { reason: 'Atik entèdi', note: '', when: 'jodi a 11:58' }] }
+    ];
+    const picked = this.state.picked;
+    const cases = data.map((c, i) => ({ ...c, ring: i === picked ? 'border: 2px solid #18181B' : 'border: 1px solid #E4E4E7', pick: () => this.setState({ picked: i }) }));
+    return { cases, sel: data[picked] };
+  }
+}
+</script>
+</body>
+</html>

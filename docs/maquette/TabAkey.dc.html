@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<title>MachePam — Akèy (tablèt)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181B}
+a{color:inherit;text-decoration:none}a:hover{color:#D81E4A}
+</style>
+</helmet>
+<div style="width: 834px; height: 1194px; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 20px 32px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 24px; font-weight: 700; color: #1E3A8A; letter-spacing: -0.5px">MachePam</span>
+      <nav style="display: flex; align-items: center; gap: 8px">
+        <a href="TabMeteAnons.dc.html" style="height: 44px; padding: 0 16px; display: flex; align-items: center; font-size: 15px; font-weight: 600">Pibliye yon anons</a>
+        <a href="TabAnonsMwen.dc.html" aria-label="Anons mwen" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg>
+        </a>
+        <a href="TabKonekte.dc.html" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #E4E4E7; display: flex; align-items: center; font-size: 15px; font-weight: 600">Konekte</a>
+      </nav>
+    </div>
+    <a href="TabChache.dc.html" style="display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 8px 0 24px; border-radius: 30px; border: 1px solid #E4E4E7; box-shadow: 0 6px 16px rgba(0,0,0,0.12)">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">Sa w ap chache?</span><span style="font-size: 13px; color: #52525B">Tout Ayiti · tout kategori</span></span>
+      <span style="width: 48px; height: 48px; border-radius: 24px; background: #D81E4A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      </span>
+    </a>
+    <nav aria-label="Kategori" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 14px; border-bottom: 1px solid #F4F4F5">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="9">
+        <a href="TabChache.dc.html" style="flex: none; height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; font-size: 15px; font-weight: 500; {{c.style}}">{{c.label}}</a>
+      </sc-for>
+    </nav>
+  </header>
+  <main style="flex: 1; overflow-y: auto; padding: 24px 32px 32px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 700">Dènye anons</h1>
+      <a href="TabChache.dc.html" style="font-size: 15px; font-weight: 600; text-decoration: underline">Wè tout</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="9">
+        <a href="TabAnons.dc.html" style="display: flex; flex-direction: column; gap: 6px">
+          <div style="position: relative; aspect-ratio: 1 / 1; border-radius: 14px; background: {{it.tint}}; display: flex; align-items: center; justify-content: center">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg>
+            <span style="position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 18px; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+            </span>
+          </div>
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{it.title}}</span>
+          <span style="font-size: 16px; font-weight: 700">{{it.price}}</span>
+          <span style="font-size: 13px; color: #52525B">{{it.place}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":834,"height":1194}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = 'background: #18181B; color: #FFFFFF';
+    const off = 'background: #FFFFFF; color: #18181B; border: 1px solid #E4E4E7';
+    const cats = ['Tout', 'Moto', 'Machin', 'Telefòn', 'Kay pou lwe', 'Kay pou vann', 'Tè', 'Elektwonik', 'Enèji solè', 'Mèb']
+      .map((label, i) => ({ label, style: i === 0 ? on : off }));
+    const tints = ['#F1F1EF', '#EEF0F3', '#F3EFEC', '#EEF2EE', '#F2EFF3'];
+    const items = [
+      ['iPhone 12, 128 Go', '38 000 HTG', 'Delmas, Lwès'],
+      ['Moto Haojue 150', '165 000 HTG', 'Okap, Nò'],
+      ['Toyota Corolla 2012', '6 800 $ US', 'Tabarre, Lwès'],
+      ['Panno solè 300 W', '22 500 HTG', 'Petyonvil, Lwès'],
+      ['Kanape 3 plas', '15 000 HTG', 'Jakmèl, Sidès'],
+      ['Frijidè Samsung', '28 000 HTG', 'Gonayiv, Latibonit'],
+      ['Kay 2 chanm pou lwe', '450 $ US / mwa', 'Kafou, Lwès'],
+      ['Batri envèstè 200 Ah', '18 000 HTG', 'Okay, Sid'],
+      ['Laptop Dell i5', '32 000 HTG', 'Pòtoprens, Lwès']
+    ].map(([title, price, place], i) => ({ title, price, place, tint: tints[i % 5] }));
+    return { cats, items };
+  }
+}
+</script>
+</body>
+</html>

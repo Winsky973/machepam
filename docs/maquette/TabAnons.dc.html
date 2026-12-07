@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ht">
+<head>
+<meta charset="utf-8">
+<title>MachePam — Fiche anons (tablèt)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#18181B}
+a{color:inherit;text-decoration:none}a:hover{color:#D81E4A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 834px; height: 1194px; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <main style="flex: 1; overflow-y: auto">
+    <div style="position: relative; height: 420px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 6px">
+      <div style="grid-column: span 2; grid-row: span 2; background: #E9E9E6"></div>
+      <div style="background: #EEF0F3"></div>
+      <div style="background: #F3EFEC"></div>
+      <a href="TabChache.dc.html" aria-label="Retounen" style="position: absolute; top: 20px; left: 24px; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.12)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <div style="position: absolute; top: 20px; right: 24px; display: flex; gap: 10px">
+        <button type="button" aria-label="Pataje" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg></button>
+        <button type="button" aria-label="Mete nan favori" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+      </div>
+      <span style="position: absolute; right: 24px; bottom: 16px; padding: 4px 10px; border-radius: 8px; background: rgba(24,24,27,0.75); color: #FFFFFF; font-size: 13px; font-weight: 600">1 / 6</span>
+    </div>
+    <div style="padding: 28px 32px 40px; display: flex; gap: 32px; align-items: flex-start">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700">iPhone 12, 128 Go, ble</h1>
+          <span style="font-size: 15px; color: #52525B">Delmas 33 · Delmas, Lwès · Pibliye 2 jou de sa</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #F4F4F5">Tankou nèf</span>
+          <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #F4F4F5">Telefòn</span>
+          <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #F4F4F5">Pri a ka diskite</span>
+        </div>
+        <div style="border-top: 1px solid #E4E4E7; padding-top: 20px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700">Deskripsyon</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 1.55">Telefòn nan an bon kondisyon, batri 86 %. Li vini ak chajè ak yon kouvèti. Pa gen okenn grafouyen sou ekran an.</p>
+          <span style="font-size: 13px; color: #52525B">41 vizit</span>
+        </div>
+        <div style="border-top: 1px solid #E4E4E7; padding-top: 20px; display: flex; align-items: center; gap: 14px">
+          <span style="width: 52px; height: 52px; border-radius: 26px; background: #1E3A8A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">JP</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Jean P.</span><span style="font-size: 13px; color: #52525B">Manm depi jen 2026 · 4 anons aktif</span></span>
+        </div>
+        <button type="button" onClick="{{openReport}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: underline; color: #18181B">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"></path></svg>Siyale anons sa a</button>
+      </div>
+      <aside style="width: 300px; flex: none; display: flex; flex-direction: column; gap: 16px">
+        <div style="border-radius: 16px; border: 1px solid #E4E4E7; box-shadow: 0 6px 16px rgba(0,0,0,0.12); padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 700">38 000 HTG</span><span style="font-size: 15px; color: #52525B">≈ 290 $ US</span></span>
+          <a href="TabKonekte.dc.html" style="height: 52px; border-radius: 12px; background: #D81E4A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Kontakte sou WhatsApp</a>
+          <span style="font-size: 13px; color: #52525B; text-align: center">Konekte pou kontakte vandè a.</span>
+        </div>
+        <div style="border-radius: 16px; border: 1px solid #E4E4E7; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path></svg>Konsey sekirite</h2>
+          <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6">
+            <li>Rankontre vandè a nan yon kote piblik.</li>
+            <li>Pa janm voye lajan davans.</li>
+            <li>Verifye atik la anvan ou peye.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <sc-if value="{{report}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(24,24,27,0.45); display: flex; align-items: center; justify-content: center">
+      <form role="dialog" aria-label="Siyale anons sa a" style="width: 460px; background: #FFFFFF; border-radius: 16px; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid #F4F4F5">
+          <button type="button" aria-label="Fèmen" onClick="{{closeReport}}" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; color: #18181B">✕</button>
+          <span style="font-size: 17px; font-weight: 700">Siyale anons sa a</span>
+          <span style="width: 44px"></span>
+        </div>
+        <span style="font-size: 15px; color: #52525B">Poukisa w ap siyale l? Vandè a pap konnen se ou.</span>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px"><input type="radio" name="rezon" checked style="width: 20px; height: 20px; accent-color: #D81E4A">Se yon eskwokri</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px"><input type="radio" name="rezon" style="width: 20px; height: 20px; accent-color: #D81E4A">Atik entèdi</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px"><input type="radio" name="rezon" style="width: 20px; height: 20px; accent-color: #D81E4A">Anons double</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px"><input type="radio" name="rezon" style="width: 20px; height: 20px; accent-color: #D81E4A">Move kategori</label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px"><input type="radio" name="rezon" style="width: 20px; height: 20px; accent-color: #D81E4A">Lòt rezon</label>
+        <button type="button" onClick="{{closeReport}}" style="height: 52px; border: 0; border-radius: 12px; background: #D81E4A; color: #FFFFFF; font-size: 16px; font-weight: 600">Voye siyalman an</button>
+      </form>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":834,"height":1194}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { report: false }; }
+  renderVals() {
+    return {
+      report: this.state.report,
+      openReport: () => this.setState({ report: true }),
+      closeReport: () => this.setState({ report: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

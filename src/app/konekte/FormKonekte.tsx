@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { classeBoutonPrincipal, classeChamp } from "@/components/Champ";
+import { classeBoutonPrincipal, classeBoutonTexte, classeChamp } from "@/components/Champ";
 import { DELAI_RENVOI_S, LONGUEUR_CODE } from "@/lib/validation/konekte";
 import { envoyerCode, verifierCode, type EtatCode, type EtatEmail } from "./actions";
 
@@ -110,7 +110,7 @@ function EtapeCode({
       <button
         type="button"
         onClick={onChangerEmail}
-        className={`-ml-1 flex h-11 items-center gap-1 rounded-btn px-1 text-sm text-muted hover:text-ink ${focus}`}
+        className={`-ml-1 ${classeBoutonTexte} text-sm no-underline`}
       >
         <span aria-hidden="true">←</span> Chanje imèl la
       </button>
@@ -149,7 +149,7 @@ function EtapeCode({
           <button
             type="submit"
             disabled={renvoiEnCours}
-            className={`h-11 rounded-btn px-3 text-sm font-semibold text-ink underline underline-offset-4 ${focus}`}
+            className={`${classeBoutonTexte} text-sm`}
           >
             {renvoiEnCours ? "Ap voye…" : "Voye yon lòt kòd"}
           </button>
@@ -169,7 +169,7 @@ function ChampCode({ valeur, onChange, invalide }: { valeur: string; onChange: (
           <div
             key={i}
             className={`flex h-14 items-center justify-center rounded-btn border text-2xl font-semibold tabular-nums ${
-              invalide ? "border-wouj" : i === Math.min(valeur.length, LONGUEUR_CODE - 1) ? "border-ink" : "border-hairline"
+              invalide ? "border-wouj" : i === Math.min(valeur.length, LONGUEUR_CODE - 1) ? "border-ink" : "border-champ"
             }`}
           >
             {valeur[i] ?? ""}

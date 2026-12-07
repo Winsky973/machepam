@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
+import { classeBoutonSecondaire } from "@/components/Champ";
 import { PAR_PAGE, rechercherAnnonces } from "@/lib/annonces";
 import { CATEGORIES, DEPARTEMENTS } from "@/lib/haiti";
 
@@ -256,7 +257,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
           <p className="mt-1 text-sm text-muted">Eseye chanje filt yo oswa chèche yon lòt mo.</p>
           <Link
             href="/"
-            className="mt-4 inline-flex h-11 items-center rounded-btn border border-ink px-5 text-sm font-semibold hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu"
+            className={`${classeBoutonSecondaire} mx-auto mt-4 w-fit`}
           >
             Wè tout anons yo
           </Link>
