@@ -26,6 +26,22 @@ export async function envoyerCode(_: EtatEmail, form: FormData): Promise<EtatEma
   const origine = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
 
   const supabase = await supabaseServeur();
+
+  // Limite : 5 codes par heure pour un même email depuis une même IP
+  // (fonction SQL demander_code, migration 20261207000000_demandes_code.sql)
+  const ip = (h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "").trim();
+  const { error: limite } = await supabase.rpc("demander_code", { p_email: email.data, p_ip: ip });
+  if (limite?.code === "MP005") {
+    return {
+      ok: false,
+      email: email.data,
+      message: "Ou mande twòp kòd pou imèl sa a. Tann yon èdtan epi eseye ankò.",
+    };
+  }
+  // Autre panne du compteur : on n'empêche pas la connexion, les limites de
+  // Supabase Auth (60 s par adresse, plafond horaire) protègent encore.
+  if (limite) console.error("demander_code", limite.code, limite.message);
+
   const { error } = await supabase.auth.signInWithOtp({
     email: email.data,
     options: { emailRedirectTo: `${origine}/auth/callback?next=${encodeURIComponent(next)}` },

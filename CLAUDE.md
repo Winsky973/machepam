@@ -50,7 +50,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | Langues | Kreyòl en dur | `ht` (défaut) et `fr`, fichiers de traduction. Vérifier la compatibilité de la librairie i18n avec Next 16 avant de la choisir |
 | Validation | Contrôles à la main dans les Server Actions | Zod, schémas partagés client et serveur |
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
-| Auth | Code à 6 chiffres par email, lien en secours (envoi Supabase : 2 emails/heure tant que Resend n'est pas branché) | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
+| Auth | Code à 6 chiffres par email, lien en secours. Envoi par Resend (domaine `eventh.fr`, expéditeur `no-reply@eventh.fr`) branché dans le SMTP de Supabase : aucune clé Resend dans l'application. Longueur du code réglée à 6 dans Supabase | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
 | Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
 | Tests | Vitest (unitaires et RLS des migrations sur PGlite), Playwright (mobile, Slow 3G, lecture seule) | Idem |
 | Hébergement | Vercel, production sur `main` | Idem, prévisualisation par branche |
@@ -175,7 +175,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - Valider toutes les entrées côté serveur (Zod), même si le client valide déjà.
 - Limites de débit :
-  - codes ou liens de connexion : 5 par heure et par adresse email (ou par numéro, une fois WhatsApp en place) ;
+  - codes de connexion : 5 par heure pour un même email depuis une même IP (`demander_code`) ; compter par email seul permettrait de bloquer la connexion d'un autre ;
   - contact WhatsApp : 30 par heure et par compte ;
   - publication : 5 par jour, 10 annonces actives gratuites.
 - À la publication, refuser les numéros de téléphone et les adresses dans la description.
