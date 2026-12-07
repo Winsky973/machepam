@@ -87,7 +87,7 @@ src/
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
-    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts
+    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse)
 supabase/migrations/             # SQL versionné, voir supabase/README.md
 supabase/seed.sql                # données de démo, base locale uniquement
 docs/                           # PRD-MachePam.pdf, maquette.md
@@ -121,7 +121,7 @@ Conventions pour ce qui s'ajoute :
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts ; le vendeur en lit le compte par `klik_mes_annonces()`.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (146, noms ht et fr ; la commune d'une annonce reste un texte libre), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, les tests `referentiels.test.ts` et `communes.test.ts` vérifient qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
-  - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
+  - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable et triable comme une colonne ; de même `komin(annonces)`, la commune saisie ramenée au nom kreyòl officiel du département (filtre `?komin=`) ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
   - `photos text[]` (8 au plus) ;
   - `statut` : `poko-pibliye` (brouillon), `ap-verifye` (modération), `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` à 30 jours, renouvelable par `renouveler_annonce()` dans les 3 derniers jours ou une fois expirée ([src/lib/cycle.ts](src/lib/cycle.ts) suit la même règle) ;
@@ -157,7 +157,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 ### Front
 
 - Server Components par défaut. `"use client"` seulement pour une vraie interactivité (formulaires, upload, favoris).
-- Listes : miniatures seules, `loading="lazy"`, 20 par page avec pagination par curseur. Aujourd'hui, c'est 24 par page avec une pagination par numéro.
+- Listes : miniatures seules, `loading="lazy"`, 20 par page ; « Chaje plis » repart de la dernière annonce (curseur `?apre=` date ou prix + id) ; le tri par pertinence reste paginé par numéro (`?paj=`).
 - Images en trois tailles : ~320 (listes), ~800 et ~1600 px (fiche, par `srcSet`).
 - Mode « économie de données » : sans carrousel, miniatures seules.
 - Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
@@ -245,7 +245,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
 4. **Recherche et partage**
    - Communes : les 146 (fait).
    - Recherche plein texte `tsvector` + `pg_trgm` (fait).
-   - Filtres état, devise, commune et « avec photos », tri, pagination par curseur.
+   - Filtres état, devise, commune et « avec photos », tri, pagination par curseur (fait).
    - URL `anons/[slug]-[id]`, Open Graph, sitemap.
 5. **Confiance** : favoris, signalements, masquage automatique, détection des numéros dans les descriptions, back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.

@@ -1,20 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
-import { classeBoutonSecondaire } from "@/components/Champ";
-import { PAR_PAGE, rechercherAnnonces } from "@/lib/annonces";
-import { CATEGORIES, DEPARTEMENTS, slugCategorieActuel } from "@/lib/haiti";
+import { classeBoutonSecondaire, classeBoutonTexte, classeChamp } from "@/components/Champ";
+import { lireTaux, rechercherAnnonces } from "@/lib/annonces";
+import { filtreActif, lienListe, lireFiltres, lirePosition, nombreFiltres, triParDefaut, TRIS } from "@/lib/filtres";
+import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
 
 type Params = { [key: string]: string | string[] | undefined };
-
-function texte(valeur: string | string[] | undefined) {
-  return typeof valeur === "string" ? valeur.trim() : "";
-}
-
-function nombre(valeur: string | string[] | undefined) {
-  const n = Number(texte(valeur));
-  return texte(valeur) !== "" && Number.isFinite(n) ? n : undefined;
-}
 
 export default function Accueil({ searchParams }: { searchParams: Promise<Params> }) {
   // Le titre est prérendu (affiché tout de suite) ; la recherche, qui dépend
@@ -67,43 +59,19 @@ function Segment({ label, children }: { label: string; children: React.ReactNode
 // text-base (16 px) sur mobile : en dessous, Safari iOS zoome au toucher du champ.
 const champSegment =
   "w-full min-w-0 truncate bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm";
-const champPrix =
-  "h-11 w-full min-w-0 rounded-full border border-hairline bg-canvas px-4 text-base tabular-nums placeholder:text-muted focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink sm:w-36 sm:text-sm";
 
 async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const q = texte(params.q);
-  const kat = slugCategorieActuel(texte(params.kat));
-  const dep = texte(params.dep);
-  const min = nombre(params.min);
-  const max = nombre(params.max);
-  const page = Math.max(1, Math.floor(nombre(params.paj) ?? 1));
+  const f = lireFiltres(params);
+  const position = lirePosition(params, f.tri);
+  const taux = await lireTaux();
+  const { annonces, total, suivant } = await rechercherAnnonces(f, position, taux);
 
-  const { annonces, total } = await rechercherAnnonces({ q, kat, dep, min, max }, page);
-  const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
-  const filtreActif = Boolean(q || kat || dep || min !== undefined || max !== undefined);
-
-  // Liens de catégorie : on garde les autres filtres en place.
-  function lienCategorie(slug: string) {
-    const p = new URLSearchParams();
-    if (q) p.set("q", q);
-    if (dep) p.set("dep", dep);
-    if (slug !== kat) p.set("kat", slug);
-    const s = p.toString();
-    return s ? `/?${s}` : "/";
-  }
-
-  function lienPage(n: number) {
-    const p = new URLSearchParams();
-    if (q) p.set("q", q);
-    if (kat) p.set("kat", kat);
-    if (dep) p.set("dep", dep);
-    if (min !== undefined) p.set("min", String(min));
-    if (max !== undefined) p.set("max", String(max));
-    if (n > 1) p.set("paj", String(n));
-    const s = p.toString();
-    return s ? `/?${s}` : "/";
-  }
+  const actif = filtreActif(f);
+  const nbFiltres = nombreFiltres(f);
+  const communes = DEPARTEMENTS.find((d) => d.slug === f.dep)?.communes ?? [];
+  const debutDeListe = !position.apre && position.paj === 1;
+  const tris = TRIS.filter((t) => t.slug !== "pertinans" || f.q);
 
   // Simple formulaire GET : il marche même sans JavaScript,
   // ce qui garde la page légère sur les connexions lentes.
@@ -115,7 +83,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
             <input
               name="q"
               type="search"
-              defaultValue={q}
+              defaultValue={f.q}
               placeholder="Moto, iPhone, kay…"
               autoComplete="off"
               enterKeyHint="search"
@@ -124,7 +92,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
           </Segment>
           <span aria-hidden="true" className="mx-5 h-px bg-hairline sm:mx-0 sm:h-8 sm:w-px" />
           <Segment label="Kategori">
-            <select name="kat" defaultValue={kat} className={champSegment}>
+            <select name="kat" defaultValue={f.kat} className={champSegment}>
               <option value="">Tout kategori</option>
               {CATEGORIES.map((c) => (
                 <option key={c.slug} value={c.slug}>
@@ -135,7 +103,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
           </Segment>
           <span aria-hidden="true" className="mx-5 h-px bg-hairline sm:mx-0 sm:h-8 sm:w-px" />
           <Segment label="Ki kote">
-            <select name="dep" defaultValue={dep} className={champSegment}>
+            <select name="dep" defaultValue={f.dep} className={champSegment}>
               <option value="">Tout depatman</option>
               {DEPARTEMENTS.map((d) => (
                 <option key={d.slug} value={d.slug}>
@@ -157,40 +125,115 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
           </button>
         </div>
 
-        <div
-          role="group"
-          aria-labelledby="pri-label"
-          className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-center"
-        >
-          <span id="pri-label" className="col-span-2 text-sm text-muted sm:mr-1">
-            Pri an goud (HTG)
-          </span>
-          <input
-            name="min"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            defaultValue={min}
-            placeholder="Min, ex. 5000…"
-            aria-label="Pri minimòm an goud"
-            autoComplete="off"
-            className={champPrix}
-          />
-          <span aria-hidden="true" className="hidden text-muted sm:inline">
-            –
-          </span>
-          <input
-            name="max"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            defaultValue={max}
-            placeholder="Max, ex. 50000…"
-            aria-label="Pri maksimòm an goud"
-            autoComplete="off"
-            className={champPrix}
-          />
-        </div>
+        {/* Le tri choisi reste en place quand on change les filtres */}
+        {f.tri !== triParDefaut(f.q) && <input type="hidden" name="tri" value={f.tri} />}
+
+        {/* <details> : le panneau s'ouvre sans JavaScript ; ouvert d'office si un filtre est actif */}
+        <details open={nbFiltres > 0} className="group mt-3">
+          <summary className="mx-auto flex h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-hairline bg-canvas px-4 text-sm font-semibold hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu [&::-webkit-details-marker]:hidden">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            Filtè{nbFiltres > 0 && <span className="tabular-nums"> · {nbFiltres}</span>}
+          </summary>
+
+          <div className="mt-3 grid gap-5 rounded-card border border-hairline bg-canvas p-4 sm:grid-cols-2 sm:p-5">
+            <label className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">Komin</span>
+              {communes.length > 0 ? (
+                <select name="komin" defaultValue={f.komin} className={classeChamp}>
+                  <option value="">Tout komin</option>
+                  {communes.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select disabled className={`${classeChamp} text-muted`}>
+                  <option>Chwazi yon depatman anvan</option>
+                </select>
+              )}
+            </label>
+
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-semibold">Pri</legend>
+              <div className="flex gap-2">
+                <input
+                  name="min"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  defaultValue={f.min}
+                  placeholder="Min"
+                  aria-label="Pri minimòm"
+                  autoComplete="off"
+                  className={`${classeChamp} tabular-nums`}
+                />
+                <input
+                  name="max"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  defaultValue={f.max}
+                  placeholder="Maks"
+                  aria-label="Pri maksimòm"
+                  autoComplete="off"
+                  className={`${classeChamp} tabular-nums`}
+                />
+              </div>
+              <div className="flex w-fit overflow-hidden rounded-btn border border-champ">
+                {(["HTG", "USD"] as const).map((d) => (
+                  <label
+                    key={d}
+                    className="flex h-11 cursor-pointer items-center px-4 text-sm font-semibold has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-bleu"
+                  >
+                    <input type="radio" name="dev" value={d} defaultChecked={f.dev === d} className="sr-only" />
+                    {d === "HTG" ? "HTG" : "$ US"}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">Eta</legend>
+              <div className="grid grid-cols-2 gap-1">
+                {ETATS.map((e) => (
+                  <label key={e.slug} className="flex min-h-11 cursor-pointer items-center gap-3">
+                    <input
+                      type="checkbox"
+                      name="eta"
+                      value={e.slug}
+                      defaultChecked={f.eta.includes(e.slug)}
+                      className="h-5 w-5 accent-ink"
+                    />
+                    {e.nom}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="flex flex-col justify-between gap-4">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" name="foto" value="1" defaultChecked={f.foto} className="h-5 w-5 accent-ink" />
+                Sèlman anons avèk foto
+              </label>
+              <div className="flex items-center gap-3">
+                <button type="submit" className={`${classeBoutonSecondaire} flex-1`}>
+                  Wè rezilta yo
+                </button>
+                {nbFiltres > 0 && (
+                  <Link
+                    href={lienListe({ ...f, komin: "", min: undefined, max: undefined, eta: [], foto: false })}
+                    className={classeBoutonTexte}
+                  >
+                    Efase tout
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </details>
       </form>
 
       <nav
@@ -198,19 +241,19 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
         className="sans-barre -mx-[max(1rem,env(safe-area-inset-left))] mt-6 flex snap-x scroll-px-4 gap-6 overflow-x-auto overscroll-x-contain border-b border-hairline px-[max(1rem,env(safe-area-inset-left))] sm:-mx-6 sm:mt-8 sm:gap-8 sm:px-6"
       >
         {CATEGORIES.map((c) => {
-          const actif = kat === c.slug;
+          const choisie = f.kat === c.slug;
           return (
             <Link
               key={c.slug}
-              href={lienCategorie(c.slug)}
-              aria-current={actif ? "true" : undefined}
+              href={lienListe({ ...f, kat: choisie ? "" : c.slug })}
+              aria-current={choisie ? "true" : undefined}
               className={`flex min-h-16 min-w-14 shrink-0 snap-start flex-col items-center justify-end gap-1.5 border-b-2 pb-3 pt-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bleu ${
-                actif
+                choisie
                   ? "border-ink text-ink"
                   : "border-transparent text-muted hover:border-hairline hover:text-ink"
               }`}
             >
-              <span aria-hidden="true" className={`text-2xl ${actif ? "" : "opacity-70"}`}>
+              <span aria-hidden="true" className={`text-2xl ${choisie ? "" : "opacity-70"}`}>
                 {c.icone}
               </span>
               <span className="whitespace-nowrap">{c.nom}</span>
@@ -219,12 +262,19 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
         })}
       </nav>
 
-      <div className="mb-4 mt-6 flex items-center justify-between gap-3 sm:mb-5 sm:mt-8">
+      <div className="mb-4 mt-6 flex flex-wrap items-center justify-between gap-3 sm:mb-5 sm:mt-8">
         <h2 className="text-lg font-medium tracking-tight sm:text-[22px]">
-          <span className="tabular-nums">{total}</span> anons
-          {filtreActif ? " jwenn" : " ki fèk parèt"}
+          {total === null ? (
+            "Lòt anons yo"
+          ) : (
+            <>
+              <span className="tabular-nums">{total}</span>
+              {actif ? " rezilta" : " anons ki fèk parèt"}
+              {f.q && <> pou « {f.q} »</>}
+            </>
+          )}
         </h2>
-        {filtreActif && (
+        {actif && (
           <Link
             href="/"
             className="flex h-11 shrink-0 items-center rounded-btn px-2 text-sm font-semibold text-ink underline hover:text-wouj focus-visible:outline-2 focus-visible:outline-bleu"
@@ -234,13 +284,32 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
         )}
       </div>
 
+      <nav aria-label="Klase" className="sans-barre mb-5 flex items-center gap-2 overflow-x-auto">
+        <span className="shrink-0 text-sm text-muted">Klase :</span>
+        {tris.map((t) => {
+          const choisi = f.tri === t.slug;
+          return (
+            <Link
+              key={t.slug}
+              href={lienListe({ ...f, tri: t.slug })}
+              aria-current={choisi ? "true" : undefined}
+              className={`flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu ${
+                choisi ? "border-ink bg-ink text-white" : "border-hairline hover:border-ink"
+              }`}
+            >
+              {t.nom}
+            </Link>
+          );
+        })}
+      </nav>
+
       {annonces.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
           {annonces.map((a, i) => (
-            <AnnonceCard key={a.id} annonce={a} prioritaire={page === 1 && i < 2} />
+            <AnnonceCard key={a.id} annonce={a} prioritaire={debutDeListe && i < 2} />
           ))}
         </div>
-      ) : !filtreActif ? (
+      ) : !actif ? (
         <div className="rounded-card bg-surface-soft p-8 text-center sm:p-10">
           <p className="font-semibold">Poko gen anons sou MachePam.</p>
           <p className="mt-1 text-sm text-muted">Se ou ki ka mete premye a !</p>
@@ -255,28 +324,22 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
         <div className="rounded-card bg-surface-soft p-8 text-center sm:p-10">
           <p className="font-semibold">Nou pa jwenn okenn anons.</p>
           <p className="mt-1 text-sm text-muted">Eseye chanje filt yo oswa chèche yon lòt mo.</p>
-          <Link
-            href="/"
-            className={`${classeBoutonSecondaire} mx-auto mt-4 w-fit`}
-          >
+          <Link href="/" className={`${classeBoutonSecondaire} mx-auto mt-4 w-fit`}>
             Wè tout anons yo
           </Link>
         </div>
       )}
 
-      {pages > 1 && (
-        <nav aria-label="Paj yo" className="mt-10 flex items-center justify-center gap-2">
-          {page > 1 && (
-            <Link href={lienPage(page - 1)} rel="prev" className={lienPagination}>
-              <span aria-hidden="true">←</span> Anvan
+      {(suivant || !debutDeListe) && (
+        <nav aria-label="Plis anons" className="mt-10 flex flex-col items-center gap-2">
+          {suivant && (
+            <Link href={lienListe(f, suivant)} rel="next" className={`${classeBoutonSecondaire} w-full sm:w-auto`}>
+              Chaje plis
             </Link>
           )}
-          <span className="px-3 text-sm text-muted tabular-nums" aria-current="page">
-            Paj {page} / {pages}
-          </span>
-          {page < pages && (
-            <Link href={lienPage(page + 1)} rel="next" className={lienPagination}>
-              Apre <span aria-hidden="true">→</span>
+          {!debutDeListe && (
+            <Link href={lienListe(f)} className={classeBoutonTexte}>
+              Tounen nan kòmansman
             </Link>
           )}
         </nav>
@@ -284,6 +347,3 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
     </>
   );
 }
-
-const lienPagination =
-  "flex h-11 items-center gap-1 rounded-full border border-hairline px-4 text-sm font-semibold hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu";
