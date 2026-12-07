@@ -16,10 +16,13 @@ const SLUGS_CATEGORIES = slugs(CATEGORIES);
 const SLUGS_DEPARTEMENTS = slugs(DEPARTEMENTS);
 const SLUGS_ETATS = slugs(ETATS);
 
-// "185 000", "1500,50" → nombre ; null si la saisie n'est pas un prix valable
+// Prix en nombre entier (PRD EF-13) : "185000", "185 000", "185.000" ou
+// "185,000" → 185000. Null si ce n'est pas un prix valable (centimes, texte…).
 export function lirePrix(saisie: string) {
-  const nettoye = saisie.replace(/[\s  ]/g, "").replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(nettoye)) return null;
+  const sansEspaces = saisie.replace(/[\s\u00a0\u202f]/g, "");
+  // Points ou virgules acceptés seulement comme séparateurs de milliers
+  const nettoye = /^\d{1,3}([.,]\d{3})+$/.test(sansEspaces) ? sansEspaces.replace(/[.,]/g, "") : sansEspaces;
+  if (!/^\d+$/.test(nettoye)) return null;
   const prix = Number(nettoye);
   return prix <= 1e12 ? prix : null;
 }
@@ -58,7 +61,7 @@ export const schemaAnnonce = z
     (v, ctx) => {
       // Un don n'a pas de prix : ce qui a pu être saisi est ignoré
       if (!v.gratuit && lirePrix(v.prix) === null) {
-        ctx.addIssue({ code: "custom", path: ["prix"], message: "Mete yon pri ki valab, an chif sèlman. Egzanp : 185000" });
+        ctx.addIssue({ code: "custom", path: ["prix"], message: "Mete yon pri ki valab, an chif san santim. Egzanp : 185000" });
       }
       if (avecEtat(v.categorie) && !SLUGS_ETATS.has(v.etat)) {
         ctx.addIssue({ code: "custom", path: ["etat"], message: "Di nan ki eta bagay la ye." });

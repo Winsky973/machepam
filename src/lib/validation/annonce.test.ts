@@ -19,13 +19,18 @@ const erreurs = (entree: Record<string, unknown>) => {
 };
 
 describe("lirePrix", () => {
-  it("accepte espaces et virgule", () => {
+  it("lit un prix entier, avec ou sans séparateur de milliers", () => {
+    expect(lirePrix("185000")).toBe(185000);
     expect(lirePrix("185 000")).toBe(185000);
-    expect(lirePrix("1500,50")).toBe(1500.5);
+    expect(lirePrix("185\u202f000")).toBe(185000);
+    expect(lirePrix("185.000")).toBe(185000);
+    expect(lirePrix("1,250,000")).toBe(1250000);
     expect(lirePrix("0")).toBe(0);
   });
 
-  it("refuse le texte, le négatif et l'énorme", () => {
+  it("refuse les centimes, le texte, le négatif et l'énorme", () => {
+    expect(lirePrix("1500,50")).toBeNull();
+    expect(lirePrix("1500.5")).toBeNull();
     expect(lirePrix("")).toBeNull();
     expect(lirePrix("abc")).toBeNull();
     expect(lirePrix("-5")).toBeNull();

@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { trouverAnnonce } from "@/lib/annonces";
-import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
+import { lireTaux, trouverAnnonce } from "@/lib/annonces";
+import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
 import { cheminKontak } from "@/lib/kontak";
 
@@ -87,7 +87,7 @@ function BoutonWhatsApp({ id, className = "" }: { id: string; className?: string
 }
 
 async function Contenu({ params }: Props) {
-  const annonce = await trouverAnnonce((await params).id);
+  const [annonce, taux] = await Promise.all([params.then(({ id }) => trouverAnnonce(id)), lireTaux()]);
   if (!annonce) notFound();
 
   const categorie = trouverCategorie(annonce.categorie);
@@ -95,7 +95,10 @@ async function Contenu({ params }: Props) {
   const etat = trouverEtat(annonce.etat);
   const lieu = [annonce.quartier, annonce.commune, departement?.nom].filter(Boolean).join(", ");
   const prix = libellePrix(annonce);
+  // Équivalent indicatif dans l'autre devise, au taux saisi pour le jour
+  const equivalent = annonce.gratuit || !taux ? null : equivalentPrix(annonce.prix, annonce.devise, taux);
   const discutable = annonce.a_debattre && !annonce.gratuit ? "Pri a ka diskite" : null;
+  const sousPrix = [equivalent && `≈ ${equivalent}`, discutable].filter(Boolean).join(" · ") || null;
   const vendeur = annonce.vendeur?.nom || "Vandè";
 
   return (
@@ -126,7 +129,7 @@ async function Contenu({ params }: Props) {
 
       {/* Prix visible tout de suite sur mobile (la carte de droite n'existe qu'en md+) */}
       <p className="mt-4 text-2xl font-semibold tabular-nums md:hidden">{prix}</p>
-      {discutable && <p className="text-sm text-muted md:hidden">{discutable}</p>}
+      {sousPrix && <p className="text-sm text-muted tabular-nums md:hidden">{sousPrix}</p>}
 
       <div className="mt-6 grid gap-10 md:mt-8 md:grid-cols-[1fr_340px]">
         <article className="min-w-0">
@@ -182,7 +185,7 @@ async function Contenu({ params }: Props) {
         <aside className="hidden md:block">
           <div className="sticky top-28 rounded-card border border-hairline p-6 shadow-float">
             <p className="text-[22px] font-semibold tabular-nums">{prix}</p>
-            {discutable && <p className="text-sm text-muted">{discutable}</p>}
+            {sousPrix && <p className="text-sm text-muted tabular-nums">{sousPrix}</p>}
             <p className="mt-1 text-sm text-muted">{lieu}</p>
             <BoutonWhatsApp id={annonce.id} className="mt-5" />
             <p className="mt-3 text-center text-xs text-muted">

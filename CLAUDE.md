@@ -121,12 +121,12 @@ Conventions pour ce qui s'ajoute :
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
-  - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
+  - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
   - `photos text[]` (5 au plus), `statut` (`aktif` ou `vann`) ;
   - colonne `recherche` sans accents, cherchée en `ilike`.
 - Photos : bucket `foto`, une photo à `<uid>/<fichier>.webp` (1280 px) et sa miniature à `-ti.webp` (400 px).
-- ⚠ Le taux 131 est écrit à deux endroits : le schéma et `TAUX_USD_HTG` dans [src/lib/format.ts](src/lib/format.ts).
+- `taux_change` : un taux USD/HTG par jour, **saisi à la main** (commande dans `supabase/README.md`) ; `taux_du_jour()` renvoie le dernier. L'application le lit par `lireTaux()` (cache d'une heure) et n'invente jamais de taux s'il manque.
 
 ### Cible
 
@@ -144,7 +144,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
 - **Communes** : la liste ne compte encore que 23 communes ; la compléter (146 communes) avant les filtres par commune de la phase 4.
-- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `evenements_contact`, `paiements`, `taux_change` (taux du jour), `actions_moderation`.
+- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `paiements`, `actions_moderation`.
 
 **Conventions :**
 
@@ -243,7 +243,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles.
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
-   - Référentiels en base, catégories du PRD, devise par défaut (fait), taux du jour.
+   - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.
    - URL `anons/[slug]-[id]`, Open Graph, sitemap.

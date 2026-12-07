@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrix, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
+import { equivalentPrix, formatPrix, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
 
 const NBSP = " "; // espace insécable avant la devise
 const FINE = " "; // espace fine insécable de Intl fr-FR entre les milliers
@@ -15,6 +15,19 @@ describe("formatPrix", () => {
 
   it("ne coupe jamais le prix : aucune espace ordinaire", () => {
     expect(formatPrix(1250000, "HTG")).not.toContain(" ");
+  });
+});
+
+describe("equivalentPrix", () => {
+  it("convertit dans l'autre devise, arrondi", () => {
+    expect(equivalentPrix(1500, "USD", 132.5)).toBe(formatPrix(198800, "HTG"));
+    expect(equivalentPrix(38000, "HTG", 131)).toBe(formatPrix(290, "USD"));
+  });
+
+  it("ne dit rien sans taux ou pour un prix nul", () => {
+    expect(equivalentPrix(1500, "USD", 0)).toBeNull();
+    expect(equivalentPrix(1500, "USD", Number.NaN)).toBeNull();
+    expect(equivalentPrix(0, "HTG", 131)).toBeNull();
   });
 });
 
