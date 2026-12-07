@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { cheminSur, exigerConnexion, getProfil } from "@/lib/auth";
+import EfaseKont from "./EfaseKont";
 import FormProfil from "./FormProfil";
 
 export const metadata = { title: "Pwofil mwen · MachePam" };
@@ -39,6 +40,8 @@ async function Contenu({ searchParams }: Props) {
           next={chemin}
         />
       </div>
+      {/* Pas pendant le passage obligé avant de publier */}
+      {!chemin && <EfaseKont />}
     </>
   );
 }

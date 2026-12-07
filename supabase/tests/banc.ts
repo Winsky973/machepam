@@ -26,6 +26,10 @@ create table storage.objects (id uuid default gen_random_uuid(), bucket_id text,
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
   $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+-- Comme Supabase : droits de table ouverts, c'est la RLS qui filtre
+grant usage on schema storage to anon, authenticated;
+grant select, insert, update, delete on storage.objects to anon, authenticated;
+grant execute on function storage.foldername(text) to anon, authenticated;
 `;
 
 export const migrations = readdirSync(DOSSIER)
