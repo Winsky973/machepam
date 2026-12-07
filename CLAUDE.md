@@ -180,7 +180,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Limites de débit :
   - codes de connexion : 5 par heure pour un même email depuis une même IP (`demander_code`) ; compter par email seul permettrait de bloquer la connexion d'un autre ;
   - contact WhatsApp : 30 par heure et par compte ;
-  - publication : 5 par jour, 10 annonces actives gratuites.
+  - publication : 5 par 24 heures glissantes, 10 annonces actives gratuites (trigger `limiter_publications`, journal `journal_publications` fermé à l'API ; remettre en vente et renouveler comptent aussi ; messages dans [src/lib/limites.ts](src/lib/limites.ts)).
 - À la publication, refuser les numéros de téléphone et les adresses dans la description.
 - 3 signalements distincts masquent l'annonce automatiquement, en attente de revue.
 
@@ -243,7 +243,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
 3. **Annonces enrichies**
    - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles (fait).
-   - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), rappel et renouvellement dans Anons mwen (fait) ; limites anti-spam.
+   - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), rappel et renouvellement dans Anons mwen, limites anti-spam (fait).
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.

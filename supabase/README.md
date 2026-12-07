@@ -18,6 +18,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208020000_taux_change.sql` | Table `taux_change` (un taux USD/HTG par jour, saisi à la main, premier taux 131), `taux_du_jour()`. `prix_htg` devient un champ calculé au taux du jour (fonction `prix_htg(annonces)`). Prix en entiers (arrondis) | Appliquée le 7 décembre 2026 |
 | `20261208030000_huit_photos.sql` | Jusqu'à 8 photos par annonce (contrainte `annonces_huit_photos` à la place de la limite de 5) | Appliquée le 7 décembre 2026 |
 | `20261208040000_cycle_de_vie.sql` | Statuts `poko-pibliye`, `ap-verifye`, `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` (30 jours) ; trigger `garder_cycle_annonce` (le vendeur ne prolonge pas, ne remonte pas, ne sort pas de `kache`) ; `renouveler_annonce()` ; `expirer_annonces()` planifiée chaque heure par `pg_cron` ; RLS et `contact_vendeur` ignorent les annonces expirées | Appliquée le 7 décembre 2026 |
+| `20261208050000_limites_publication.sql` | Anti-spam : 10 annonces actives et 5 publications par 24 h par compte (trigger `limiter_publications`, codes MP009 et MP010), journal `journal_publications` fermé à l'API, `mon_quota()` pour la page de publication | Appliquée le 7 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 

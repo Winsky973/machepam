@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
+import { messageLimite } from "@/lib/limites";
 import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { type ChampAnnonce, erreursParChamp, MAX_PHOTOS, schemaAnnonce } from "@/lib/validation/annonce";
@@ -72,7 +73,10 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
 
   if (error || !data) {
     return {
-      erreurs: { general: "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò." },
+      erreurs: {
+        general:
+          messageLimite(error?.code) ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
+      },
       valeurs,
       photos,
     };

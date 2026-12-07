@@ -7,6 +7,7 @@ import { classeBoutonPrincipal } from "@/components/Champ";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
 import { heureDeLaRequete, libelleRappel, suiviExpiration } from "@/lib/cycle";
+import { messageLimite } from "@/lib/limites";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
@@ -19,16 +20,33 @@ export const metadata = { title: "Kont mwen · MachePam" };
 const bouton =
   "flex h-11 items-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu";
 
-export default function AnonsMwen() {
+type Props = { searchParams: Promise<{ avi?: string | string[] }> };
+
+export default function AnonsMwen({ searchParams }: Props) {
   return (
     <main
       id="kontni"
       className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-8 sm:py-10"
     >
+      <Suspense fallback={null}>
+        <Avis searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<div className="h-96 rounded-card bg-surface-strong" />}>
         <Contenu />
       </Suspense>
     </main>
+  );
+}
+
+// Retour d'une action refusée par la base (?avi=limit)
+async function Avis({ searchParams }: Props) {
+  const { avi } = await searchParams;
+  const message = avi === "limit" ? messageLimite("MP009") : null;
+  if (!message) return null;
+  return (
+    <p role="alert" className="mb-6 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+      {message}
+    </p>
   );
 }
 
