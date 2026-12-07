@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
 import { fichiersPhoto } from "@/lib/photos";
@@ -12,12 +13,14 @@ import { supabaseServeur } from "@/lib/supabase/server";
 export async function changerStatut(id: string, statut: "aktif" | "vann") {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();
-  await supabase
+  const { error } = await supabase
     .from("annonces")
     .update({ statut })
     .eq("id", id)
     .eq("vendeur_id", utilisateur.id);
   updateTag(TAG_ANNONCES);
+  // Remettre en vente avec déjà 10 annonces actives : on explique pourquoi
+  if (error?.code === "MP009") redirect("/anons-mwen?avi=limit");
 }
 
 // 30 jours de plus, dans les 3 derniers jours ou une fois expirée. La règle
@@ -28,6 +31,7 @@ export async function renouvelerAnnonce(id: string) {
   const { error } = await supabase.rpc("renouveler_annonce", { p_annonce: id });
   if (error) console.error("Renouvellement refusé :", error.code, error.message);
   updateTag(TAG_ANNONCES);
+  if (error?.code === "MP009") redirect("/anons-mwen?avi=limit");
 }
 
 export async function supprimerAnnonce(id: string) {
