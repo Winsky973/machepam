@@ -82,7 +82,7 @@ src/
     mete-anons/                 # publier (FormAnnonce, SelecteurPhotos, actions)
     anons-mwen/                 # mes annonces ; [id]/modifye pour modifier
     konekte/, auth/callback/    # connexion : email → code à 6 chiffres (lien de l'email en secours)
-    pwofil/                     # profil (nom, WhatsApp)
+    pwofil/                     # profil (nom, WhatsApp), suppression du compte (EfaseKont)
   components/                   # Header, AnnonceCard, Champ
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
@@ -233,7 +233,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Sortir le WhatsApp dans `contacts_vendeur`, créer la fonction `contact_vendeur` et la route `kontak/[id]` (redirection serveur, connexion exigée, journal, limite de débit) (fait).
    - Passer de `schema.sql` aux migrations (fait).
    - Ajouter Zod, `typecheck`, Vitest, Playwright, et un test « pas d'EXIF » (fait).
-2. **Comptes**
+2. **Comptes** (fait pour l'email : code à 6 chiffres via Resend, 5 codes par heure, suppression du compte)
    - Email d'abord : envoi par Resend (offre gratuite) avec un nom de domaine (~12 $ par an), pour lever la limite de 2 emails par heure ; suppression du compte en libre-service.
    - Code par WhatsApp ensuite, quand il y aura un budget : compte WhatsApp Business vérifié chez Meta et Twilio. Il vérifie aussi le numéro WhatsApp du vendeur.
    - Pas de SMS : trop cher pour l'instant.
