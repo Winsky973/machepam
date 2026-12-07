@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Annonce } from "@/lib/annonces";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
+import { cheminAnnonce } from "@/lib/liens";
 import { cheminMiniature } from "@/lib/photos";
 
 // Carte « photo d'abord » : image arrondie, puis quelques lignes d'infos, sans cadre.
@@ -12,7 +13,7 @@ export default function AnnonceCard({ annonce, prioritaire = false }: { annonce:
   const photo = annonce.photos[0];
   return (
     <Link
-      href={`/anons/${annonce.id}`}
+      href={cheminAnnonce(annonce)}
       className="group flex min-w-0 flex-col gap-2 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu"
     >
       <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-surface-strong text-5xl transition-shadow group-hover:shadow-float group-focus-visible:shadow-float sm:text-6xl">

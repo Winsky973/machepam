@@ -6,19 +6,53 @@ import { lireTaux, trouverAnnonce } from "@/lib/annonces";
 import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
 import { cheminKontak } from "@/lib/kontak";
+import { cheminAnnonce, idDepuisSegment } from "@/lib/liens";
+import { OPEN_GRAPH } from "@/lib/site";
 import { aTroisTailles, cheminMoyen } from "@/lib/photos";
 
 type Props = { params: Promise<{ id: string }> };
 type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[] }> };
 
+// Le segment est « titre-<id> » (ou l'ancien « <id> ») : seul l'id compte
+function lireAnnonce(params: Props["params"]) {
+  return params.then(({ id }) => {
+    const idAnnonce = idDepuisSegment(id);
+    return idAnnonce ? trouverAnnonce(idAnnonce) : null;
+  });
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const annonce = await trouverAnnonce((await params).id);
+  const [annonce, taux] = await Promise.all([lireAnnonce(params), lireTaux()]);
   if (!annonce) return { title: "Anons pa jwenn · MachePam" };
+
+  const departement = trouverDepartement(annonce.departement);
+  const prix = libellePrix(annonce);
+  const equivalent = annonce.gratuit || !taux ? null : equivalentPrix(annonce.prix, annonce.devise, taux);
+  const lieu = [annonce.commune, departement?.nom].filter(Boolean).join(", ");
+  // Aperçu WhatsApp : prix et lieu d'abord, puis le début de la description
+  const description = [[prix, equivalent && `≈ ${equivalent}`].filter(Boolean).join(" "), lieu, annonce.description]
+    .filter(Boolean)
+    .join(" · ")
+    .slice(0, 200);
+  const adresse = cheminAnnonce(annonce);
+  const photo = annonce.photos[0];
+
   return {
     title: `${annonce.titre} · MachePam`,
-    description: annonce.description.slice(0, 150) || annonce.titre,
-    // Taille moyenne (800 px) : assez pour l'aperçu WhatsApp, léger à charger
-    openGraph: annonce.photos[0] ? { images: [urlPhoto(cheminMoyen(annonce.photos[0]))] } : undefined,
+    description,
+    // Ancien lien /anons/<id> ou titre modifié : la même page, déclarée sous l'adresse à jour
+    alternates: { canonical: adresse },
+    openGraph: {
+      ...OPEN_GRAPH,
+      url: adresse,
+      title: annonce.titre,
+      description,
+      // Taille moyenne (800 px) : assez pour l'aperçu WhatsApp, légère à charger.
+      // Sans photo : l'image MachePam (app/opengraph-image.tsx).
+      images: photo
+        ? [{ url: urlPhoto(cheminMoyen(photo)), width: aTroisTailles(photo) ? 800 : undefined, alt: annonce.titre }]
+        : ["/opengraph-image"],
+    },
   };
 }
 
@@ -88,7 +122,7 @@ function BoutonWhatsApp({ id, className = "" }: { id: string; className?: string
 }
 
 async function Contenu({ params }: Props) {
-  const [annonce, taux] = await Promise.all([params.then(({ id }) => trouverAnnonce(id)), lireTaux()]);
+  const [annonce, taux] = await Promise.all([lireAnnonce(params), lireTaux()]);
   if (!annonce) notFound();
 
   const categorie = trouverCategorie(annonce.categorie);

@@ -77,7 +77,8 @@ src/
   proxy.ts                      # remplace middleware.ts (Next 16) : session + pages privées
   app/
     page.tsx                    # accueil : recherche, catégories, résultats paginés
-    anons/[id]/page.tsx         # fiche annonce, bouton vers /kontak/[id]
+    anons/[id]/page.tsx         # fiche annonce (segment « titre-<id> », ancien « <id> » accepté, canonique), bouton vers /kontak/[id]
+    sitemap.ts, robots.ts, opengraph-image.tsx   # annonces actives pour Google, aperçu MachePam par défaut
     kontak/[id]/route.ts        # contact : contact_vendeur() puis 302 vers wa.me
     mete-anons/                 # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
     anons-mwen/                 # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
@@ -87,7 +88,7 @@ src/
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
-    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse)
+    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse), liens.ts (`cheminAnnonce` : toujours l'utiliser pour lier une fiche), site.ts (`urlSite`)
 supabase/migrations/             # SQL versionné, voir supabase/README.md
 supabase/seed.sql                # données de démo, base locale uniquement
 docs/                           # PRD-MachePam.pdf, maquette.md
@@ -203,7 +204,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 ```text
 NEXT_PUBLIC_SUPABASE_URL=               # en place
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=   # en place
-NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_SITE_URL=                   # facultative : domaine définitif ; sinon le domaine de production fourni par Vercel
 MONCASH_CLIENT_ID= / MONCASH_CLIENT_SECRET= / MONCASH_MODE=sandbox   # V1
 NATCASH_MERCHANT_ID= / NATCASH_SECRET= / NATCASH_MODE=sandbox        # V1
 ```
@@ -242,11 +243,11 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), rappel et renouvellement dans Anons mwen, limites anti-spam (fait).
    - Écrans de la maquette : Mete anons sur une page, brouillon `poko-pibliye` gardé sur le téléphone (localStorage, [src/lib/brouillon.ts](src/lib/brouillon.ts), 30 jours) ; Anons mwen par onglets ([src/lib/cycle.ts](src/lib/cycle.ts)) (fait).
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
-4. **Recherche et partage**
+4. **Recherche et partage** (fait)
    - Communes : les 146 (fait).
    - Recherche plein texte `tsvector` + `pg_trgm` (fait).
    - Filtres état, devise, commune et « avec photos », tri, pagination par curseur (fait).
-   - URL `anons/[slug]-[id]`, Open Graph, sitemap.
+   - URL `anons/[slug]-[id]`, Open Graph, sitemap (fait).
 5. **Confiance** : favoris, signalements, masquage automatique, détection des numéros dans les descriptions, back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
 7. **V1 Revenus**

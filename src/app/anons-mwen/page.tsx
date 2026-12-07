@@ -18,6 +18,7 @@ import {
 } from "@/lib/cycle";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
+import { cheminAnnonce } from "@/lib/liens";
 import { lireQuota, messageLimite } from "@/lib/limites";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
@@ -185,7 +186,7 @@ function CarteAnnonce({ annonce: a, klik, maintenant }: { annonce: AnnonceAffich
 
   return (
     <li className="flex flex-col gap-3 border-b border-hairline py-4">
-      <Link href={a.statut === "aktif" ? `/anons/${a.id}` : `/anons-mwen/${a.id}/modifye`} className={`flex gap-3.5 rounded-btn ${focus}`}>
+      <Link href={a.statut === "aktif" ? cheminAnnonce(a) : `/anons-mwen/${a.id}/modifye`} className={`flex gap-3.5 rounded-btn ${focus}`}>
         <div className="h-[84px] w-[84px] shrink-0 overflow-hidden rounded-btn bg-surface-strong">
           {a.photos[0] ? (
             <Image
@@ -263,7 +264,7 @@ function MenuActions({ annonce: a }: { annonce: AnnonceAffichee }) {
       </summary>
       <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-card border border-hairline bg-canvas p-1 shadow-float">
         {a.statut === "aktif" && (
-          <Link href={`/anons/${a.id}`} className={elementMenu}>
+          <Link href={cheminAnnonce(a)} className={elementMenu}>
             Wè anons lan
           </Link>
         )}

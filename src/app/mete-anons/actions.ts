@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
+import { cheminAnnonce } from "@/lib/liens";
 import { lireQuota, messageLimite } from "@/lib/limites";
 import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
@@ -85,7 +86,7 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
   }
 
   updateTag(TAG_ANNONCES);
-  redirect(`/anons/${data.id}`);
+  redirect(cheminAnnonce({ id: data.id, titre: donnees.titre }));
 }
 
 // Liée à l'id de l'annonce côté serveur : modifierAnnonce.bind(null, id)
