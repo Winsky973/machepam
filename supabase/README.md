@@ -16,7 +16,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208000000_annonces_champs.sql` | Champs d'annonce `etat` (nef, tankou-nef, bon-eta, pou-repare), `quartier` (2 à 60 caractères), `a_debattre`, `gratuit` (prix nul). Ajout seul : sans effet sur le code déjà en ligne | Appliquée le 7 décembre 2026 |
 | `20261208010000_referentiels.sql` | Tables `categories` (13 : PRD sans Bébé et enfants, + Travay et Sèvis, devise par défaut, `sans_etat`), `departements`, `communes` (noms ht et fr), lecture publique seule. Anciennes annonces `te` → `kay-vann`. Clés étrangères `annonces.categorie` et `annonces.departement` | Appliquée le 7 décembre 2026 |
 | `20261208020000_taux_change.sql` | Table `taux_change` (un taux USD/HTG par jour, saisi à la main, premier taux 131), `taux_du_jour()`. `prix_htg` devient un champ calculé au taux du jour (fonction `prix_htg(annonces)`). Prix en entiers (arrondis) | Appliquée le 7 décembre 2026 |
-| `20261208030000_huit_photos.sql` | Jusqu'à 8 photos par annonce (contrainte `annonces_huit_photos` à la place de la limite de 5) | **À appliquer avant le déploiement** (phase 3) |
+| `20261208030000_huit_photos.sql` | Jusqu'à 8 photos par annonce (contrainte `annonces_huit_photos` à la place de la limite de 5) | Appliquée le 7 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
