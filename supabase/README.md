@@ -20,7 +20,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208040000_cycle_de_vie.sql` | Statuts `poko-pibliye`, `ap-verifye`, `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` (30 jours) ; trigger `garder_cycle_annonce` (le vendeur ne prolonge pas, ne remonte pas, ne sort pas de `kache`) ; `renouveler_annonce()` ; `expirer_annonces()` planifiée chaque heure par `pg_cron` ; RLS et `contact_vendeur` ignorent les annonces expirées | Appliquée le 7 décembre 2026 |
 | `20261208050000_limites_publication.sql` | Anti-spam : 10 annonces actives et 5 publications par 24 h par compte (trigger `limiter_publications`, codes MP009 et MP010), journal `journal_publications` fermé à l'API, `mon_quota()` pour la page de publication | Appliquée le 7 décembre 2026 |
 | `20261208060000_reglages.sql` | Table `reglages` (lisible par tous, modifiable depuis l'éditeur SQL seulement) ; les limites anti-spam y sont lues (`max_annonces_actives`, `max_publications_jour`) | Appliquée le 7 décembre 2026 |
-| `20261208070000_klik_whatsapp.sql` | Fonction `klik_mes_annonces()` : nombre de clics WhatsApp par annonce, pour le vendeur connecté seulement (Anons mwen) | **À appliquer** |
+| `20261208070000_klik_whatsapp.sql` | Fonction `klik_mes_annonces()` : nombre de clics WhatsApp par annonce, pour le vendeur connecté seulement (Anons mwen) | Appliquée le 7 décembre 2026 |
 | `20261208080000_communes.sql` | Les 146 communes (au lieu de 23), noms ht et fr ; Tabarre → Taba, Kenscoff → Kenskòf. Les annonces ne sont pas touchées | **À appliquer** |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
