@@ -10,18 +10,31 @@
 // (copié par scripts/copier-compression.mjs), pas par un CDN externe.
 export const URL_LIB_COMPRESSION = "/vendor/browser-image-compression.js";
 
+// Trois tailles par photo (voir src/lib/photos.ts). La grande est tirée de
+// l'original ; la moyenne et la miniature, de la grande (déjà nettoyée, plus
+// rapide sur un petit téléphone).
 export const OPTIONS_GRANDE = {
-  maxWidthOrHeight: 1280,
-  maxSizeMB: 0.35,
+  maxWidthOrHeight: 1600,
+  maxSizeMB: 0.2,
   fileType: "image/webp",
   useWebWorker: true,
   libURL: URL_LIB_COMPRESSION,
   preserveExif: false, // explicite : ne jamais passer à true
 } as const;
 
+export const OPTIONS_MOYENNE = {
+  maxWidthOrHeight: 800,
+  maxSizeMB: 0.08,
+  fileType: "image/webp",
+  useWebWorker: true,
+  libURL: URL_LIB_COMPRESSION,
+  preserveExif: false,
+} as const;
+
+// Règle 7 : miniature < 15 Ko
 export const OPTIONS_MINIATURE = {
-  maxWidthOrHeight: 400,
-  maxSizeMB: 0.04,
+  maxWidthOrHeight: 320,
+  maxSizeMB: 0.014,
   fileType: "image/webp",
   useWebWorker: true,
   libURL: URL_LIB_COMPRESSION,

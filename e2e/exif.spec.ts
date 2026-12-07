@@ -1,6 +1,12 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { metadonneesTrouvees, OPTIONS_GRANDE, OPTIONS_MINIATURE, URL_LIB_COMPRESSION } from "../src/lib/compression";
+import {
+  metadonneesTrouvees,
+  OPTIONS_GRANDE,
+  OPTIONS_MINIATURE,
+  OPTIONS_MOYENNE,
+  URL_LIB_COMPRESSION,
+} from "../src/lib/compression";
 import { segmentExifGps } from "../src/lib/exif.fixture";
 
 // Règle 2 : une photo prise avec sa position GPS ressort de la compression sans
@@ -37,7 +43,7 @@ test("le Web Worker de compression charge son script depuis MachePam, jamais dep
   expect(externes.filter((u) => u.includes("jsdelivr"))).toEqual([]);
 });
 
-test("la compression retire l'EXIF et la position GPS des photos", async ({ page }) => {
+test("la compression retire l'EXIF et le GPS des trois tailles, miniature sous 15 Ko", async ({ page }) => {
   await page.setContent("<!doctype html><title>exif</title>");
   await page.addScriptTag({ path: LIBRAIRIE });
 
@@ -56,26 +62,36 @@ test("la compression retire l'EXIF et la position GPS des photos", async ({ page
       const photo = new Uint8Array([...jpeg.subarray(0, 2), ...exif, ...jpeg.subarray(2)]);
       const fichier = new File([photo], "foto.jpg", { type: "image/jpeg" });
 
+      // Même enchaînement que SelecteurPhotos : la grande depuis l'original,
+      // la moyenne et la miniature depuis la grande. Sans Web Worker : la page
+      // de test n'a pas le script /vendor/, le réencodage canvas est le même.
+      const [grande, moyenne, miniature] = reglages;
+      const g = await window.imageCompression(fichier, { ...grande, useWebWorker: false });
+      const source = new File([g], "foto.webp", { type: "image/webp" });
+      const blobs = [
+        g,
+        await window.imageCompression(source, { ...moyenne, useWebWorker: false }),
+        await window.imageCompression(source, { ...miniature, useWebWorker: false }),
+      ];
       const sorties = [];
-      for (const o of reglages) {
-        // Le Web Worker de la librairie se charge depuis un CDN : on compresse
-        // ici dans la page, avec le même réencodage canvas.
-        const b = await window.imageCompression(fichier, { ...o, useWebWorker: false });
+      for (const b of blobs) {
         const img = await createImageBitmap(b);
         sorties.push({ type: b.type, largeur: img.width, octets: Array.from(new Uint8Array(await b.arrayBuffer())) });
       }
       return { entree: Array.from(photo), sorties };
     },
-    { exif: segmentExifGps(), reglages: [OPTIONS_GRANDE, OPTIONS_MINIATURE] },
+    { exif: segmentExifGps(), reglages: [OPTIONS_GRANDE, OPTIONS_MOYENNE, OPTIONS_MINIATURE] },
   );
 
   // Contrôle du test lui-même : la photo d'entrée porte bien l'EXIF GPS
   expect(metadonneesTrouvees(Uint8Array.from(r.entree))).toEqual(["EXIF"]);
 
-  const [grande, miniature] = r.sorties;
-  for (const [sortie, largeurMax] of [[grande, 1280], [miniature, 400]] as const) {
+  const [grande, moyenne, miniature] = r.sorties;
+  for (const [sortie, largeurMax] of [[grande, 1600], [moyenne, 800], [miniature, 320]] as const) {
     expect(sortie.type).toBe("image/webp");
     expect(sortie.largeur).toBeLessThanOrEqual(largeurMax);
     expect(metadonneesTrouvees(Uint8Array.from(sortie.octets))).toEqual([]);
   }
+  // Règle 7 : miniature sous 15 Ko
+  expect(miniature.octets.length).toBeLessThan(15 * 1024);
 });

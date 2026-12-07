@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -7,6 +6,7 @@ import { lireTaux, trouverAnnonce } from "@/lib/annonces";
 import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
 import { cheminKontak } from "@/lib/kontak";
+import { aTroisTailles, cheminMoyen } from "@/lib/photos";
 
 type Props = { params: Promise<{ id: string }> };
 type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[] }> };
@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${annonce.titre} · MachePam`,
     description: annonce.description.slice(0, 150) || annonce.titre,
-    openGraph: annonce.photos[0] ? { images: [urlPhoto(annonce.photos[0])] } : undefined,
+    // Taille moyenne (800 px) : assez pour l'aperçu WhatsApp, léger à charger
+    openGraph: annonce.photos[0] ? { images: [urlPhoto(cheminMoyen(annonce.photos[0]))] } : undefined,
   };
 }
 
@@ -230,14 +231,21 @@ function Galerie({ photos, titre, icone }: { photos: string[]; titre: string; ic
       >
         {photos.map((chemin, i) => (
           <li key={chemin} className="relative aspect-[4/3] w-full shrink-0 snap-center overflow-hidden rounded-card bg-surface-strong sm:aspect-[16/9]">
-            <Image
-              src={urlPhoto(chemin)}
+            {/* eslint-disable-next-line @next/next/no-img-element -- tailles déjà préparées à l'envoi (src/lib/photos.ts), choisies par srcSet */}
+            <img
+              src={urlPhoto(cheminMoyen(chemin))}
+              srcSet={
+                aTroisTailles(chemin)
+                  ? `${urlPhoto(cheminMoyen(chemin))} 800w, ${urlPhoto(chemin)} 1600w`
+                  : undefined
+              }
+              sizes="(min-width: 1080px) 700px, (min-width: 768px) 60vw, 100vw"
               alt={`${titre}, foto ${i + 1} sou ${photos.length}`}
-              width={1280}
-              height={960}
-              unoptimized
+              width={1600}
+              height={1200}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
+              decoding="async"
               className="h-full w-full object-contain"
             />
             {photos.length > 1 && (
