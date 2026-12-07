@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { metadonneesTrouvees, OPTIONS_GRANDE, OPTIONS_MINIATURE } from "./compression";
+import { metadonneesTrouvees, OPTIONS_GRANDE, OPTIONS_MINIATURE, OPTIONS_MOYENNE } from "./compression";
 import { avecExifGps } from "./exif.fixture";
 
 // JPEG minimal : SOI, un segment APP0 (JFIF), début des pixels (SOS), fin
@@ -31,10 +31,15 @@ describe("metadonneesTrouvees", () => {
 
 describe("réglages de compression", () => {
   it("réencodent en WebP sans garder l'EXIF", () => {
-    for (const o of [OPTIONS_GRANDE, OPTIONS_MINIATURE]) {
+    for (const o of [OPTIONS_GRANDE, OPTIONS_MOYENNE, OPTIONS_MINIATURE]) {
       expect(o.fileType).toBe("image/webp");
       expect(o.preserveExif).toBe(false);
       expect(o.libURL).toBe("/vendor/browser-image-compression.js"); // pas de CDN externe
     }
+  });
+
+  it("visent ~1600, ~800 et ~320 px, miniature sous 15 Ko", () => {
+    expect([OPTIONS_GRANDE, OPTIONS_MOYENNE, OPTIONS_MINIATURE].map((o) => o.maxWidthOrHeight)).toEqual([1600, 800, 320]);
+    expect(OPTIONS_MINIATURE.maxSizeMB * 1024 * 1024).toBeLessThan(15 * 1024);
   });
 });

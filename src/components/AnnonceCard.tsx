@@ -6,7 +6,7 @@ import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
 
 // Carte « photo d'abord » : image arrondie, puis quelques lignes d'infos, sans cadre.
-// La miniature (~30 Ko) est déjà compressée à l'envoi : pas d'optimisation serveur nécessaire.
+// La miniature (320 px, < 15 Ko) est déjà compressée à l'envoi : pas d'optimisation serveur nécessaire.
 export default function AnnonceCard({ annonce, prioritaire = false }: { annonce: Annonce; prioritaire?: boolean }) {
   const categorie = trouverCategorie(annonce.categorie);
   const photo = annonce.photos[0];
@@ -20,8 +20,8 @@ export default function AnnonceCard({ annonce, prioritaire = false }: { annonce:
           <Image
             src={urlPhoto(cheminMiniature(photo))}
             alt=""
-            width={400}
-            height={400}
+            width={320}
+            height={320}
             unoptimized
             loading={prioritaire ? "eager" : "lazy"}
             fetchPriority={prioritaire ? "high" : "auto"}

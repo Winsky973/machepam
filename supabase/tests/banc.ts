@@ -13,6 +13,8 @@ const BOUCHONS = `
 create role anon nologin;
 create role authenticated nologin;
 create schema extensions;
+-- Comme Supabase : les rôles de l'API utilisent les extensions (unaccent)
+grant usage on schema extensions to anon, authenticated;
 create schema auth;
 create schema storage;
 create table auth.users (id uuid primary key, email text);

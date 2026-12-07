@@ -4,7 +4,7 @@ import { CATEGORIES, DEPARTEMENTS, ETATS, type Etat, trouverCategorie } from "@/
 // Formulaire d'annonce : schéma partagé par le formulaire et le serveur.
 // Les photos se vérifient à part (elles dépendent du compte connecté).
 
-export const MAX_PHOTOS = 5;
+export const MAX_PHOTOS = 8;
 
 // Une case cochée arrive en "on" dans le FormData ; décochée, elle est absente.
 const caseACocher = z.unknown().optional().transform((v) => v === "on" || v === "true" || v === true);

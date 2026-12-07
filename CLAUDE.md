@@ -25,7 +25,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
    - LCP < 2,5 s en Slow 3G.
    - JS initial < 100 Ko gzip.
    - Accueil < 200 Ko hors images, miniature < 15 Ko.
-   - ⚠ Les miniatures font aujourd'hui ~30 Ko.
+   - Les miniatures des photos publiées avant la phase 3 font ~30 Ko ; les nouvelles restent sous 15 Ko (`e2e/exif.spec.ts`).
 
 ## Règles de travail avec Claude
 
@@ -123,9 +123,9 @@ Conventions pour ce qui s'ajoute :
 - `annonces` :
   - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
-  - `photos text[]` (5 au plus), `statut` (`aktif` ou `vann`) ;
+  - `photos text[]` (8 au plus), `statut` (`aktif` ou `vann`) ;
   - colonne `recherche` sans accents, cherchée en `ilike`.
-- Photos : bucket `foto`, une photo à `<uid>/<fichier>.webp` (1280 px) et sa miniature à `-ti.webp` (400 px).
+- Photos : bucket `foto`, trois fichiers par photo : `<uid>/<id>-gwo.webp` (1600 px, ~200 Ko, seul chemin gardé en base), `-mwayen.webp` (800 px) et `-ti.webp` (320 px, < 15 Ko). Les photos d'avant la phase 3 (`<id>.webp` 1280 px + `-ti.webp` 400 px) n'ont pas de moyenne. Toujours passer par [src/lib/photos.ts](src/lib/photos.ts) (`cheminMoyen`, `cheminMiniature`, `fichiersPhoto` pour effacer).
 - `taux_change` : un taux USD/HTG par jour, **saisi à la main** (commande dans `supabase/README.md`) ; `taux_du_jour()` renvoie le dernier. L'application le lit par `lireTaux()` (cache d'une heure) et n'invente jamais de taux s'il manque.
 
 ### Cible
@@ -138,7 +138,6 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - **`annonces`** : ajouter :
   - `expire_le` (30 jours, renouvelable) et `en_avant_jusqua`.
   - `statut` passe à : brouillon, en revue, aktif, vann, expirée, masquée.
-  - 8 photos au plus.
 
 **Nouvelles tables :**
 
@@ -161,7 +160,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - Server Components par défaut. `"use client"` seulement pour une vraie interactivité (formulaires, upload, favoris).
 - Listes : miniatures seules, `loading="lazy"`, 20 par page avec pagination par curseur. Aujourd'hui, c'est 24 par page avec une pagination par numéro.
-- Images en trois tailles : ~320, ~800 et ~1600 px.
+- Images en trois tailles : ~320 (listes), ~800 et ~1600 px (fiche, par `srcSet`).
 - Mode « économie de données » : sans carrousel, miniatures seules.
 - Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
@@ -241,7 +240,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Pas de SMS : trop cher pour l'instant.
 3. **Annonces enrichies**
    - Champs : état, quartier, à débattre, gratuit (fait).
-   - Photos : 8 au plus, en trois tailles.
+   - Photos : 8 au plus, en trois tailles (fait).
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**

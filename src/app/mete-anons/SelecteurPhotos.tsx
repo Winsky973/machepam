@@ -3,11 +3,10 @@
 import imageCompression from "browser-image-compression";
 import { useEffect, useRef, useState } from "react";
 import { urlPhoto } from "@/lib/format";
-import { OPTIONS_GRANDE, OPTIONS_MINIATURE } from "@/lib/compression";
-import { cheminMiniature } from "@/lib/photos";
+import { OPTIONS_GRANDE, OPTIONS_MINIATURE, OPTIONS_MOYENNE } from "@/lib/compression";
+import { cheminMiniature, cheminMoyen, fichiersPhoto, nouveauChemin } from "@/lib/photos";
 import { supabaseNavigateur } from "@/lib/supabase/client";
-
-const MAX_PHOTOS = 5;
+import { MAX_PHOTOS } from "@/lib/validation/annonce";
 
 // dejaPubliee : photo enregistrée sur l'annonce. On ne la supprime pas du stockage ici :
 // c'est le serveur qui le fait après l'enregistrement (si le vendeur abandonne, rien n'est perdu).
@@ -50,18 +49,27 @@ export default function SelecteurPhotos({
     await Promise.all(
       choisis.map(async (fichier) => {
         try {
-          const [grande, petite] = await Promise.all([
-            // Réencodage WebP : retire EXIF et GPS (règle 2, voir @/lib/compression)
-            imageCompression(fichier, { ...OPTIONS_GRANDE }),
-            imageCompression(fichier, { ...OPTIONS_MINIATURE }),
+          // Réencodage WebP : retire EXIF et GPS (règle 2, voir @/lib/compression).
+          // Moyenne et miniature partent de la grande, déjà propre et plus légère.
+          const grande = await imageCompression(fichier, { ...OPTIONS_GRANDE });
+          const source = new File([grande], "foto.webp", { type: "image/webp" });
+          const [moyenne, petite] = await Promise.all([
+            imageCompression(source, { ...OPTIONS_MOYENNE }),
+            imageCompression(source, { ...OPTIONS_MINIATURE }),
           ]);
-          const chemin = `${dossier}/${crypto.randomUUID()}.webp`;
+          const chemin = nouveauChemin(dossier, crypto.randomUUID());
           const options = { contentType: "image/webp", cacheControl: "31536000" };
-          const [r1, r2] = await Promise.all([
+          const envois = await Promise.all([
             supabase.storage.from("foto").upload(chemin, grande, options),
+            supabase.storage.from("foto").upload(cheminMoyen(chemin), moyenne, options),
             supabase.storage.from("foto").upload(cheminMiniature(chemin), petite, options),
           ]);
-          if (r1.error || r2.error) throw r1.error ?? r2.error;
+          const echec = envois.find((r) => r.error);
+          if (echec) {
+            // Pas de photo à moitié envoyée : on efface ce qui est arrivé
+            await supabase.storage.from("foto").remove(fichiersPhoto(chemin));
+            throw echec.error;
+          }
           setPhotos((p) => [...p, { chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: false }]);
         } catch {
           setMessage("Yon foto pa rive monte. Verifye koneksyon ou epi eseye ankò.");
@@ -78,7 +86,7 @@ export default function SelecteurPhotos({
     if (!photo.dejaPubliee) {
       await supabaseNavigateur()
         .storage.from("foto")
-        .remove([photo.chemin, cheminMiniature(photo.chemin)]);
+        .remove(fichiersPhoto(photo.chemin));
     }
   }
 
@@ -100,7 +108,7 @@ export default function SelecteurPhotos({
         {photos.map((p, i) => (
           <li key={p.chemin} className="relative aspect-square overflow-hidden rounded-btn bg-surface-strong">
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, déjà compressé */}
-            <img src={p.apercu} alt={`Foto ${i + 1}`} width={400} height={400} className="h-full w-full object-cover" />
+            <img src={p.apercu} alt={`Foto ${i + 1}`} width={320} height={320} className="h-full w-full object-cover" />
             {i === 0 ? (
               <span className="absolute bottom-1 left-1 rounded-full bg-bleu px-2 py-0.5 text-[11px] font-semibold text-white">
                 Prensipal

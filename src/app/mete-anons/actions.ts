@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
-import { cheminMiniature } from "@/lib/photos";
+import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { type ChampAnnonce, erreursParChamp, MAX_PHOTOS, schemaAnnonce } from "@/lib/validation/annonce";
 
@@ -122,7 +122,7 @@ export async function modifierAnnonce(
   // Les photos retirées ne servent plus : on les efface (grande + miniature)
   const retirees = (avant.photos as string[]).filter((p) => !photos.includes(p));
   if (retirees.length) {
-    await supabase.storage.from("foto").remove(retirees.flatMap((p) => [p, cheminMiniature(p)]));
+    await supabase.storage.from("foto").remove(retirees.flatMap(fichiersPhoto));
   }
 
   updateTag(TAG_ANNONCES);

@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
-import { cheminMiniature } from "@/lib/photos";
+import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 
 // Les règles RLS garantissent déjà qu'on ne touche qu'à ses propres annonces ;
@@ -33,7 +33,7 @@ export async function supprimerAnnonce(id: string) {
 
   const photos: string[] = data?.photos ?? [];
   if (photos.length) {
-    await supabase.storage.from("foto").remove(photos.flatMap((p) => [p, cheminMiniature(p)]));
+    await supabase.storage.from("foto").remove(photos.flatMap(fichiersPhoto));
   }
   updateTag(TAG_ANNONCES);
 }
