@@ -180,7 +180,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Limites de débit :
   - codes de connexion : 5 par heure pour un même email depuis une même IP (`demander_code`) ; compter par email seul permettrait de bloquer la connexion d'un autre ;
   - contact WhatsApp : 30 par heure et par compte ;
-  - publication : 5 par 24 heures glissantes, 10 annonces actives gratuites (trigger `limiter_publications`, journal `journal_publications` fermé à l'API ; remettre en vente et renouveler comptent aussi ; messages dans [src/lib/limites.ts](src/lib/limites.ts)).
+  - publication : 5 par 24 heures glissantes, 10 annonces actives gratuites, valeurs dans la table `reglages` (modifiables sans déploiement, voir `supabase/README.md`) ; trigger `limiter_publications`, journal `journal_publications` fermé à l'API ; remettre en vente et renouveler comptent aussi ; messages dans [src/lib/limites.ts](src/lib/limites.ts).
 - À la publication, refuser les numéros de téléphone et les adresses dans la description.
 - 3 signalements distincts masquent l'annonce automatiquement, en attente de revue.
 

@@ -7,7 +7,7 @@ import { classeBoutonPrincipal } from "@/components/Champ";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
 import { heureDeLaRequete, libelleRappel, suiviExpiration } from "@/lib/cycle";
-import { messageLimite } from "@/lib/limites";
+import { lireQuota, messageLimite } from "@/lib/limites";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
@@ -41,7 +41,7 @@ export default function AnonsMwen({ searchParams }: Props) {
 // Retour d'une action refusée par la base (?avi=limit)
 async function Avis({ searchParams }: Props) {
   const { avi } = await searchParams;
-  const message = avi === "limit" ? messageLimite("MP009") : null;
+  const message = avi === "limit" ? messageLimite("MP009", await lireQuota(await supabaseServeur())) : null;
   if (!message) return null;
   return (
     <p role="alert" className="mb-6 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
