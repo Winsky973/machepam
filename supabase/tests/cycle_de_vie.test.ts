@@ -73,7 +73,7 @@ describe("migration cycle_de_vie", () => {
   });
 
   it("refuse de publier directement en vendue, cachée ou en revue", async () => {
-    for (const statut of ["vann", "kache", "revi", "ekspire"]) {
+    for (const statut of ["vann", "kache", "ap-verifye", "ekspire"]) {
       const r = vendeur(`
         insert into public.annonces (vendeur_id, titre, prix, devise, categorie, departement, commune, statut)
         values ('${VENDEUR}', 'Telefòn iPhone 12', 38000, 'HTG', 'telefon', 'lwes', 'Dèlma', '${statut}')`);
@@ -102,8 +102,8 @@ describe("migration cycle_de_vie", () => {
     expect((await lire()).statut).toBe("ekspire");
   });
 
-  it("interdit au vendeur de sortir son annonce de kache, revi ou ekspire", async () => {
-    for (const depart of ["kache", "revi", "ekspire"]) {
+  it("interdit au vendeur de sortir son annonce de kache, ap-verifye ou ekspire", async () => {
+    for (const depart of ["kache", "ap-verifye", "ekspire"]) {
       await etat(depart, "10 days");
       expect(await codeErreur(vendeur(`update public.annonces set statut = 'aktif' where id = '${A}'`))).toBe("MP007");
       expect((await lire()).statut).toBe(depart);

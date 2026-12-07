@@ -31,7 +31,7 @@ describe("suiviExpiration", () => {
   });
 
   it("ne propose rien pour une annonce vendue, cachée ou en revue", () => {
-    for (const statut of ["vann", "kache", "revi"] as const) {
+    for (const statut of ["vann", "kache", "ap-verifye"] as const) {
       expect(suiviExpiration({ statut, expire_le: dans(-1) }, MAINTENANT).renouvelable).toBe(false);
     }
   });

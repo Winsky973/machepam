@@ -124,7 +124,7 @@ Conventions pour ce qui s'ajoute :
   - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
   - `photos text[]` (8 au plus) ;
-  - `statut` : `bouyon`, `revi`, `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` à 30 jours, renouvelable par `renouveler_annonce()` dans les 3 derniers jours ou une fois expirée ([src/lib/cycle.ts](src/lib/cycle.ts) suit la même règle) ;
+  - `statut` : `poko-pibliye` (brouillon), `ap-verifye` (modération), `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` à 30 jours, renouvelable par `renouveler_annonce()` dans les 3 derniers jours ou une fois expirée ([src/lib/cycle.ts](src/lib/cycle.ts) suit la même règle) ;
   - trigger `garder_cycle_annonce` : par l'API, le vendeur ne fixe ni `cree_le` ni `expire_le`, et ne change le statut que de `aktif` à `vann` et retour. Ce qui demande plus (modération, renouvellement) passe par une fonction `security definer` ;
   - la RLS cache au public une annonce dont `expire_le` est passé, sans attendre `pg_cron` ;
   - colonne `recherche` sans accents, cherchée en `ilike`.

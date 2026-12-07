@@ -39,7 +39,7 @@ Les trois formats partagent les mêmes couleurs, la même police et la même omb
 | Fond secondaire | #FAFAF9 | à définir | Pied de page, Konekte et Moderasyon sur grand écran |
 | Danger | #B91C1C | à définir | « Bani vandè a » uniquement |
 
-- **Badges de statut** (fond / texte) : Aktif #DCFCE7 / #14532D ; An revi et An atant #FEF3C7 / #78350F ; Ekspire #F4F4F5 / #3F3F46 ; Vann #DBEAFE / #1E3A8A ; Kache otomatikman #FEE2E2 / #7F1D1D.
+- **Badges de statut** (fond / texte) : Aktif #DCFCE7 / #14532D ; N ap verifye l #FEF3C7 / #78350F ; Ekspire #F4F4F5 / #3F3F46 ; Vann #DBEAFE / #1E3A8A ; Kache otomatikman #FEE2E2 / #7F1D1D.
 - **Police** : Inter 400 à 700. Titres d'écran 24 px (mobile) à 30 px (ordinateur) ; texte et champs 16 px minimum ; métadonnées 13–14 px.
 - **Ombre unique** `shadow-float` : `0 6px 16px rgba(0,0,0,0.12)`, sur la recherche, les boutons posés sur la photo, la carte prix et la carte de connexion.
 - **Formes** : champs et boutons arrondis à 10–12 px, cartes photo à 14 px, puces et recherche en pilule ; cibles tactiles de 44 px minimum.
@@ -118,8 +118,8 @@ Le formulaire rassemble tous les champs de la phase 3, et ses aides rappellent l
 | Depatman, Komin, Katye | Deux listes et un champ court | « Pa janm mete adrès egzak ou » |
 | Deskripsyon | Zone de texte | « Pa mete nimewo telefòn » |
 
-- **Mobile** : une seule colonne qui défile, état « Bouyon » en en-tête, bouton « Pibliye anons lan » fixé en bas.
-- **Tablette et ordinateur** : sections titrées (Foto, Detay, Pri, Kote), « Bouyon sove » en en-tête, boutons « Sove bouyon an » et « Pibliye anons lan » en bas du formulaire. Une colonne « Apèsi » montre la carte de l'annonce et les conseils « Pou vann pi vit » : à droite sur ordinateur, sous le formulaire sur tablette.
+- **Mobile** : une seule colonne qui défile, état « Poko pibliye » en en-tête, bouton « Pibliye anons lan » fixé en bas.
+- **Tablette et ordinateur** : sections titrées (Foto, Detay, Pri, Kote), « Sove pou pita » en en-tête, boutons « Sove pou pita » et « Pibliye anons lan » en bas du formulaire. Une colonne « Apèsi » montre la carte de l'annonce et les conseils « Pou vann pi vit » : à droite sur ordinateur, sous le formulaire sur tablette.
 
 ### Anons mwen
 
@@ -128,13 +128,13 @@ L'espace vendeur trie les annonces par statut et propose l'action adaptée à ch
 | Statut | Information montrée | Actions |
 | --- | --- | --- |
 | Aktif | 41 vizit, 6 klik WhatsApp, « ekspire nan 28 j » | Modifye, Make vann, menu « … » |
-| An revi | Annonce masquée, revue sous 24 h (encadré jaune) | Menu « … » |
+| N ap verifye l | Annonce masquée, revue sous 24 h (encadré jaune) | Menu « … » |
 | Ekspire | « Ekspire 2 j de sa » | « Renouvle » en `wouj`, menu « … » |
 | Vann | « Vann 3 desanm » | Menu « … » |
 
 - **Mobile** : onglets Tout, Aktif, Ekspire, Vann ; liste ; bouton rond « + » ; barre du bas.
 - **Tablette** : mêmes onglets ; annonces sur 2 colonnes.
-- **Ordinateur** : onglet « An revi » en plus ; tableau (Anons, Estati, Vizit, Klik WhatsApp, Dat, Aksyon) qui défile à l'horizontale si besoin ; bouton « Pibliye yon anons ».
+- **Ordinateur** : onglet « N ap verifye l » en plus ; tableau (Anons, Estati, Vizit, Klik WhatsApp, Dat, Aksyon) qui défile à l'horizontale si besoin ; bouton « Pibliye yon anons ».
 
 ### Moderasyon
 

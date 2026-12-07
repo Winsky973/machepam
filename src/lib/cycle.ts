@@ -2,7 +2,7 @@
 
 import { io } from "next/cache";
 
-export const STATUTS = ["bouyon", "revi", "aktif", "vann", "ekspire", "kache"] as const;
+export const STATUTS = ["poko-pibliye", "ap-verifye", "aktif", "vann", "ekspire", "kache"] as const;
 export type Statut = (typeof STATUTS)[number];
 
 // Fenêtre du rappel et du renouvellement, comme renouveler_annonce() en base

@@ -113,7 +113,7 @@ async function Contenu() {
                     {statut === "aktif" && <> · jiska {formatDate(a.expire_le)}</>}
                   </p>
                   {suivi.joursRestants !== null && (
-                    <p className="mt-1 w-fit rounded-full bg-statut-revi px-2.5 py-0.5 text-xs font-semibold text-statut-revi-texte">
+                    <p className="mt-1 w-fit rounded-full bg-statut-verifye px-2.5 py-0.5 text-xs font-semibold text-statut-verifye-texte">
                       {libelleRappel(suivi.joursRestants)}
                     </p>
                   )}

@@ -1,10 +1,11 @@
 -- Phase 3, étape 5 : cycle de vie des annonces (PRD EF-15, EF-16).
---   - statuts : bouyon (brouillon), revi (en revue), aktif, vann,
+--   - statuts : poko-pibliye (brouillon), ap-verifye (en attente de
+--     modération), aktif, vann,
 --     ekspire (expirée), kache (masquée par la modération) ;
 --   - expire_le : 30 jours après la publication, renouvelable en un clic
 --     (renouveler_annonce) dans les 3 derniers jours ou une fois expirée ;
 --   - trigger garder_cycle_annonce : par l'API, le vendeur ne peut ni
---     prolonger lui-même son annonce, ni la sortir de « kache » ou « revi »,
+--     prolonger lui-même son annonce, ni la sortir de « kache » ou « ap-verifye »,
 --     ni changer sa date de publication (pour remonter dans la liste) ;
 --   - expirer_annonces() toutes les heures avec pg_cron. Sans attendre la
 --     tâche, la RLS cache déjà une annonce dont la date est passée.
@@ -22,7 +23,7 @@ alter table public.annonces alter column expire_le set not null;
 alter table public.annonces drop constraint if exists annonces_statut_check;
 alter table public.annonces drop constraint if exists annonces_statut_valide;
 alter table public.annonces add constraint annonces_statut_valide
-  check (statut in ('bouyon', 'revi', 'aktif', 'vann', 'ekspire', 'kache'));
+  check (statut in ('poko-pibliye', 'ap-verifye', 'aktif', 'vann', 'ekspire', 'kache'));
 
 create index if not exists annonces_a_expirer on public.annonces (expire_le) where statut = 'aktif';
 
