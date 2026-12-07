@@ -3,6 +3,7 @@
 // auth.users, auth.uid(), Storage) sont remplacés par des bouchons minimaux.
 // Rien ici ne touche la base en ligne.
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { unaccent } from "@electric-sql/pglite/contrib/unaccent";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +14,7 @@ const BOUCHONS = `
 create role anon nologin;
 create role authenticated nologin;
 create schema extensions;
--- Comme Supabase : les rôles de l'API utilisent les extensions (unaccent)
+-- Comme Supabase : les rôles de l'API utilisent les extensions (unaccent, pg_trgm)
 grant usage on schema extensions to anon, authenticated;
 create schema auth;
 create schema storage;
@@ -48,7 +49,7 @@ export async function baseNeuve(
   jusqua = migrations.at(-1),
   avant?: (db: PGlite, migration: string) => Promise<void>,
 ) {
-  const db = new PGlite({ extensions: { unaccent } });
+  const db = new PGlite({ extensions: { unaccent, pg_trgm } });
   await db.exec(BOUCHONS);
   for (const nom of migrations) {
     await avant?.(db, nom);

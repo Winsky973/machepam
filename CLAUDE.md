@@ -127,7 +127,7 @@ Conventions pour ce qui s'ajoute :
   - `statut` : `poko-pibliye` (brouillon), `ap-verifye` (modération), `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` à 30 jours, renouvelable par `renouveler_annonce()` dans les 3 derniers jours ou une fois expirée ([src/lib/cycle.ts](src/lib/cycle.ts) suit la même règle) ;
   - trigger `garder_cycle_annonce` : par l'API, le vendeur ne fixe ni `cree_le` ni `expire_le`, et ne change le statut que de `aktif` à `vann` et retour. Ce qui demande plus (modération, renouvellement) passe par une fonction `security definer` ;
   - la RLS cache au public une annonce dont `expire_le` est passé, sans attendre `pg_cron` ;
-  - colonne `recherche` sans accents, cherchée en `ilike`.
+  - recherche : `chercher_annonces(q)` (appel RPC, droits de l'appelant, filtres enchaînés dessus, déjà triée par pertinence) ; colonne `doc` (`tsvector` `simple` sans accents, pondérée titre > lieu > description, avec les deux noms de la commune) tenue par le trigger `recherche_annonce`, qui la recalcule à chaque écriture ; `pg_trgm` (seuil 0,5) sur la colonne `recherche` pour les fautes de frappe.
 - Photos : bucket `foto`, trois fichiers par photo : `<uid>/<id>-gwo.webp` (1600 px, ~200 Ko, seul chemin gardé en base), `-mwayen.webp` (800 px) et `-ti.webp` (320 px, < 15 Ko). Les photos d'avant la phase 3 (`<id>.webp` 1280 px + `-ti.webp` 400 px) n'ont pas de moyenne. Toujours passer par [src/lib/photos.ts](src/lib/photos.ts) (`cheminMoyen`, `cheminMiniature`, `fichiersPhoto` pour effacer).
 - `taux_change` : un taux USD/HTG par jour, **saisi à la main** (commande dans `supabase/README.md`) ; `taux_du_jour()` renvoie le dernier. L'application le lit par `lireTaux()` (cache d'une heure) et n'invente jamais de taux s'il manque.
 
@@ -149,9 +149,6 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 **Conventions :**
 
 - Montants en entiers, jamais de `float` pour l'argent. Les offres payantes sont facturées en HTG.
-- Recherche :
-  - colonne `tsvector` générée avec `unaccent`, configuration `simple`, car le kreyòl n'a pas de dictionnaire Postgres ;
-  - index GIN, et `pg_trgm` pour tolérer les fautes.
 - Le rôle modérateur se vérifie par `public.is_moderator()`, en `security definer` avec `search_path` fixé.
 - Chaque changement de schéma est une nouvelle migration, qui contient sa RLS, ses `GRANT` et son test. Ne jamais modifier une migration déjà appliquée.
 
@@ -247,7 +244,8 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Communes : les 146 (fait).
-   - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.
+   - Recherche plein texte `tsvector` + `pg_trgm` (fait).
+   - Filtres état, devise, commune et « avec photos », tri, pagination par curseur.
    - URL `anons/[slug]-[id]`, Open Graph, sitemap.
 5. **Confiance** : favoris, signalements, masquage automatique, détection des numéros dans les descriptions, back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.

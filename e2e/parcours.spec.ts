@@ -18,6 +18,16 @@ test("le filtre de prix en gourdes répond sans erreur", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Gen yon pwoblèm" })).toHaveCount(0);
 });
 
+// La recherche passe par chercher_annonces() (plein texte, fautes tolérées),
+// avec un filtre enchaîné sur l'appel RPC
+test("la recherche répond sans erreur, avec et sans filtre", async ({ page }) => {
+  for (const adresse of ["/?q=telefon", "/?q=samsong&kat=telefon&min=1", "/?q=%26%7C%3A*%27("]) {
+    await page.goto(adresse);
+    await expect(page.getByRole("search")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gen yon pwoblèm" })).toHaveCount(0);
+  }
+});
+
 test("Konekte propose le code par email, WhatsApp plus tard", async ({ page }) => {
   await page.goto("/konekte");
   await expect(page.getByRole("heading", { name: "Byenveni sou MachePam" })).toBeVisible();
