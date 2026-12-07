@@ -50,11 +50,9 @@ describe("migration referentiels", () => {
       CATEGORIES.map((c) => ({ slug: c.slug, nom: c.nom, icone: c.icone, devise: c.devise, sans_etat: !!c.sansEtat })),
     );
 
-    const departements = await db.query<{ slug: string; nom: string; communes: string[] }>(`
-      select d.slug, d.nom_ht as nom,
-        array(select c.nom_ht from public.communes c where c.departement = d.slug order by c.ordre) as communes
-      from public.departements d order by d.ordre`);
-    expect(departements.rows).toEqual(DEPARTEMENTS);
+    // Les communes sont comparées après la migration communes (communes.test.ts)
+    const departements = await db.query(`select slug, nom_ht as nom from public.departements order by ordre`);
+    expect(departements.rows).toEqual(DEPARTEMENTS.map(({ slug, nom }) => ({ slug, nom })));
   });
 
   it("met la devise USD par défaut pour véhicules, terrains et logements", async () => {
