@@ -13,7 +13,7 @@ Une V1 tourne sur https://machepam-zeta.vercel.app/. Le projet **s'élargit** ve
 Elles passent avant la rapidité, l'esthétique et la conversion. Celles marquées ⚠ ne sont pas encore respectées par le code actuel : la feuille de route les corrige.
 
 1. **Aucune adresse exacte.** Il n'existe aucun champ adresse, latitude/longitude ou carte de position. La localisation publique est : département, commune, quartier (texte court).
-2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. Réglages dans [src/lib/compression.ts](src/lib/compression.ts), vérifiés par `e2e/exif.spec.ts`.
+2. **EXIF supprimées.** Toute photo est réencodée côté client (canvas → WebP) avant l'envoi. Ce réencodage retire les métadonnées GPS. Réglages dans [src/lib/compression.ts](src/lib/compression.ts), vérifiés par `e2e/exif.spec.ts`. Le bucket `foto` n'accepte que le WebP. Le Web Worker de compression charge son script depuis `/vendor/` (copié par `scripts/copier-compression.mjs` avant `dev` et `build`), jamais depuis un CDN.
 3. **Numéro WhatsApp jamais dans le HTML ni dans une réponse publique.**
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.

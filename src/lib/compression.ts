@@ -6,11 +6,16 @@
 // passe par un canvas, qui ne garde que les pixels : EXIF (dont GPS) et XMP
 // disparaissent. e2e/exif.spec.ts le vérifie avec la vraie librairie.
 
+// Le Web Worker de la librairie charge ce script : servi par MachePam
+// (copié par scripts/copier-compression.mjs), pas par un CDN externe.
+export const URL_LIB_COMPRESSION = "/vendor/browser-image-compression.js";
+
 export const OPTIONS_GRANDE = {
   maxWidthOrHeight: 1280,
   maxSizeMB: 0.35,
   fileType: "image/webp",
   useWebWorker: true,
+  libURL: URL_LIB_COMPRESSION,
   preserveExif: false, // explicite : ne jamais passer à true
 } as const;
 
@@ -19,6 +24,7 @@ export const OPTIONS_MINIATURE = {
   maxSizeMB: 0.04,
   fileType: "image/webp",
   useWebWorker: true,
+  libURL: URL_LIB_COMPRESSION,
   preserveExif: false,
 } as const;
 

@@ -12,6 +12,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261206030000_fermer_profils_whatsapp.sql` | Suppression de `profils.whatsapp` et du pont, lecture publique de `profils` limitée à `id`, `nom`, `cree_le` | Appliquée le 6 décembre 2026 |
 | `20261207000000_demandes_code.sql` | Limite des codes de connexion : 5 par heure pour un même email + IP (`demander_code`), empreintes seulement, effacées après une heure | Appliquée le 7 décembre 2026 |
 | `20261207010000_supprimer_compte.sql` | Règle Storage « lire ses photos » (nécessaire pour lister et supprimer) et fonction `supprimer_mon_compte()` (cascade sur toutes les données du compte) | Appliquée le 7 décembre 2026 |
+| `20261207020000_foto_webp.sql` | Bucket `foto` limité au WebP (un envoi direct par l'API ne peut plus déposer un JPEG d'origine avec GPS) | **À appliquer** (correctifs) |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 

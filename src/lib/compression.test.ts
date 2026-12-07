@@ -34,6 +34,7 @@ describe("réglages de compression", () => {
     for (const o of [OPTIONS_GRANDE, OPTIONS_MINIATURE]) {
       expect(o.fileType).toBe("image/webp");
       expect(o.preserveExif).toBe(false);
+      expect(o.libURL).toBe("/vendor/browser-image-compression.js"); // pas de CDN externe
     }
   });
 });
