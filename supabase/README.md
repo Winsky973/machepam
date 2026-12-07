@@ -23,7 +23,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208070000_klik_whatsapp.sql` | Fonction `klik_mes_annonces()` : nombre de clics WhatsApp par annonce, pour le vendeur connecté seulement (Anons mwen) | Appliquée le 7 décembre 2026 |
 | `20261208080000_communes.sql` | Les 146 communes (au lieu de 23), noms ht et fr ; Tabarre → Taba, Kenscoff → Kenskòf. Les annonces ne sont pas touchées | Appliquée le 8 décembre 2026 |
 | `20261208090000_recherche.sql` | Recherche plein texte : extension `pg_trgm`, colonne `doc` (tenue par un trigger, avec les deux noms de la commune), index GIN, fonction `chercher_annonces(q)` (début de mot, fautes tolérées, triée par pertinence) | Appliquée le 8 décembre 2026 |
-| `20261208100000_filtres.sql` | Champ calculé `komin(annonces)` : la commune saisie ramenée au nom kreyòl officiel (Delmas, delma → Dèlma), pour le filtre par commune | **À appliquer** |
+| `20261208100000_filtres.sql` | Champ calculé `komin(annonces)` : la commune saisie ramenée au nom kreyòl officiel (Delmas, delma → Dèlma), pour le filtre par commune | Appliquée le 8 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
