@@ -46,7 +46,7 @@ describe("libelleRappel", () => {
 
 describe("texteExpiration", () => {
   it("compte les jours restants, puis les jours passés", () => {
-    expect(texteExpiration(dans(24 * 27 + 2), MAINTENANT)).toBe("ekspire nan 28 j");
+    expect(texteExpiration(dans(24 * 27 + 2), MAINTENANT)).toBe("ekspire nan 28 jou");
     expect(texteExpiration(dans(-2), MAINTENANT)).toBe("Ekspire jodi a");
     expect(texteExpiration(dans(-30), MAINTENANT)).toBe("Ekspire yè");
     expect(texteExpiration(dans(-24 * 2 - 1), MAINTENANT)).toBe("Ekspire 2 jou de sa");

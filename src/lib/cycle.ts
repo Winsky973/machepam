@@ -37,7 +37,7 @@ export async function heureDeLaRequete() {
 // Ligne d'information sous une annonce, dans Anons mwen
 export function texteExpiration(expireLe: string, maintenant: number) {
   const ecart = new Date(expireLe).getTime() - maintenant;
-  if (ecart > 0) return `ekspire nan ${Math.ceil(ecart / JOUR_MS)} j`;
+  if (ecart > 0) return `ekspire nan ${Math.ceil(ecart / JOUR_MS)} jou`;
   const jours = Math.floor(-ecart / JOUR_MS);
   if (jours === 0) return "Ekspire jodi a";
   return jours === 1 ? "Ekspire yè" : `Ekspire ${jours} jou de sa`;

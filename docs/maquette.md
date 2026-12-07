@@ -76,7 +76,7 @@ L'accueil mène en un geste à la recherche, puis montre les catégories et les 
 
 La recherche affiche les filtres actifs, le nombre de résultats et le tri au-dessus des annonces.
 
-- **Commun** : champ de recherche (« telefon »), « 128 rezilta », tri « Plis resan », annonces avec prix, équivalent (« ≈ 290 $ »), badge d'état, commune et ancienneté, bouton « Chaje plis ». Une annonce sans prix affiche « Pri a ka diskite ».
+- **Commun** : champ de recherche (« telefon »), « 128 rezilta », tri « Plis resan », annonces avec prix, équivalent (« ≈ 290 $ »), badge d'état, commune et ancienneté, bouton « Chaje plis ». Une annonce sans prix affiche « Pri a ka negosye ».
 - **Filtres** : Depatman, Komin, Pri min / max avec bascule HTG / $ US, Eta (Nèf, Tankou nèf, Bon eta, Pou repare), « Sèlman anons avèk foto », « Efase tout » ; l'ordinateur ajoute Kategori dans la colonne.
 - **Mobile** : puces dont « Filtè · 2 », qui ouvre la feuille du bas ; résultats en liste avec miniature de 104 px.
 - **Tablette** : mêmes puces ; panneau de filtres à droite ; résultats en grille de 2 colonnes.
@@ -88,7 +88,7 @@ La recherche affiche les filtres actifs, le nombre de résultats et le tri au-de
 
 La fiche n'affiche jamais le numéro WhatsApp : le bouton « Kontakte sou WhatsApp » passe par `/kontak/[id]` et mène à Konekte sans session.
 
-- **Commun** : titre « iPhone 12, 128 Go, ble » ; lieu « Delmas 33 · Delmas, Lwès » (quartier, commune, département) ; prix « 38 000 HTG » et « ≈ 290 $ US » ; badges Tankou nèf, Telefòn, Pri a ka diskite ; Deskripsyon et 41 vizit ; vendeur à initiales en `bleu`, « Manm depi jen 2026 · 4 anons aktif » ; Konsey sekirite en 3 points ; lien « Siyale anons sa a ».
+- **Commun** : titre « iPhone 12, 128 Go, ble » ; lieu « Delmas 33 · Delmas, Lwès » (quartier, commune, département) ; prix « 38 000 HTG » et « ≈ 290 $ US » ; badges Tankou nèf, Telefòn, Pri a ka negosye ; Deskripsyon et 41 vizit ; vendeur à initiales en `bleu`, « Manm depi jen 2026 · 4 anons aktif » ; Konsey sekirite en 3 points ; lien « Siyale anons sa a ».
 - **Signalement** : « Vandè a pap konnen se ou », 5 motifs (Se yon eskwokri, Atik entèdi, Anons double, Move kategori, Lòt rezon), bouton « Voye siyalman an ».
 - **Mobile** : photo de 300 px avec retour, partage, favori et compteur « 1 / 6 » ; barre fixe en bas avec prix et bouton ; signalement en feuille du bas.
 - **Tablette** : galerie de 420 px (une grande photo et deux petites) ; détails à gauche ; carte prix et Konsey sekirite dans une colonne de 300 px à droite ; signalement en fenêtre centrée.
@@ -114,12 +114,12 @@ Le formulaire rassemble tous les champs de la phase 3, et ses aides rappellent l
 | Foto | Grille de 4, « 3 sou 8 », première photo « Prensipal », case « Ajoute foto » | Photos compressées, position GPS retirée |
 | Tit, Kategori | Champ, liste | — |
 | Eta | 4 boutons (mobile) ou liste (tablette, ordinateur) | — |
-| Pri | Champ + bascule HTG / $ US ; cases « Pri a ka diskite » et « Se gratis » | « ≈ 290 $ US · Dola se pa defo pou machin, kay ak tè » |
+| Pri | Champ + bascule HTG / $ US ; cases « Pri a ka negosye » et « Se gratis » | « ≈ 290 $ US · Dola se pa defo pou machin, kay ak tè » |
 | Depatman, Komin, Katye | Deux listes et un champ court | « Pa janm mete adrès egzak ou » |
 | Deskripsyon | Zone de texte | « Pa mete nimewo telefòn » |
 
 - **Mobile** : une seule colonne qui défile, état « Poko pibliye » en en-tête, bouton « Pibliye anons lan » fixé en bas.
-- **Tablette et ordinateur** : sections titrées (Foto, Detay, Pri, Kote), « Sove pou pita » en en-tête, boutons « Sove pou pita » et « Pibliye anons lan » en bas du formulaire. Une colonne « Apèsi » montre la carte de l'annonce et les conseils « Pou vann pi vit » : à droite sur ordinateur, sous le formulaire sur tablette.
+- **Tablette et ordinateur** : sections titrées (Foto, Detay, Pri, Kote), « Sove pou pita » en en-tête, boutons « Sove pou pita » et « Pibliye anons lan » en bas du formulaire. Une colonne « Jan l ap parèt » (la maquette dit « Apèsi », calque du français) montre la carte de l'annonce et les conseils « Pou vann pi vit » : à droite sur ordinateur, sous le formulaire sur tablette.
 
 ### Anons mwen
 
@@ -127,9 +127,9 @@ L'espace vendeur trie les annonces par statut et propose l'action adaptée à ch
 
 | Statut | Information montrée | Actions |
 | --- | --- | --- |
-| Aktif | 41 vizit, 6 klik WhatsApp, « ekspire nan 28 j » | Modifye, Make vann, menu « … » |
+| Aktif | 41 vizit, 6 klik WhatsApp, « ekspire nan 28 jou » | Modifye, Make vann, menu « … » |
 | N ap verifye l | Annonce masquée, revue sous 24 h (encadré jaune) | Menu « … » |
-| Ekspire | « Ekspire 2 j de sa » | « Renouvle » en `wouj`, menu « … » |
+| Ekspire | « Ekspire 2 jou de sa » | « Renouvle » en `wouj`, menu « … » |
 | Vann | « Vann 3 desanm » | Menu « … » |
 
 - **Mobile** : onglets Tout, Aktif, Ekspire, Vann ; liste ; bouton rond « + » ; barre du bas.

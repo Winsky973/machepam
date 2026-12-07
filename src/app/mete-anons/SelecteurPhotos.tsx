@@ -132,7 +132,7 @@ export default function SelecteurPhotos({
               <button
                 type="button"
                 onClick={() => mettrePrincipale(p.chemin)}
-                aria-label={`Fè foto ${i + 1} vin foto prensipal`}
+                aria-label={`Fè foto ${i + 1} vin premye foto`}
                 className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/90 text-base shadow-float hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu"
               >
                 <span aria-hidden="true">★</span>
@@ -173,7 +173,7 @@ export default function SelecteurPhotos({
         )}
       </ul>
       <p className="text-xs text-muted">
-        Foto yo konprese sou telefòn ou. Nou retire pozisyon GPS yo. Touche ★ pou chwazi foto prensipal la.
+        Foto yo konprese sou telefòn ou. Nou retire pozisyon GPS yo. Touche ★ pou chwazi premye foto a.
       </p>
       <p aria-live="polite" className="text-sm text-wouj empty:hidden">
         {erreur ?? message}

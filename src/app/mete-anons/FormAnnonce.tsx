@@ -274,7 +274,7 @@ export default function FormAnnonce({
               </div>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
                 <input type="checkbox" name="a_debattre" defaultChecked={v?.a_debattre} className={classeCase} />
-                Pri a ka diskite
+                Pri a ka negosye
               </label>
             </>
           )}
@@ -384,7 +384,7 @@ export default function FormAnnonce({
           disabled={enCours || photosEnCours}
           className={`${classeBoutonPrincipal} w-full`}
         >
-          {enCours ? libelleEnCours : photosEnCours ? "Tann foto yo fin monte…" : libelle}
+          {enCours ? libelleEnCours : photosEnCours ? "Foto yo poko fin voye…" : libelle}
         </button>
       </div>
     </form>
