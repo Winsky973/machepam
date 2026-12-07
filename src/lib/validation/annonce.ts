@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { CATEGORIES, DEPARTEMENTS, ETATS, type Etat, trouverCategorie } from "@/lib/haiti";
+
+// Formulaire d'annonce : schéma partagé par le formulaire et le serveur.
+// Les photos se vérifient à part (elles dépendent du compte connecté).
+
+export const MAX_PHOTOS = 5;
+
+// Une case cochée arrive en "on" dans le FormData ; décochée, elle est absente.
+const caseACocher = z.unknown().optional().transform((v) => v === "on" || v === "true" || v === true);
+
+const texte = z.unknown().optional().transform((v) => (typeof v === "string" ? v.trim() : ""));
+
+const slugs = <T extends { slug: string }>(liste: readonly T[]) => new Set(liste.map((e) => e.slug));
+const SLUGS_CATEGORIES = slugs(CATEGORIES);
+const SLUGS_DEPARTEMENTS = slugs(DEPARTEMENTS);
+const SLUGS_ETATS = slugs(ETATS);
+
+// "185 000", "1500,50" → nombre ; null si la saisie n'est pas un prix valable
+export function lirePrix(saisie: string) {
+  const nettoye = saisie.replace(/[\s  ]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(nettoye)) return null;
+  const prix = Number(nettoye);
+  return prix <= 1e12 ? prix : null;
+}
+
+// L'état est demandé pour un objet, pas pour un terrain, un logement ou un service
+export function avecEtat(categorie: string) {
+  return !trouverCategorie(categorie)?.sansEtat;
+}
+
+export const schemaAnnonce = z
+  .object({
+    titre: texte.pipe(
+      z.string().min(5, { error: "Tit la dwe gen ant 5 ak 100 karaktè." }).max(100, {
+        error: "Tit la dwe gen ant 5 ak 100 karaktè.",
+      }),
+    ),
+    description: texte.pipe(z.string().max(3000, { error: "Deskripsyon an twò long (3000 karaktè maksimòm)." })),
+    categorie: texte.pipe(z.string().refine((s) => SLUGS_CATEGORIES.has(s), { error: "Chwazi yon kategori." })),
+    etat: texte,
+    gratuit: caseACocher,
+    prix: texte,
+    devise: texte.pipe(z.enum(["HTG", "USD"], { error: "Chwazi HTG oswa $ US." })),
+    a_debattre: caseACocher,
+    departement: texte.pipe(z.string().refine((s) => SLUGS_DEPARTEMENTS.has(s), { error: "Chwazi yon depatman." })),
+    commune: texte.pipe(z.string().min(2, { error: "Ekri komin nan." }).max(60, { error: "Ekri komin nan." })),
+    quartier: texte.pipe(
+      z
+        .string()
+        .max(60, { error: "Non katye a twò long (60 karaktè maksimòm)." })
+        .refine((s) => s.length !== 1, { error: "Ekri non katye a an antye." }),
+    ),
+  })
+  // Contrôles entre champs, faits même si un autre champ est déjà en erreur :
+  // toutes les erreurs s'affichent d'un coup.
+  .superRefine(
+    (v, ctx) => {
+      // Un don n'a pas de prix : ce qui a pu être saisi est ignoré
+      if (!v.gratuit && lirePrix(v.prix) === null) {
+        ctx.addIssue({ code: "custom", path: ["prix"], message: "Mete yon pri ki valab, an chif sèlman. Egzanp : 185000" });
+      }
+      if (avecEtat(v.categorie) && !SLUGS_ETATS.has(v.etat)) {
+        ctx.addIssue({ code: "custom", path: ["etat"], message: "Di nan ki eta bagay la ye." });
+      }
+    },
+    { when: () => true },
+  )
+  .transform((v) => {
+    const etat = avecEtat(v.categorie);
+    return {
+      titre: v.titre,
+      description: v.description,
+      categorie: v.categorie,
+      etat: etat ? (v.etat as Etat) : null,
+      gratuit: v.gratuit,
+      prix: v.gratuit ? 0 : (lirePrix(v.prix) ?? 0),
+      devise: v.devise,
+      a_debattre: v.gratuit ? false : v.a_debattre,
+      departement: v.departement,
+      commune: v.commune,
+      quartier: v.quartier || null,
+    };
+  });
+
+export type DonneesAnnonce = z.output<typeof schemaAnnonce>;
+export type ChampAnnonce = keyof z.input<typeof schemaAnnonce>;
+
+// Premier message d'erreur de chaque champ, pour l'afficher sous le champ
+export function erreursParChamp(erreur: z.ZodError) {
+  const erreurs: Partial<Record<ChampAnnonce, string>> = {};
+  for (const issue of erreur.issues) {
+    const champ = issue.path[0] as ChampAnnonce | undefined;
+    if (champ && !erreurs[champ]) erreurs[champ] = issue.message;
+  }
+  return erreurs;
+}

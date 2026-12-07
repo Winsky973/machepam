@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Annonce } from "@/lib/annonces";
-import { formatDate, formatPrix, urlPhoto } from "@/lib/format";
+import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
 
@@ -46,7 +46,7 @@ export default function AnnonceCard({ annonce, prioritaire = false }: { annonce:
           <span className="shrink-0">{formatDate(annonce.cree_le)}</span>
         </p>
         <p className="mt-1 font-semibold tabular-nums text-ink">
-          {formatPrix(annonce.prix, annonce.devise)}
+          {libellePrix(annonce)}
         </p>
       </div>
     </Link>

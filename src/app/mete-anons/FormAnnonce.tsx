@@ -2,11 +2,14 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Champ, { classeBoutonPrincipal, classeChamp } from "@/components/Champ";
-import { CATEGORIES, DEPARTEMENTS } from "@/lib/haiti";
+import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
+import { avecEtat } from "@/lib/validation/annonce";
 import type { EtatAnnonce, ValeursAnnonce } from "./actions";
 import SelecteurPhotos from "./SelecteurPhotos";
 
-const ORDRE_CHAMPS = ["titre", "categorie", "prix", "departement", "commune", "description"] as const;
+const ORDRE_CHAMPS = ["titre", "categorie", "etat", "prix", "departement", "commune", "quartier", "description"] as const;
+
+const classeCase = "h-5 w-5 shrink-0 accent-wouj";
 
 type ActionAnnonce = (etat: EtatAnnonce, form: FormData) => Promise<EtatAnnonce>;
 
@@ -29,6 +32,8 @@ export default function FormAnnonce({
   const [etat, action, enCours] = useActionState<EtatAnnonce, FormData>(actionServeur, null);
   const [photosEnCours, setPhotosEnCours] = useState(false);
   const [departement, setDepartement] = useState(initiales?.departement ?? "");
+  const [categorie, setCategorie] = useState(initiales?.categorie ?? "");
+  const [gratuit, setGratuit] = useState(initiales?.gratuit ?? false);
   const form = useRef<HTMLFormElement>(null);
   const e = etat?.erreurs ?? {};
   const v = etat?.valeurs ?? initiales;
@@ -69,7 +74,14 @@ export default function FormAnnonce({
       </Champ>
 
       <Champ id="categorie" label="Kategori" erreur={e.categorie}>
-        <select id="categorie" name="categorie" defaultValue={v?.categorie ?? ""} {...aria("categorie")} className={classeChamp}>
+        <select
+          id="categorie"
+          name="categorie"
+          value={categorie}
+          onChange={(ev) => setCategorie(ev.target.value)}
+          {...aria("categorie")}
+          className={classeChamp}
+        >
           <option value="" disabled>
             Chwazi yon kategori
           </option>
@@ -81,25 +93,75 @@ export default function FormAnnonce({
         </select>
       </Champ>
 
-      <div className="grid grid-cols-[1fr_auto] gap-3">
-        <Champ id="prix" label="Pri" erreur={e.prix}>
+      {/* L'état n'a pas de sens pour un terrain, un logement, un emploi ou un service */}
+      {avecEtat(categorie) && (
+        <fieldset aria-describedby={e.etat ? "etat-ere" : undefined} className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-semibold">Eta</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {ETATS.map((et) => (
+              <label
+                key={et.slug}
+                className="flex min-h-12 cursor-pointer items-center justify-center rounded-btn border border-champ px-3 text-center text-sm font-semibold text-ink has-checked:border-ink has-checked:bg-surface-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+              >
+                <input
+                  type="radio"
+                  name="etat"
+                  value={et.slug}
+                  defaultChecked={v?.etat === et.slug}
+                  className="sr-only"
+                />
+                {et.nom}
+              </label>
+            ))}
+          </div>
+          <p id="etat-ere" aria-live="polite" className="text-sm text-wouj empty:hidden">
+            {e.etat ?? ""}
+          </p>
+        </fieldset>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
           <input
-            id="prix"
-            name="prix"
-            inputMode="decimal"
-            autoComplete="off"
-            defaultValue={v?.prix}
-            placeholder="185000…"
-            {...aria("prix")}
-            className={`${classeChamp} tabular-nums`}
+            type="checkbox"
+            name="gratuit"
+            checked={gratuit}
+            onChange={(ev) => setGratuit(ev.target.checked)}
+            className={classeCase}
           />
-        </Champ>
-        <Champ id="devise" label="Lajan" erreur={e.devise}>
-          <select id="devise" name="devise" defaultValue={v?.devise ?? "HTG"} className={`${classeChamp} w-28`}>
-            <option value="HTG">HTG</option>
-            <option value="USD">$ US</option>
-          </select>
-        </Champ>
+          Se yon don, li gratis
+        </label>
+
+        {!gratuit && (
+          <>
+            <div className="grid grid-cols-[1fr_auto] gap-3">
+              <Champ id="prix" label="Pri" erreur={e.prix}>
+                <input
+                  id="prix"
+                  name="prix"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  defaultValue={v?.prix}
+                  placeholder="185000…"
+                  {...aria("prix")}
+                  className={`${classeChamp} tabular-nums`}
+                />
+              </Champ>
+              <Champ id="devise" label="Lajan" erreur={e.devise}>
+                <select id="devise" name="devise" defaultValue={v?.devise || "HTG"} className={`${classeChamp} w-28`}>
+                  <option value="HTG">HTG</option>
+                  <option value="USD">$ US</option>
+                </select>
+              </Champ>
+            </div>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+              <input type="checkbox" name="a_debattre" defaultChecked={v?.a_debattre} className={classeCase} />
+              Pri a ka diskite
+            </label>
+          </>
+        )}
+        {/* Un don garde une devise valable : le serveur met le prix à 0 */}
+        {gratuit && <input type="hidden" name="devise" value={v?.devise || "HTG"} />}
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 sm:gap-3">
@@ -122,7 +184,7 @@ export default function FormAnnonce({
             ))}
           </select>
         </Champ>
-        <Champ id="commune" label="Komin / katye" erreur={e.commune}>
+        <Champ id="commune" label="Komin" erreur={e.commune}>
           <input
             id="commune"
             name="commune"
@@ -130,7 +192,7 @@ export default function FormAnnonce({
             defaultValue={v?.commune}
             maxLength={60}
             autoComplete="off"
-            placeholder="Dèlma 33…"
+            placeholder="Dèlma…"
             {...aria("commune")}
             className={classeChamp}
           />
@@ -142,10 +204,23 @@ export default function FormAnnonce({
         </Champ>
       </div>
 
+      <Champ id="quartier" label="Katye (si ou vle)" aide="Pa janm mete adrès egzak ou." erreur={e.quartier}>
+        <input
+          id="quartier"
+          name="quartier"
+          defaultValue={v?.quartier}
+          maxLength={60}
+          autoComplete="off"
+          placeholder="Dèlma 33…"
+          {...aria("quartier")}
+          className={classeChamp}
+        />
+      </Champ>
+
       <Champ
         id="description"
         label="Deskripsyon"
-        aide="Eta, ane, kilomèt, sa ki enkli… Plis detay = plis achtè."
+        aide="Ane, kilomèt, sa ki enkli… Plis detay = plis achtè."
         erreur={e.description}
       >
         <textarea

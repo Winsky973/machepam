@@ -16,6 +16,11 @@ export function formatPrix(montant: number, devise: Devise) {
     : `${nombre}${ESPACE_INSECABLE}HTG`;
 }
 
+// Prix tel qu'affiché sur une carte ou une fiche : « Gratis » pour un don.
+export function libellePrix(annonce: { prix: number; devise: Devise; gratuit?: boolean }) {
+  return annonce.gratuit ? "Gratis" : formatPrix(annonce.prix, annonce.devise);
+}
+
 // Affichage à l'heure d'Haïti, quel que soit le fuseau du serveur.
 const dateCourte = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",

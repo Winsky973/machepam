@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrix, lienWhatsApp, normaliserWhatsApp } from "./format";
+import { formatPrix, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
 
 const NBSP = " "; // espace insécable avant la devise
 const FINE = " "; // espace fine insécable de Intl fr-FR entre les milliers
@@ -15,6 +15,13 @@ describe("formatPrix", () => {
 
   it("ne coupe jamais le prix : aucune espace ordinaire", () => {
     expect(formatPrix(1250000, "HTG")).not.toContain(" ");
+  });
+});
+
+describe("libellePrix", () => {
+  it("affiche « Gratis » pour un don, le prix sinon", () => {
+    expect(libellePrix({ prix: 0, devise: "HTG", gratuit: true })).toBe("Gratis");
+    expect(libellePrix({ prix: 290, devise: "USD", gratuit: false })).toBe(formatPrix(290, "USD"));
   });
 });
 

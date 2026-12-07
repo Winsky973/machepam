@@ -63,6 +63,10 @@ async function Contenu({ params }: Props) {
         categorie: annonce.categorie,
         departement: annonce.departement,
         commune: annonce.commune,
+        etat: annonce.etat ?? "",
+        quartier: annonce.quartier ?? "",
+        a_debattre: annonce.a_debattre,
+        gratuit: annonce.gratuit,
       }}
       libelle="Anrejistre chanjman yo"
       libelleEnCours="Ap anrejistre…"

@@ -36,21 +36,22 @@ export type Categorie = {
   slug: string;
   nom: string;
   icone: string;
+  sansEtat?: true; // l'état (nèf, bon eta…) n'a pas de sens : terrain, logement, emploi, service
 };
 
 export const CATEGORIES: Categorie[] = [
   { slug: "moto", nom: "Moto", icone: "🏍️" },
   { slug: "machin", nom: "Machin", icone: "🚗" },
-  { slug: "kay-lwe", nom: "Kay pou lwe", icone: "🏠" },
-  { slug: "kay-vann", nom: "Kay pou vann", icone: "🏡" },
-  { slug: "te", nom: "Tè", icone: "🌴" },
+  { slug: "kay-lwe", nom: "Kay pou lwe", icone: "🏠", sansEtat: true },
+  { slug: "kay-vann", nom: "Kay pou vann", icone: "🏡", sansEtat: true },
+  { slug: "te", nom: "Tè", icone: "🌴", sansEtat: true },
   { slug: "telefon", nom: "Telefòn", icone: "📱" },
   { slug: "elektwonik", nom: "Elektwonik", icone: "💻" },
   { slug: "eneji", nom: "Enèji solè & envètè", icone: "☀️" },
   { slug: "meb", nom: "Mèb & aparèy kay", icone: "🛋️" },
   { slug: "rad", nom: "Rad & soulye", icone: "👟" },
-  { slug: "travay", nom: "Travay", icone: "💼" },
-  { slug: "sevis", nom: "Sèvis", icone: "🔧" },
+  { slug: "travay", nom: "Travay", icone: "💼", sansEtat: true },
+  { slug: "sevis", nom: "Sèvis", icone: "🔧", sansEtat: true },
 ];
 
 export function trouverCategorie(slug: string) {
@@ -59,4 +60,18 @@ export function trouverCategorie(slug: string) {
 
 export function trouverDepartement(slug: string) {
   return DEPARTEMENTS.find((d) => d.slug === slug);
+}
+
+// État de l'objet vendu (colonne annonces.etat)
+export const ETATS = [
+  { slug: "nef", nom: "Nèf" },
+  { slug: "tankou-nef", nom: "Tankou nèf" },
+  { slug: "bon-eta", nom: "Bon eta" },
+  { slug: "pou-repare", nom: "Pou repare" },
+] as const;
+
+export type Etat = (typeof ETATS)[number]["slug"];
+
+export function trouverEtat(slug: string | null | undefined) {
+  return ETATS.find((e) => e.slug === slug);
 }
