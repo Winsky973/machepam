@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { metadonneesTrouvees, OPTIONS_GRANDE, OPTIONS_MINIATURE } from "../src/lib/compression";
+import { metadonneesTrouvees, OPTIONS_GRANDE, OPTIONS_MINIATURE, URL_LIB_COMPRESSION } from "../src/lib/compression";
 import { segmentExifGps } from "../src/lib/exif.fixture";
 
 // Règle 2 : une photo prise avec sa position GPS ressort de la compression sans
@@ -13,6 +13,29 @@ declare global {
     imageCompression: (f: File, o: Record<string, unknown>) => Promise<Blob>;
   }
 }
+
+test("le Web Worker de compression charge son script depuis MachePam, jamais depuis un CDN", async ({ page }) => {
+  const externes: string[] = [];
+  page.context().on("request", (r) => {
+    if (!r.url().startsWith("http://localhost")) externes.push(r.url());
+  });
+  await page.goto("/konekte"); // une page du site : même origine que /vendor/
+  await page.addScriptTag({ url: URL_LIB_COMPRESSION });
+
+  const type = await page.evaluate(async (reglages) => {
+    const c = document.createElement("canvas");
+    c.width = 1600;
+    c.height = 1200;
+    c.getContext("2d")!.fillRect(0, 0, 800, 600);
+    const jpeg = await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
+    // Réglages exacts de l'application : Web Worker et libURL compris
+    const b = await window.imageCompression(new File([jpeg], "foto.jpg", { type: "image/jpeg" }), reglages);
+    return b.type;
+  }, OPTIONS_GRANDE);
+
+  expect(type).toBe("image/webp");
+  expect(externes.filter((u) => u.includes("jsdelivr"))).toEqual([]);
+});
 
 test("la compression retire l'EXIF et la position GPS des photos", async ({ page }) => {
   await page.setContent("<!doctype html><title>exif</title>");
