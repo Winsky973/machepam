@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";
 import { exigerConnexion, getProfil } from "@/lib/auth";
-import { limiteAtteinte, type Quota } from "@/lib/limites";
+import { limiteAtteinte, lireQuota } from "@/lib/limites";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { publierAnnonce } from "./actions";
 import FormAnnonce from "./FormAnnonce";
@@ -30,10 +30,7 @@ export default function MeteAnons() {
 async function Contenu() {
   const utilisateur = await exigerConnexion("/mete-anons");
   const supabase = await supabaseServeur();
-  const [profil, { data: quota }] = await Promise.all([
-    getProfil(utilisateur.id),
-    supabase.rpc("mon_quota").maybeSingle<Quota>(),
-  ]);
+  const [profil, quota] = await Promise.all([getProfil(utilisateur.id), lireQuota(supabase)]);
   // Sans WhatsApp, personne ne pourrait contacter le vendeur
   if (!profil?.whatsapp || !profil.nom) redirect("/pwofil?next=/mete-anons");
 

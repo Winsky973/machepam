@@ -19,6 +19,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208030000_huit_photos.sql` | Jusqu'à 8 photos par annonce (contrainte `annonces_huit_photos` à la place de la limite de 5) | Appliquée le 7 décembre 2026 |
 | `20261208040000_cycle_de_vie.sql` | Statuts `poko-pibliye`, `ap-verifye`, `aktif`, `vann`, `ekspire`, `kache` ; `expire_le` (30 jours) ; trigger `garder_cycle_annonce` (le vendeur ne prolonge pas, ne remonte pas, ne sort pas de `kache`) ; `renouveler_annonce()` ; `expirer_annonces()` planifiée chaque heure par `pg_cron` ; RLS et `contact_vendeur` ignorent les annonces expirées | Appliquée le 7 décembre 2026 |
 | `20261208050000_limites_publication.sql` | Anti-spam : 10 annonces actives et 5 publications par 24 h par compte (trigger `limiter_publications`, codes MP009 et MP010), journal `journal_publications` fermé à l'API, `mon_quota()` pour la page de publication | Appliquée le 7 décembre 2026 |
+| `20261208060000_reglages.sql` | Table `reglages` (lisible par tous, modifiable depuis l'éditeur SQL seulement) ; les limites anti-spam y sont lues (`max_annonces_actives`, `max_publications_jour`) | Appliquée le 7 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
@@ -44,6 +45,20 @@ Le taux USD/HTG se saisit à la main dans l'éditeur SQL (nombre de gourdes pour
 insert into public.taux_change (jour, usd_htg) values (current_date, 132.50)
 on conflict (jour) do update set usd_htg = excluded.usd_htg, saisi_le = now();
 ```
+
+## Modifier un réglage
+
+Les réglages de `public.reglages` s'appliquent tout de suite, sans déploiement : limites et messages du site suivent.
+
+```sql
+select cle, valeur, description, modifie_le from public.reglages;
+update public.reglages set valeur = 20 where cle = 'max_annonces_actives';
+```
+
+| Clé | Valeur d'origine | Rôle |
+| --- | --- | --- |
+| `max_annonces_actives` | 10 | Annonces actives au plus par compte |
+| `max_publications_jour` | 5 | Publications au plus par compte sur 24 heures glissantes |
 
 ## Données de démonstration
 

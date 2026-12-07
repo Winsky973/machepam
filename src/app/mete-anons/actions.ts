@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
-import { messageLimite } from "@/lib/limites";
+import { lireQuota, messageLimite } from "@/lib/limites";
 import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { type ChampAnnonce, erreursParChamp, MAX_PHOTOS, schemaAnnonce } from "@/lib/validation/annonce";
@@ -72,10 +72,12 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
     .single();
 
   if (error || !data) {
+    // Limite atteinte : on relit les limites réglées en base pour le message
+    const estLimite = error?.code === "MP009" || error?.code === "MP010";
+    const limite = estLimite ? messageLimite(error?.code, await lireQuota(supabase)) : null;
     return {
       erreurs: {
-        general:
-          messageLimite(error?.code) ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
+        general: limite ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
       },
       valeurs,
       photos,
