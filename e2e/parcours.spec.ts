@@ -28,6 +28,37 @@ test("la recherche répond sans erreur, avec et sans filtre", async ({ page }) =
   }
 });
 
+// Filtres du panneau (état, photos, prix en dollars, commune via komin()) et tris
+test("les filtres et les tris répondent sans erreur", async ({ page }) => {
+  const adresses = [
+    "/?eta=nef&eta=bon-eta&foto=1",
+    "/?min=10&max=5000&dev=USD",
+    "/?q=moto&tri=resan",
+    "/?tri=pri-ba",
+    "/?tri=pri-wo&kat=machin",
+    // Curseurs : après une date, après un prix
+    "/?apre=2026-12-01T00%3A00%3A00%2B00%3A00~10000000-0000-0000-0000-000000000001",
+    "/?tri=pri-ba&apre=5000~10000000-0000-0000-0000-000000000001",
+    "/?dep=lwes&komin=D%C3%A8lma",
+  ];
+  for (const adresse of adresses) {
+    await page.goto(adresse);
+    await expect(page.getByRole("search")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gen yon pwoblèm" })).toHaveCount(0);
+  }
+});
+
+test("Chaje plis mène à la suite de la liste", async ({ page }) => {
+  await page.goto("/?tri=pri-ba");
+  const plus = page.getByRole("link", { name: "Chaje plis" });
+  // Moins de 20 annonces en ligne : pas de suite, rien d'autre à vérifier
+  if ((await plus.count()) === 0) return;
+  await plus.click();
+  await expect(page).toHaveURL(/apre=/);
+  await expect(page.getByRole("heading", { name: "Lòt anons yo" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tounen nan kòmansman" })).toBeVisible();
+});
+
 test("Konekte propose le code par email, WhatsApp plus tard", async ({ page }) => {
   await page.goto("/konekte");
   await expect(page.getByRole("heading", { name: "Byenveni sou MachePam" })).toBeVisible();
