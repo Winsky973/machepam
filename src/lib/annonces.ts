@@ -47,19 +47,6 @@ export type Filtres = {
   max?: number; // en gourdes
 };
 
-// Même normalisation que la colonne "recherche" en base : minuscules, sans accents.
-function normaliser(texte: string) {
-  return texte
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
-}
-
-// % et _ sont des jokers dans ILIKE : on les neutralise dans le texte saisi.
-function echapperLike(texte: string) {
-  return texte.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
-
 // PostgREST renvoie parfois les "numeric" en texte.
 function versAnnonce<T extends { prix: unknown }>(ligne: T) {
   return { ...ligne, prix: Number(ligne.prix) };
@@ -71,24 +58,29 @@ export async function rechercherAnnonces(filtres: Filtres, page: number) {
   cacheTag(TAG_ANNONCES);
   cacheLife("minutes");
 
-  let requete = supabasePublic()
-    .from("annonces")
-    .select(COLONNES, { count: "exact" })
-    .eq("statut", "aktif");
+  // Avec un texte : chercher_annonces() (plein texte, fautes tolérées), déjà triée
+  // par pertinence. Les filtres s'enchaînent sur l'appel comme sur la table.
+  const q = filtres.q?.trim();
+  const supabase = supabasePublic();
+  let requete = (
+    q
+      ? supabase.rpc("chercher_annonces", { q }, { count: "exact" }).select(COLONNES)
+      : supabase.from("annonces").select(COLONNES, { count: "exact" })
+  ).eq("statut", "aktif");
 
-  if (filtres.q) requete = requete.ilike("recherche", `%${echapperLike(normaliser(filtres.q))}%`);
   if (filtres.kat) requete = requete.eq("categorie", filtres.kat);
   if (filtres.dep) requete = requete.eq("departement", filtres.dep);
   if (filtres.min !== undefined) requete = requete.gte("prix_htg", filtres.min);
   if (filtres.max !== undefined) requete = requete.lte("prix_htg", filtres.max);
 
   const debut = (page - 1) * PAR_PAGE;
-  const { data, count, error } = await requete
-    .order("cree_le", { ascending: false })
-    .range(debut, debut + PAR_PAGE - 1);
+  if (!q) requete = requete.order("cree_le", { ascending: false });
+  const { data, count, error } = await requete.range(debut, debut + PAR_PAGE - 1);
 
   if (error) throw new Error(`Lecture des annonces impossible : ${error.message}`);
-  return { annonces: (data ?? []).map(versAnnonce) as Annonce[], total: count ?? 0 };
+  // Sans types générés, le client ne sait pas qu'un appel RPC renvoie ici une liste
+  const lignes = (data ?? []) as unknown as Annonce[];
+  return { annonces: lignes.map(versAnnonce), total: count ?? 0 };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
