@@ -6,6 +6,7 @@ import { TAG_ANNONCES } from "@/lib/annonces";
 import { cheminSur, exigerConnexion } from "@/lib/auth";
 import { normaliserWhatsApp } from "@/lib/format";
 import { supabaseServeur } from "@/lib/supabase/server";
+import { confirmationValide, MOT_CONFIRMATION } from "@/lib/validation/compte";
 
 export type EtatProfil = {
   erreurs?: { nom?: string; whatsapp?: string; general?: string };
@@ -62,4 +63,42 @@ export async function enregistrerProfil(_: EtatProfil, form: FormData): Promise<
   updateTag(TAG_ANNONCES);
   if (next) redirect(cheminSur(next));
   return { ok: true, valeurs: { nom, whatsapp: saisieWhatsApp } };
+}
+
+// ---------- Suppression du compte ----------
+
+export type EtatSuppression = { message: string } | null;
+
+// 1. photos (API Storage, session de l'utilisateur) ; 2. compte et données
+// (fonction SQL supprimer_mon_compte, en cascade) ; 3. déconnexion.
+// Si les photos ne partent pas, on s'arrête : rien n'est supprimé à moitié.
+export async function supprimerCompte(_: EtatSuppression, form: FormData): Promise<EtatSuppression> {
+  const utilisateur = await exigerConnexion("/pwofil");
+  if (!confirmationValide(String(form.get("konfimasyon") ?? ""))) {
+    return { message: `Ekri ${MOT_CONFIRMATION} pou konfime.` };
+  }
+
+  const supabase = await supabaseServeur();
+  const stockage = supabase.storage.from("foto");
+  const echec = { message: "Nou pa rive efase kont lan. Eseye ankò." };
+
+  // Les photos sont rangées à plat dans foto/<id>/ ; on vide le dossier par lots
+  for (;;) {
+    const { data: fichiers, error } = await stockage.list(utilisateur.id, { limit: 100 });
+    if (error) return echec;
+    if (!fichiers.length) break;
+    const { data: supprimes, error: erreurSuppression } = await stockage.remove(
+      fichiers.map((f) => `${utilisateur.id}/${f.name}`),
+    );
+    // Tout le lot doit partir, sinon on boucle sur les mêmes fichiers
+    if (erreurSuppression || supprimes.length < fichiers.length) return echec;
+  }
+
+  const { error } = await supabase.rpc("supprimer_mon_compte");
+  if (error) return echec;
+
+  // Le compte n'existe plus : on efface seulement la session de ce navigateur
+  await supabase.auth.signOut({ scope: "local" });
+  updateTag(TAG_ANNONCES);
+  redirect("/");
 }

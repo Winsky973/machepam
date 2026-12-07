@@ -6,20 +6,23 @@ export const metadata = { title: "Konekte · MachePam" };
 
 type Props = { searchParams: Promise<{ next?: string; ere?: string }> };
 
+// Maquette : plein écran sur mobile ; carte centrée de 480 px sur fond gris
+// clair sur tablette et ordinateur. Le fond gris rejoint le pied de page
+// (-mb-16 compense son mt-16).
 export default function Konekte({ searchParams }: Props) {
   return (
     <main
       id="kontni"
-      className="mx-auto w-full max-w-sm flex-1 px-[max(1rem,env(safe-area-inset-left))] py-10 sm:py-16"
+      className="flex w-full flex-1 justify-center bg-canvas sm:-mb-16 sm:items-start sm:bg-surface-soft sm:px-6 sm:pt-16 sm:pb-32"
     >
-      <h1 className="text-balance text-center text-2xl font-bold">Konekte sou MachePam</h1>
-      <p className="mt-2 text-pretty text-center text-muted">
-        Pou pibliye ak jere anons ou yo.
-      </p>
-      <div className="mt-8">
-        <Suspense fallback={<div className="h-56 rounded-card bg-surface-strong" />}>
-          <Contenu searchParams={searchParams} />
-        </Suspense>
+      <div className="w-full max-w-[480px] px-[max(1rem,env(safe-area-inset-left))] py-8 sm:rounded-card sm:bg-canvas sm:p-8 sm:shadow-float">
+        <h1 className="text-balance text-2xl font-bold tracking-tight">Byenveni sou MachePam</h1>
+        <p className="mt-1 text-pretty text-muted">Konekte pou pibliye ak jere anons ou yo.</p>
+        <div className="mt-6">
+          <Suspense fallback={<div className="h-72 rounded-card bg-surface-strong" />}>
+            <Contenu searchParams={searchParams} />
+          </Suspense>
+        </div>
       </div>
     </main>
   );
@@ -31,7 +34,7 @@ async function Contenu({ searchParams }: Props) {
     <>
       {ere && (
         <p role="alert" className="mb-4 rounded-btn bg-wouj/10 p-3 text-sm text-wouj">
-          Lyen an pa mache ankò (li ekspire oswa li deja itilize). Mande yon lòt lyen.
+          Lyen an pa mache ankò (li ekspire oswa li deja itilize). Mande yon nouvo kòd.
         </p>
       )}
       <FormKonekte next={cheminSur(next)} />
