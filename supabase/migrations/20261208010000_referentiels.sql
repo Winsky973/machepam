@@ -2,7 +2,7 @@
 -- Ils restent recopiés dans src/lib/haiti.ts (aucune requête de plus pour les
 -- pages) ; le test supabase/tests/referentiels.test.ts vérifie que les deux
 -- listes sont identiques.
--- Catégories du PRD (EF-11) plus Travay et Sèvis. Les slugs existants sont
+-- Catégories du PRD (EF-11) sans « Bébé et enfants », plus Travay et Sèvis. Les slugs existants sont
 -- gardés (liens ?kat= déjà partagés) ; seul « te » rejoint « kay-vann ».
 -- Rejouable sans erreur.
 
@@ -28,12 +28,11 @@ insert into public.categories (slug, nom_ht, nom_fr, icone, devise_defaut, sans_
   ('kay-vann',   'Tè & kay pou vann',             'Terrains et maisons à vendre',     '🏡', 'USD', true,  6),
   ('meb',        'Mèb & kay',                     'Meubles et maison',                '🛋️', 'HTG', false, 7),
   ('rad',        'Rad, soulye & mòd',             'Mode',                             '👟', 'HTG', false, 8),
-  ('bebe',       'Bebe & timoun',                 'Bébé et enfants',                  '🍼', 'HTG', false, 9),
-  ('eneji',      'Aparèy kay, jeneratris & solè', 'Électroménager, générateurs et solaire', '☀️', 'HTG', false, 10),
-  ('zouti',      'Zouti & materyo',               'Outils et matériaux',              '🧰', 'HTG', false, 11),
-  ('travay',     'Travay',                        'Emplois',                          '💼', 'HTG', true,  12),
-  ('sevis',      'Sèvis',                         'Services',                         '🔧', 'HTG', true,  13),
-  ('lot',        'Lòt bagay',                     'Autres',                           '📦', 'HTG', false, 14)
+  ('eneji',      'Aparèy kay, jeneratris & solè', 'Électroménager, générateurs et solaire', '☀️', 'HTG', false, 9),
+  ('zouti',      'Zouti & materyo',               'Outils et matériaux',              '🧰', 'HTG', false, 10),
+  ('travay',     'Travay',                        'Emplois',                          '💼', 'HTG', true,  11),
+  ('sevis',      'Sèvis',                         'Services',                         '🔧', 'HTG', true,  12),
+  ('lot',        'Lòt bagay',                     'Autres',                           '📦', 'HTG', false, 13)
 on conflict (slug) do update set
   nom_ht = excluded.nom_ht, nom_fr = excluded.nom_fr, icone = excluded.icone,
   devise_defaut = excluded.devise_defaut, sans_etat = excluded.sans_etat, ordre = excluded.ordre;
@@ -131,8 +130,8 @@ alter table public.annonces validate constraint annonces_departement_connu;
 -- ---------- Contrôles (lecture seule) ----------
 do $$
 begin
-  if (select count(*) from public.categories) <> 14 then
-    raise exception 'référentiels : 14 catégories attendues';
+  if (select count(*) from public.categories) <> 13 then
+    raise exception 'référentiels : 13 catégories attendues';
   end if;
   if exists (
     select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace

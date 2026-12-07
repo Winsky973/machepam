@@ -72,7 +72,7 @@ describe("migration referentiels", () => {
                 (select count(*) from public.departements)::int as d,
                 (select count(*) from public.communes)::int as m`,
       );
-      expect(r.rows).toEqual([{ c: 14, d: 10, m: 23 }]);
+      expect(r.rows).toEqual([{ c: 13, d: 10, m: 23 }]);
     }
   });
 
@@ -89,7 +89,7 @@ describe("migration referentiels", () => {
   it("refuse une annonce dont la catégorie ou le département n'existe pas", async () => {
     await expect(db.query(insertion("te", "lwes"))).rejects.toThrow(/annonces_categorie_connue/);
     await expect(db.query(insertion("moto", "Lwès"))).rejects.toThrow(/annonces_departement_connu/);
-    await expect(db.query(insertion("bebe", "nodwes"))).resolves.toBeDefined();
+    await expect(db.query(insertion("zouti", "nodwes"))).resolves.toBeDefined();
   });
 
   it("peut être rejouée sans erreur", async () => {

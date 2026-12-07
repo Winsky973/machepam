@@ -14,7 +14,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261207010000_supprimer_compte.sql` | Règle Storage « lire ses photos » (nécessaire pour lister et supprimer) et fonction `supprimer_mon_compte()` (cascade sur toutes les données du compte) | Appliquée le 7 décembre 2026 |
 | `20261207020000_foto_webp.sql` | Bucket `foto` limité au WebP (un envoi direct par l'API ne peut plus déposer un JPEG d'origine avec GPS) | **À appliquer** (correctifs) |
 | `20261208000000_annonces_champs.sql` | Champs d'annonce `etat` (nef, tankou-nef, bon-eta, pou-repare), `quartier` (2 à 60 caractères), `a_debattre`, `gratuit` (prix nul). Ajout seul : sans effet sur le code déjà en ligne | Appliquée le 7 décembre 2026 |
-| `20261208010000_referentiels.sql` | Tables `categories` (14 : PRD + Travay et Sèvis, devise par défaut, `sans_etat`), `departements`, `communes` (noms ht et fr), lecture publique seule. Anciennes annonces `te` → `kay-vann`. Clés étrangères `annonces.categorie` et `annonces.departement` | **À appliquer avant le déploiement** (phase 3) |
+| `20261208010000_referentiels.sql` | Tables `categories` (13 : PRD sans Bébé et enfants, + Travay et Sèvis, devise par défaut, `sans_etat`), `departements`, `communes` (noms ht et fr), lecture publique seule. Anciennes annonces `te` → `kay-vann`. Clés étrangères `annonces.categorie` et `annonces.departement` | **À appliquer avant le déploiement** (phase 3) |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 

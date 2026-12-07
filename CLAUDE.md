@@ -119,7 +119,7 @@ Conventions pour ce qui s'ajoute :
 
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
-- Référentiels `categories` (14, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
+- Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
   - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;

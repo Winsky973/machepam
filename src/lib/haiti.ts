@@ -55,7 +55,6 @@ export const CATEGORIES: Categorie[] = [
   { slug: "kay-vann", nom: "Tè & kay pou vann", icone: "🏡", devise: "USD", sansEtat: true },
   { slug: "meb", nom: "Mèb & kay", icone: "🛋️", devise: "HTG" },
   { slug: "rad", nom: "Rad, soulye & mòd", icone: "👟", devise: "HTG" },
-  { slug: "bebe", nom: "Bebe & timoun", icone: "🍼", devise: "HTG" },
   { slug: "eneji", nom: "Aparèy kay, jeneratris & solè", icone: "☀️", devise: "HTG" },
   { slug: "zouti", nom: "Zouti & materyo", icone: "🧰", devise: "HTG" },
   { slug: "travay", nom: "Travay", icone: "💼", devise: "HTG", sansEtat: true },
