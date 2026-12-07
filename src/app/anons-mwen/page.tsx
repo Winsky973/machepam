@@ -6,7 +6,7 @@ import BadgeStatut from "@/components/BadgeStatut";
 import { classeBoutonPrincipal } from "@/components/Champ";
 import { COLONNES, type Annonce } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
-import { formatDate, formatPrix, urlPhoto } from "@/lib/format";
+import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
@@ -103,7 +103,7 @@ async function Contenu() {
                   <BadgeStatut statut={a.statut} />
                 </div>
                 <p className="text-sm text-muted">
-                  <span className="tabular-nums">{formatPrix(a.prix, a.devise)}</span> · {formatDate(a.cree_le)}
+                  <span className="tabular-nums">{libellePrix(a)}</span> · {formatDate(a.cree_le)}
                 </p>
                 <div className="-ml-3 mt-1 flex flex-wrap items-center">
                   {a.statut === "aktif" && (

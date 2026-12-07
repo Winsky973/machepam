@@ -13,6 +13,9 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261207000000_demandes_code.sql` | Limite des codes de connexion : 5 par heure pour un même email + IP (`demander_code`), empreintes seulement, effacées après une heure | Appliquée le 7 décembre 2026 |
 | `20261207010000_supprimer_compte.sql` | Règle Storage « lire ses photos » (nécessaire pour lister et supprimer) et fonction `supprimer_mon_compte()` (cascade sur toutes les données du compte) | Appliquée le 7 décembre 2026 |
 | `20261207020000_foto_webp.sql` | Bucket `foto` limité au WebP (un envoi direct par l'API ne peut plus déposer un JPEG d'origine avec GPS) | **À appliquer** (correctifs) |
+| `20261208000000_annonces_champs.sql` | Champs d'annonce `etat` (nef, tankou-nef, bon-eta, pou-repare), `quartier` (2 à 60 caractères), `a_debattre`, `gratuit` (prix nul). Ajout seul : sans effet sur le code déjà en ligne | Appliquée le 7 décembre 2026 |
+| `20261208010000_referentiels.sql` | Tables `categories` (13 : PRD sans Bébé et enfants, + Travay et Sèvis, devise par défaut, `sans_etat`), `departements`, `communes` (noms ht et fr), lecture publique seule. Anciennes annonces `te` → `kay-vann`. Clés étrangères `annonces.categorie` et `annonces.departement` | Appliquée le 7 décembre 2026 |
+| `20261208020000_taux_change.sql` | Table `taux_change` (un taux USD/HTG par jour, saisi à la main, premier taux 131), `taux_du_jour()`. `prix_htg` devient un champ calculé au taux du jour (fonction `prix_htg(annonces)`). Prix en entiers (arrondis) | Appliquée le 7 décembre 2026 |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
@@ -29,6 +32,15 @@ Il n'y a pas encore de Supabase local ni de CLI reliée au projet : les migratio
 3. Mettre à jour la colonne « En production » du tableau ci-dessus dans le même commit que le code qui en dépend.
 
 Quand la CLI Supabase sera branchée, marquer les migrations déjà passées comme appliquées (`supabase migration repair --status applied <version>`) avant tout `supabase db push`.
+
+## Saisir le taux du jour
+
+Le taux USD/HTG se saisit à la main dans l'éditeur SQL (nombre de gourdes pour 1 $ US). Il sert aux filtres de prix et à l'équivalent affiché sur les fiches (mis en cache une heure). Sans nouvelle saisie, le dernier taux reste en vigueur.
+
+```sql
+insert into public.taux_change (jour, usd_htg) values (current_date, 132.50)
+on conflict (jour) do update set usd_htg = excluded.usd_htg, saisi_le = now();
+```
 
 ## Données de démonstration
 

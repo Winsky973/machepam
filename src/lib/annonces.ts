@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Devise } from "./format";
+import type { Etat } from "./haiti";
 import { supabasePublic } from "./supabase/public";
 
 export type Annonce = {
@@ -12,6 +13,10 @@ export type Annonce = {
   categorie: string;
   departement: string;
   commune: string;
+  quartier: string | null;
+  etat: Etat | null; // null : annonce d'avant ce champ, ou terrain, logement, service
+  a_debattre: boolean;
+  gratuit: boolean;
   photos: string[];
   statut: "aktif" | "vann";
   cree_le: string;
@@ -23,10 +28,11 @@ export type AnnonceAvecVendeur = Annonce & {
 };
 
 export const COLONNES =
-  "id,vendeur_id,titre,description,prix,devise,categorie,departement,commune,photos,statut,cree_le";
+  "id,vendeur_id,titre,description,prix,devise,categorie,departement,commune,quartier,etat,a_debattre,gratuit,photos,statut,cree_le";
 
 export const PAR_PAGE = 24;
 export const TAG_ANNONCES = "annonces";
+export const TAG_TAUX = "taux";
 
 export type Filtres = {
   q?: string;
@@ -97,4 +103,20 @@ export async function trouverAnnonce(id: string) {
 
   if (error) throw new Error(`Lecture de l'annonce impossible : ${error.message}`);
   return data ? (versAnnonce(data) as unknown as AnnonceAvecVendeur) : null;
+}
+
+// Taux USD/HTG du jour (saisi à la main dans Supabase). Null s'il est illisible :
+// la page s'affiche alors sans équivalent, jamais avec un taux inventé.
+export async function lireTaux(): Promise<number | null> {
+  "use cache";
+  cacheTag(TAG_TAUX);
+  cacheLife("hours");
+
+  const { data, error } = await supabasePublic().rpc("taux_du_jour");
+  if (error) {
+    console.error("Lecture du taux impossible :", error.message);
+    return null;
+  }
+  const taux = Number(data);
+  return taux > 0 ? taux : null;
 }

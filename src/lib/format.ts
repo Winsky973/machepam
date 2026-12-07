@@ -1,9 +1,5 @@
 export type Devise = "HTG" | "USD";
 
-// Taux indicatif pour comparer les prix HTG / USD dans les filtres.
-// ⚠️ Doit rester identique au taux de la colonne prix_htg (supabase/migrations/20261206000000_etat_initial.sql).
-export const TAUX_USD_HTG = 131;
-
 const ESPACE_INSECABLE = " ";
 
 const nombreFr = new Intl.NumberFormat("fr-FR");
@@ -14,6 +10,20 @@ export function formatPrix(montant: number, devise: Devise) {
   return devise === "USD"
     ? `${nombre}${ESPACE_INSECABLE}$${ESPACE_INSECABLE}US`
     : `${nombre}${ESPACE_INSECABLE}HTG`;
+}
+
+// Prix tel qu'affiché sur une carte ou une fiche : « Gratis » pour un don.
+export function libellePrix(annonce: { prix: number; devise: Devise; gratuit?: boolean }) {
+  return annonce.gratuit ? "Gratis" : formatPrix(annonce.prix, annonce.devise);
+}
+
+// Équivalent indicatif dans l'autre devise, au taux du jour (gourdes pour 1 $ US).
+// Arrondi pour rester lisible : à la centaine de gourdes, au dollar près.
+export function equivalentPrix(prix: number, devise: Devise, taux: number) {
+  if (!(taux > 0) || prix <= 0) return null;
+  return devise === "USD"
+    ? formatPrix(Math.round((prix * taux) / 100) * 100, "HTG")
+    : formatPrix(Math.round(prix / taux), "USD");
 }
 
 // Affichage à l'heure d'Haïti, quel que soit le fuseau du serveur.

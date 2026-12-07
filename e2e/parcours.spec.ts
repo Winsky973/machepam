@@ -11,6 +11,13 @@ test("l'accueil s'affiche avec la recherche et les catégories", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("lang", "ht");
 });
 
+// Le filtre de prix passe par prix_htg, calculé en base au taux du jour
+test("le filtre de prix en gourdes répond sans erreur", async ({ page }) => {
+  await page.goto("/?min=1&max=100000000");
+  await expect(page.getByRole("search")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gen yon pwoblèm" })).toHaveCount(0);
+});
+
 test("Konekte propose le code par email, WhatsApp plus tard", async ({ page }) => {
   await page.goto("/konekte");
   await expect(page.getByRole("heading", { name: "Byenveni sou MachePam" })).toBeVisible();

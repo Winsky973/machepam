@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
 import { classeBoutonSecondaire } from "@/components/Champ";
 import { PAR_PAGE, rechercherAnnonces } from "@/lib/annonces";
-import { CATEGORIES, DEPARTEMENTS } from "@/lib/haiti";
+import { CATEGORIES, DEPARTEMENTS, slugCategorieActuel } from "@/lib/haiti";
 
 type Params = { [key: string]: string | string[] | undefined };
 
@@ -73,7 +73,7 @@ const champPrix =
 async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const q = texte(params.q);
-  const kat = texte(params.kat);
+  const kat = slugCategorieActuel(texte(params.kat));
   const dep = texte(params.dep);
   const min = nombre(params.min);
   const max = nombre(params.max);

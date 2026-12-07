@@ -48,7 +48,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | Framework | Next.js 16.5 (App Router, Turbopack, `cacheComponents`), React 19, TypeScript strict | Idem |
 | Style | Tailwind v4, composants maison | Idem, pas de librairie UI lourde |
 | Langues | Kreyòl en dur | `ht` (défaut) et `fr`, fichiers de traduction. Vérifier la compatibilité de la librairie i18n avec Next 16 avant de la choisir |
-| Validation | Contrôles à la main dans les Server Actions | Zod, schémas partagés client et serveur |
+| Validation | Zod dans `src/lib/validation/` (connexion, compte, annonce) | Idem, pour toutes les entrées |
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Code à 6 chiffres par email, lien en secours. Envoi par Resend (domaine `eventh.fr`, expéditeur `no-reply@eventh.fr`) branché dans le SMTP de Supabase : aucune clé Resend dans l'application. Longueur du code réglée à 6 dans Supabase | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
 | Tâches | Aucune | `pg_cron` et Edge Functions (expiration, rappels, taux, réconciliation) |
@@ -119,12 +119,14 @@ Conventions pour ce qui s'ajoute :
 
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
+- Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
-  - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
+  - `prix` (entier) et `devise` (HTG ou USD) ; `prix_htg` est un champ calculé PostgREST (fonction `prix_htg(annonces)`) au taux du jour, filtrable comme une colonne ;
+  - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
   - `photos text[]` (5 au plus), `statut` (`aktif` ou `vann`) ;
   - colonne `recherche` sans accents, cherchée en `ilike`.
 - Photos : bucket `foto`, une photo à `<uid>/<fichier>.webp` (1280 px) et sa miniature à `-ti.webp` (400 px).
-- ⚠ Le taux 131 est écrit à deux endroits : le schéma et `TAUX_USD_HTG` dans [src/lib/format.ts](src/lib/format.ts).
+- `taux_change` : un taux USD/HTG par jour, **saisi à la main** (commande dans `supabase/README.md`) ; `taux_du_jour()` renvoie le dernier. L'application le lit par `lireTaux()` (cache d'une heure) et n'invente jamais de taux s'il manque.
 
 ### Cible
 
@@ -134,8 +136,6 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - **`profils`** : ajouter `commune`, `photo`, `role` (`user`, `moderator` ou `admin`), `banni`, `langue`. Le WhatsApp en sort.
 - **`annonces`** : ajouter :
-  - `etat` (neuf, comme neuf, bon état, à réparer) ;
-  - `quartier`, `a_debattre`, `gratuit` ;
   - `expire_le` (30 jours, renouvelable) et `en_avant_jusqua`.
   - `statut` passe à : brouillon, en revue, aktif, vann, expirée, masquée.
   - 8 photos au plus.
@@ -143,9 +143,8 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 **Nouvelles tables :**
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
-- **Référentiels** : `categories` (avec une devise par défaut, USD pour véhicules, terrains et logements), `departements`, `communes`. Ils sont aujourd'hui dans `src/lib/haiti.ts`.
-  - Le PRD prévoit d'autres catégories que les 12 actuelles. Les annonces existantes devront être migrées vers les nouveaux slugs.
-- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `evenements_contact`, `paiements`, `taux_change` (taux du jour), `actions_moderation`.
+- **Communes** : la liste ne compte encore que 23 communes ; la compléter (146 communes) avant les filtres par commune de la phase 4.
+- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `paiements`, `actions_moderation`.
 
 **Conventions :**
 
@@ -241,10 +240,10 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Code par WhatsApp ensuite, quand il y aura un budget : compte WhatsApp Business vérifié chez Meta et Twilio. Il vérifie aussi le numéro WhatsApp du vendeur.
    - Pas de SMS : trop cher pour l'instant.
 3. **Annonces enrichies**
-   - Champs : état, quartier, à débattre, gratuit.
+   - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles.
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
-   - Référentiels en base, catégories du PRD, devise par défaut, taux du jour.
+   - Référentiels en base, catégories du PRD, devise par défaut, taux du jour saisi à la main, prix entiers (fait).
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.
    - URL `anons/[slug]-[id]`, Open Graph, sitemap.
