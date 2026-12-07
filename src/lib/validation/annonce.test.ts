@@ -64,7 +64,7 @@ describe("schemaAnnonce", () => {
   it("exige l'état d'un objet, pas d'un terrain ni d'un service", () => {
     expect(erreurs({ ...valide, etat: "" }).etat).toMatch(/eta/);
     expect(erreurs({ ...valide, etat: "kase" }).etat).toMatch(/eta/);
-    expect(schemaAnnonce.parse({ ...valide, categorie: "te", etat: "" }).etat).toBeNull();
+    expect(schemaAnnonce.parse({ ...valide, categorie: "kay-vann", etat: "" }).etat).toBeNull();
     expect(schemaAnnonce.parse({ ...valide, categorie: "sevis", etat: "nef" }).etat).toBeNull();
   });
 

@@ -119,6 +119,7 @@ Conventions pour ce qui s'ajoute :
 
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts.
+- Référentiels `categories` (14, devise par défaut, `sans_etat`), `departements` et `communes` (noms ht et fr), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, le test `referentiels.test.ts` vérifie qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
   - `prix` et `devise` (HTG ou USD), `prix_htg` généré au taux fixe de 131 ;
   - `etat` (`nef`, `tankou-nef`, `bon-eta`, `pou-repare`, vide pour terrain, logement, emploi et service : `sansEtat` dans `haiti.ts`), `quartier` (texte court facultatif), `a_debattre`, `gratuit` (prix nul) ;
@@ -142,8 +143,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 **Nouvelles tables :**
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
-- **Référentiels** : `categories` (avec une devise par défaut, USD pour véhicules, terrains et logements), `departements`, `communes`. Ils sont aujourd'hui dans `src/lib/haiti.ts`.
-  - Le PRD prévoit d'autres catégories que les 12 actuelles. Les annonces existantes devront être migrées vers les nouveaux slugs.
+- **Communes** : la liste ne compte encore que 23 communes ; la compléter (146 communes) avant les filtres par commune de la phase 4.
 - **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `evenements_contact`, `paiements`, `taux_change` (taux du jour), `actions_moderation`.
 
 **Conventions :**
@@ -243,7 +243,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Champs : état, quartier, à débattre, gratuit (fait).
    - Photos : 8 au plus, en trois tailles.
    - Cycle de vie : nouveaux statuts, expiration à 30 jours (`pg_cron`), limites anti-spam.
-   - Référentiels en base, catégories du PRD, devise par défaut, taux du jour.
+   - Référentiels en base, catégories du PRD, devise par défaut (fait), taux du jour.
 4. **Recherche et partage**
    - Recherche `tsvector` + `pg_trgm`, filtres état, devise, commune et « avec photos », tri, pagination par curseur.
    - URL `anons/[slug]-[id]`, Open Graph, sitemap.

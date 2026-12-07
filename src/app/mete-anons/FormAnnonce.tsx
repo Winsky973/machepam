@@ -34,6 +34,16 @@ export default function FormAnnonce({
   const [departement, setDepartement] = useState(initiales?.departement ?? "");
   const [categorie, setCategorie] = useState(initiales?.categorie ?? "");
   const [gratuit, setGratuit] = useState(initiales?.gratuit ?? false);
+  const [devise, setDevise] = useState(initiales?.devise || "HTG");
+  // Tant que le vendeur n'a pas choisi la devise, elle suit la catégorie
+  // (USD pour véhicules, terrains et logements). En modification, on garde la sienne.
+  const [deviseChoisie, setDeviseChoisie] = useState(Boolean(initiales));
+
+  function changerCategorie(slug: string) {
+    setCategorie(slug);
+    const parDefaut = CATEGORIES.find((c) => c.slug === slug)?.devise;
+    if (!deviseChoisie && parDefaut) setDevise(parDefaut);
+  }
   const form = useRef<HTMLFormElement>(null);
   const e = etat?.erreurs ?? {};
   const v = etat?.valeurs ?? initiales;
@@ -78,7 +88,7 @@ export default function FormAnnonce({
           id="categorie"
           name="categorie"
           value={categorie}
-          onChange={(ev) => setCategorie(ev.target.value)}
+          onChange={(ev) => changerCategorie(ev.target.value)}
           {...aria("categorie")}
           className={classeChamp}
         >
@@ -148,7 +158,16 @@ export default function FormAnnonce({
                 />
               </Champ>
               <Champ id="devise" label="Lajan" erreur={e.devise}>
-                <select id="devise" name="devise" defaultValue={v?.devise || "HTG"} className={`${classeChamp} w-28`}>
+                <select
+                  id="devise"
+                  name="devise"
+                  value={devise}
+                  onChange={(ev) => {
+                    setDevise(ev.target.value);
+                    setDeviseChoisie(true);
+                  }}
+                  className={`${classeChamp} w-28`}
+                >
                   <option value="HTG">HTG</option>
                   <option value="USD">$ US</option>
                 </select>
@@ -161,7 +180,7 @@ export default function FormAnnonce({
           </>
         )}
         {/* Un don garde une devise valable : le serveur met le prix à 0 */}
-        {gratuit && <input type="hidden" name="devise" value={v?.devise || "HTG"} />}
+        {gratuit && <input type="hidden" name="devise" value={devise} />}
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 sm:gap-3">

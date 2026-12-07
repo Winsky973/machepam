@@ -41,4 +41,4 @@ insert into public.annonces (vendeur_id, titre, description, prix, devise, categ
 values
   ('11111111-1111-1111-1111-111111111111', 'Moto Haojue 125, 2023', 'Papye an règ, 8 000 km.', 185000, 'HTG', 'moto', 'lwes', 'Dèlma'),
   ('11111111-1111-1111-1111-111111111111', 'iPhone 12, 128 Go, ble', 'Tankou nèf, batri 89 %.', 38000, 'HTG', 'telefon', 'lwes', 'Petyonvil'),
-  ('11111111-1111-1111-1111-111111111111', 'Tè 1 kawo bò lanmè', 'Papye notarye disponib.', 25000, 'USD', 'te', 'sides', 'Jakmèl');
+  ('11111111-1111-1111-1111-111111111111', 'Tè 1 kawo bò lanmè', 'Papye notarye disponib.', 25000, 'USD', 'kay-vann', 'sides', 'Jakmèl');
