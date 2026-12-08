@@ -85,6 +85,7 @@ src/
     konekte/, auth/callback/    # connexion : email → code à 6 chiffres (lien de l'email en secours)
     pwofil/                     # profil (nom, WhatsApp), suppression du compte (EfaseKont)
     favori/                     # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
+    moderasyon/                 # file des signalements, compteurs, décisions (modérateurs seulement)
   components/                   # Header, AnnonceCard, Champ
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
@@ -122,6 +123,7 @@ Conventions pour ce qui s'ajoute :
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne), `role` (`user`, `moderator`, `admin`) et `banni`, fermés à l'API : un rôle se donne depuis l'éditeur SQL (`supabase/README.md`), se vérifie par `is_moderator()`. Il est créé par un trigger à l'inscription.
 - `favoris` : (compte, annonce) une fois, chacun ne voit et ne touche que les siens.
 - `signalements` : (annonce, compte) une fois, motif parmi ceux de [src/lib/validation/signalement.ts](src/lib/validation/signalement.ts) (même liste que la contrainte SQL), commentaire facultatif, `traite_le` rempli par la modération. L'auteur ne lit que les siens, les modérateurs tous ; ni modification ni suppression par l'API. Formulaire « Siyale anons sa a » en bas de la fiche (`components/SignalerAnnonce`, sans JS).
+- Modération (`/moderasyon`, réservée à `is_moderator()`, lien depuis Pwofil) : `file_moderation()` et `compteurs_moderation()` pour lire, `moderer_annonce()` (remete, kenbe-kache) et `bannir_vendeur()` pour décider, toutes `security definer` ; chaque décision clôt les signalements en attente et s'inscrit dans `actions_moderation` (lisible par les modérateurs, écrite par ces fonctions seulement). Un compte banni ne publie ni ne modifie plus (`MP014`) ; on le débannit depuis l'éditeur SQL (`supabase/README.md`).
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts ; le vendeur en lit le compte par `klik_mes_annonces()`.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (146, noms ht et fr ; la commune d'une annonce reste un texte libre), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, les tests `referentiels.test.ts` et `communes.test.ts` vérifient qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
@@ -148,7 +150,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 **Nouvelles tables :**
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
-- **Autres** : `paiements`, `actions_moderation`.
+- **Autres** : `paiements`.
 
 **Conventions :**
 
@@ -252,10 +254,10 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Recherche plein texte `tsvector` + `pg_trgm` (fait).
    - Filtres état, devise, commune et « avec photos », tri, pagination par curseur (fait).
    - URL `anons/[slug]-[id]`, Open Graph, sitemap (fait).
-5. **Confiance**
+5. **Confiance** (fait)
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
-   - Signalements et masquage automatique (fait), back-office de modération.
+   - Signalements et masquage automatique, back-office de modération (fait).
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.

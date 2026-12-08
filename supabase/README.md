@@ -28,6 +28,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208120000_roles_favoris.sql` | Rôles (`profils.role`, `profils.banni`, fermés à l'API) et `is_moderator()` ; table `favoris` (chacun les siens) | Appliquée le 8 décembre 2026 |
 | `20261208130000_favoris_auth_users.sql` | Correctif : `favoris.utilisateur_id` relié à `auth.users` au lieu de `profils` (deux chemins annonces → profils rendaient la fiche illisible pour PostgREST) | Appliquée le 8 décembre 2026 |
 | `20261208140000_signalements.sql` | Table `signalements` (une fois par annonce et par compte, motif, commentaire, `traite_le`) : l'auteur ne lit que les siens, les modérateurs tous ; 3 signalements distincts non traités masquent l'annonce (`kache`) ; 20 par compte et par 24 heures (code `MP012`). Réglages `signalements_masquage` et `max_signalements_jour` | Appliquée le 8 décembre 2026 |
+| `20261208150000_moderation.sql` | Modération : journal `actions_moderation` (lisible par les modérateurs), fonctions `moderer_annonce()` (remete, kenbe-kache), `bannir_vendeur()`, `file_moderation()`, `compteurs_moderation()` réservées à `is_moderator()` (code `MP013`) ; un compte banni ne publie ni ne modifie plus (trigger `refuser_banni`, code `MP014`) ; décision impossible `MP015` | À appliquer |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
@@ -81,6 +82,26 @@ where id = (select id from auth.users where email = 'adres@egzanp.com');
 -- Vérifier
 select u.email, p.role, p.banni from public.profils p join auth.users u on u.id = p.id
 where p.role <> 'user';
+```
+
+## Lever un bannissement
+
+Le bouton « Bani vandè a » de `/moderasyon` bannit un vendeur et masque ses annonces. Le retour en arrière se fait ici : le compte peut de nouveau publier ; ses annonces restent masquées, à remettre une par une si besoin (dernière ligne).
+
+```sql
+-- Comptes bannis et dernière décision
+select u.email, m.cree_le, m.note from public.profils p
+join auth.users u on u.id = p.id
+left join lateral (select cree_le, note from public.actions_moderation
+  where vendeur_id = p.id and action = 'bani' order by cree_le desc limit 1) m on true
+where p.banni;
+
+update public.profils set banni = false
+where id = (select id from auth.users where email = 'adres@egzanp.com');
+
+-- Remettre en ligne ses annonces masquées (facultatif)
+update public.annonces set statut = 'aktif'
+where statut = 'kache' and vendeur_id = (select id from auth.users where email = 'adres@egzanp.com');
 ```
 
 Retirer un rôle : `set role = 'user'`.

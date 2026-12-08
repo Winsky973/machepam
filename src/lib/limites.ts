@@ -14,6 +14,9 @@ export function messageLimite(code: string | undefined, quota: Quota | null) {
     const combien = quota ? `${quota.max_actives} anons aktif` : "kantite anons aktif ou gen dwa a";
     return `Ou gen ${combien} deja. Make youn vann oswa efase youn pou w ka mete yon lòt.`;
   }
+  if (code === "MP014") {
+    return "Ekip MachePam bloke kont ou. Ou pa ka pibliye ni chanje anons ankò.";
+  }
   if (code === "MP010") {
     const combien = quota ? `${quota.max_par_jour} anons` : "tout anons ou gen dwa";
     return `Ou deja pibliye ${combien} nan 24 èdtan. Tann demen pou w mete yon lòt.`;

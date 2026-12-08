@@ -17,6 +17,10 @@ describe("limites de publication", () => {
     expect(messageLimite("MP010", null)).toMatch(/24 èdtan/);
   });
 
+  it("explique le refus d'un compte banni (MP014)", () => {
+    expect(messageLimite("MP014", null)).toMatch(/bloke kont ou/);
+  });
+
   it("prévient avant le formulaire quand une limite est atteinte", () => {
     expect(limiteAtteinte(quota({ actives: 9, publiees_24h: 4 }))).toBeNull();
     expect(limiteAtteinte(quota({ actives: 10 }))).toMatch(/10 anons aktif/);
