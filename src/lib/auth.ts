@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
+import { contexteAction } from "./i18n";
 import { supabaseServeur } from "./supabase/server";
 
 export type Utilisateur = { id: string; email: string | null };
@@ -17,9 +18,14 @@ export async function getUtilisateur(): Promise<Utilisateur | null> {
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 }
 
+// retour : chemin sans préfixe de langue (« /anons-mwen ») ; la page de connexion
+// s'ouvre dans la langue de la requête et y renverra ensuite.
 export async function exigerConnexion(retour: string): Promise<Utilisateur> {
   const utilisateur = await getUtilisateur();
-  if (!utilisateur) redirect(`/konekte?next=${encodeURIComponent(retour)}`);
+  if (!utilisateur) {
+    const { lien } = await contexteAction();
+    redirect(`${lien("/konekte")}?next=${encodeURIComponent(retour)}`);
+  }
   return utilisateur;
 }
 

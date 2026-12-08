@@ -2,7 +2,7 @@
 // connexion coupe ou si l'onglet se ferme, le vendeur retrouve ce qu'il avait
 // saisi. Rien ne part sur le serveur avant « Pibliye ». Les photos, elles,
 // sont déjà dans Storage : le brouillon garde seulement leurs chemins.
-import type { ValeursAnnonce } from "@/app/mete-anons/actions";
+import type { ValeursAnnonce } from "@/app/[langue]/mete-anons/actions";
 import { MAX_PHOTOS } from "@/lib/validation/annonce";
 
 export type Brouillon = { valeurs: ValeursAnnonce; photos: string[]; sauveLe: number };

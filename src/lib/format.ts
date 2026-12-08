@@ -1,12 +1,17 @@
+import { LOCALES, type Langue } from "./langues";
+
 export type Devise = "HTG" | "USD";
 
 const ESPACE_INSECABLE = " ";
 
-const nombreFr = new Intl.NumberFormat("fr-FR");
+// Séparateur de milliers selon la langue : 1 250 000 (ht, fr), 1,250,000 (en)
+const NOMBRES = Object.fromEntries(
+  Object.entries(LOCALES).map(([langue, locale]) => [langue, new Intl.NumberFormat(locale)]),
+) as Record<Langue, Intl.NumberFormat>;
 
 // Espace insécable avant la devise : le prix n'est jamais coupé en fin de ligne.
-export function formatPrix(montant: number, devise: Devise) {
-  const nombre = nombreFr.format(montant);
+export function formatPrix(montant: number, devise: Devise, langue: Langue) {
+  const nombre = NOMBRES[langue].format(montant);
   return devise === "USD"
     ? `${nombre}${ESPACE_INSECABLE}$${ESPACE_INSECABLE}US`
     : `${nombre}${ESPACE_INSECABLE}HTG`;
@@ -14,28 +19,33 @@ export function formatPrix(montant: number, devise: Devise) {
 
 // Prix tel qu'affiché sur une carte ou une fiche ; pour un don, le mot reçu
 // (common.free du dictionnaire : « Gratis »).
-export function libellePrix(annonce: { prix: number; devise: Devise; gratuit?: boolean }, gratis: string) {
-  return annonce.gratuit ? gratis : formatPrix(annonce.prix, annonce.devise);
+export function libellePrix(
+  annonce: { prix: number; devise: Devise; gratuit?: boolean },
+  gratis: string,
+  langue: Langue,
+) {
+  return annonce.gratuit ? gratis : formatPrix(annonce.prix, annonce.devise, langue);
 }
 
 // Équivalent indicatif dans l'autre devise, au taux du jour (gourdes pour 1 $ US).
 // Arrondi pour rester lisible : à la centaine de gourdes, au dollar près.
-export function equivalentPrix(prix: number, devise: Devise, taux: number) {
+export function equivalentPrix(prix: number, devise: Devise, taux: number, langue: Langue) {
   if (!(taux > 0) || prix <= 0) return null;
   return devise === "USD"
-    ? formatPrix(Math.round((prix * taux) / 100) * 100, "HTG")
-    : formatPrix(Math.round(prix / taux), "USD");
+    ? formatPrix(Math.round((prix * taux) / 100) * 100, "HTG", langue)
+    : formatPrix(Math.round(prix / taux), "USD", langue);
 }
 
-// Affichage à l'heure d'Haïti, quel que soit le fuseau du serveur.
-const dateCourte = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "short",
-  timeZone: "America/Port-au-Prince",
-});
+// Affichage à l'heure d'Haïti, quel que soit le fuseau du serveur : 8 déc. (ht, fr), Dec 8 (en)
+const DATES = Object.fromEntries(
+  Object.entries(LOCALES).map(([langue, locale]) => [
+    langue,
+    new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "America/Port-au-Prince" }),
+  ]),
+) as Record<Langue, Intl.DateTimeFormat>;
 
-export function formatDate(iso: string) {
-  return dateCourte.format(new Date(iso));
+export function formatDate(iso: string, langue: Langue) {
+  return DATES[langue].format(new Date(iso));
 }
 
 // Message prérempli : whatsapp.message du dictionnaire, avec un trou {titre}

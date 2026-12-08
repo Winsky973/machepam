@@ -3,11 +3,11 @@ import { confirmationValide } from "./compte";
 
 describe("confirmationValide", () => {
   it("accepte EFASE, sans tenir compte de la casse ni des espaces", () => {
-    expect(confirmationValide("EFASE")).toBe(true);
-    expect(confirmationValide(" efase ")).toBe(true);
+    expect(confirmationValide("EFASE", "EFASE")).toBe(true);
+    expect(confirmationValide(" efase ", "EFASE")).toBe(true);
   });
 
   it("refuse le reste", () => {
-    for (const s of ["", "EFAS", "efase kont", "oui"]) expect(confirmationValide(s)).toBe(false);
+    for (const s of ["", "EFAS", "efase kont", "oui"]) expect(confirmationValide(s, "EFASE")).toBe(false);
   });
 });

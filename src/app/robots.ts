@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
+import { LANGUES, lienLangue } from "@/lib/langues";
 import { urlSite } from "@/lib/site";
+
+const PRIVES = ["/anons-mwen", "/pwofil", "/favori", "/moderasyon", "/mete-anons", "/konekte", "/kontak/", "/auth/"];
 
 // Les moteurs de recherche lisent les annonces publiques, jamais les pages de compte
 export default function robots(): MetadataRoute.Robots {
@@ -7,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/anons-mwen", "/pwofil", "/favori", "/moderasyon", "/mete-anons", "/konekte", "/kontak/", "/auth/"],
+      // Dans chaque langue : /favori, /fr/favori, /en/favori…
+      disallow: LANGUES.flatMap((langue) => PRIVES.map((chemin) => lienLangue(langue, chemin))),
     },
     sitemap: `${urlSite()}/sitemap.xml`,
   };

@@ -7,14 +7,29 @@
 // dans le JavaScript du navigateur. Le composant serveur parent passe au
 // composant client les seuls textes dont il a besoin (props).
 //
-// Les noms des catégories, départements, communes et états restent dans
-// src/lib/haiti.ts, recopie de la base.
+// Les noms kreyòl des catégories, départements et états viennent de
+// src/lib/haiti.ts (recopie de la base) ; fr.ts et en.ts les traduisent.
+// Les communes gardent leur nom kreyòl dans toutes les langues.
+//
+// fr.ts et en.ts ont le type Messages : une clé oubliée ne compile pas.
+
+import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
+
+const noms = (liste: readonly { slug: string; nom: string }[]): Record<string, string> =>
+  Object.fromEntries(liste.map((e) => [e.slug, e.nom]));
 
 export const ht = {
   common: {
     free: "Gratis",
     loading: "Chajman…",
     notFoundTitle: "Anons pa jwenn · MachePam",
+  },
+
+  // Noms des référentiels, par slug
+  names: {
+    categories: noms(CATEGORIES),
+    departments: noms(DEPARTEMENTS),
+    conditions: noms(ETATS),
   },
 
   status: {
@@ -115,6 +130,7 @@ export const ht = {
     skipToContent: "Ale nan kontni an",
     madeFor: "Fèt pou Ayiti",
     footerSafety: "Achte ak vann an sekirite : rankontre nan yon kote piblik.",
+    languages: "Lang",
   },
 
   header: {
@@ -233,6 +249,8 @@ export const ht = {
     deleteAccount: {
       title: "Efase kont mwen",
       warning: "Sa ap efase kont ou nèt : non ou, nimewo WhatsApp ou, tout anons ou yo ak foto yo. Ou pa p ka retounen dèyè.",
+      // Mot à taper, en majuscules
+      confirmWord: "EFASE",
       confirmLabel: "Ekri {mot} pou konfime",
       confirmError: "Ekri {mot} pou konfime.",
       deleting: "Ap efase…",

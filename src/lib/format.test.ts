@@ -7,35 +7,40 @@ const FINE = " "; // espace fine insécable de Intl fr-FR entre les milliers
 
 describe("formatPrix", () => {
   it("affiche les gourdes avec séparateur de milliers", () => {
-    expect(formatPrix(38000, "HTG")).toBe(`38${FINE}000${NBSP}HTG`);
+    expect(formatPrix(38000, "HTG", "ht")).toBe(`38${FINE}000${NBSP}HTG`);
   });
 
   it("affiche les dollars US", () => {
-    expect(formatPrix(290, "USD")).toBe(`290${NBSP}$${NBSP}US`);
+    expect(formatPrix(290, "USD", "ht")).toBe(`290${NBSP}$${NBSP}US`);
   });
 
   it("ne coupe jamais le prix : aucune espace ordinaire", () => {
-    expect(formatPrix(1250000, "HTG")).not.toContain(" ");
+    expect(formatPrix(1250000, "HTG", "ht")).not.toContain(" ");
+  });
+
+  it("suit l'usage de la langue pour les milliers", () => {
+    expect(formatPrix(38000, "HTG", "fr")).toBe(formatPrix(38000, "HTG", "ht"));
+    expect(formatPrix(1250000, "HTG", "en")).toBe(`1,250,000${NBSP}HTG`);
   });
 });
 
 describe("equivalentPrix", () => {
   it("convertit dans l'autre devise, arrondi", () => {
-    expect(equivalentPrix(1500, "USD", 132.5)).toBe(formatPrix(198800, "HTG"));
-    expect(equivalentPrix(38000, "HTG", 131)).toBe(formatPrix(290, "USD"));
+    expect(equivalentPrix(1500, "USD", 132.5, "ht")).toBe(formatPrix(198800, "HTG", "ht"));
+    expect(equivalentPrix(38000, "HTG", 131, "ht")).toBe(formatPrix(290, "USD", "ht"));
   });
 
   it("ne dit rien sans taux ou pour un prix nul", () => {
-    expect(equivalentPrix(1500, "USD", 0)).toBeNull();
-    expect(equivalentPrix(1500, "USD", Number.NaN)).toBeNull();
-    expect(equivalentPrix(0, "HTG", 131)).toBeNull();
+    expect(equivalentPrix(1500, "USD", 0, "ht")).toBeNull();
+    expect(equivalentPrix(1500, "USD", Number.NaN, "ht")).toBeNull();
+    expect(equivalentPrix(0, "HTG", 131, "ht")).toBeNull();
   });
 });
 
 describe("libellePrix", () => {
   it("affiche « Gratis » pour un don, le prix sinon", () => {
-    expect(libellePrix({ prix: 0, devise: "HTG", gratuit: true }, ht.common.free)).toBe("Gratis");
-    expect(libellePrix({ prix: 290, devise: "USD", gratuit: false }, ht.common.free)).toBe(formatPrix(290, "USD"));
+    expect(libellePrix({ prix: 0, devise: "HTG", gratuit: true }, ht.common.free, "ht")).toBe("Gratis");
+    expect(libellePrix({ prix: 290, devise: "USD", gratuit: false }, ht.common.free, "ht")).toBe(formatPrix(290, "USD", "ht"));
   });
 });
 

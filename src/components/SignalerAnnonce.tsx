@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { signalerAnnonce } from "@/app/anons/[id]/actions";
+import { signalerAnnonce } from "@/app/[langue]/anons/[id]/actions";
 import { classeBoutonPrincipal, classeBoutonTexte } from "@/components/Champ";
 import { getUtilisateur } from "@/lib/auth";
-import { messages } from "@/lib/i18n";
+import { contexte } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { LONGUEUR_COMMENTAIRE, MOTIFS_SIGNALEMENT } from "@/lib/validation/signalement";
 
@@ -19,11 +19,12 @@ export default async function SignalerAnnonce({
   vendeurId: string;
   chemin: string;
 }) {
-  const t = messages().report;
+  const { t: tout, lien } = await contexte();
+  const t = tout.report;
   const utilisateur = await getUtilisateur();
   if (!utilisateur) {
     return (
-      <Link href={`/konekte?next=${encodeURIComponent(chemin)}`} rel="nofollow" className={classeLien}>
+      <Link href={`${lien("/konekte")}?next=${encodeURIComponent(chemin)}`} rel="nofollow" className={classeLien}>
         {t.link}
       </Link>
     );
