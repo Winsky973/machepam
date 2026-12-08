@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { basculerFavori } from "@/app/[langue]/favori/actions";
 import { getUtilisateur } from "@/lib/auth";
 import { contexte } from "@/lib/i18n";

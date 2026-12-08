@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Suspense } from "react";
 import { getUtilisateur } from "@/lib/auth";
 import { contexte } from "@/lib/i18n";

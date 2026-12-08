@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
 import { classeBoutonSecondaire, classeBoutonTexte } from "@/components/Champ";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { signalerAnnonce } from "@/app/[langue]/anons/[id]/actions";
 import { classeBoutonPrincipal, classeBoutonTexte } from "@/components/Champ";
 import { getUtilisateur } from "@/lib/auth";

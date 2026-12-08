@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";

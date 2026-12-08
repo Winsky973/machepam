@@ -438,6 +438,16 @@ export const ht = {
     home: "Ale nan akèy",
   },
 
+  // Mode économie de données (pied de page, fiche)
+  dataSaver: {
+    label: "Ekonomize done",
+    on: "Limen",
+    off: "Etenn",
+    help: "Mwens foto, pa gen chajman davans.",
+    showPhotos: "Wè foto yo an gwo ({n})",
+    note: "Ekonomi done limen : yon ti foto sèlman.",
+  },
+
   ogImage: {
     alt: "MachePam · Achte ak vann an Ayiti",
     tagline: "Achte ak vann fasil, toupre lakay ou.",

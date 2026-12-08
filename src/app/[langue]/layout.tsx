@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { langue as langueDeLAdresse } from "next/root-params";
+import { Suspense } from "react";
+import BoutonEkonomi from "@/components/BoutonEkonomi";
 import EnregistrerSW from "@/components/EnregistrerSW";
 import Header from "@/components/Header";
 import SelecteurLangue from "@/components/SelecteurLangue";
@@ -62,6 +64,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[langue]">)
           </div>
           <div className="mx-auto max-w-7xl px-[max(1rem,env(safe-area-inset-left))] pb-6 text-sm text-muted sm:px-6">
             <SelecteurLangue langue={langue} libelle={t.site.languages} />
+            {/* Lit le cookie du mode économie : arrive après le reste de la page */}
+            <Suspense fallback={<div className="min-h-11" />}>
+              <BoutonEkonomi />
+            </Suspense>
           </div>
         </footer>
       </body>

@@ -451,6 +451,15 @@ export const fr: Messages = {
     home: "Aller à l'accueil",
   },
 
+  dataSaver: {
+    label: "Économiser les données",
+    on: "Activé",
+    off: "Désactivé",
+    help: "Moins de photos, aucun préchargement.",
+    showPhotos: "Voir les photos en grand ({n})",
+    note: "Économie de données activée : une seule petite photo.",
+  },
+
   ogImage: {
     alt: "MachePam · Acheter et vendre en Haïti",
     tagline: "Achetez et vendez facilement, près de chez vous.",

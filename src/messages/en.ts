@@ -447,6 +447,15 @@ export const en: Messages = {
     home: "Go to home",
   },
 
+  dataSaver: {
+    label: "Save data",
+    on: "On",
+    off: "Off",
+    help: "Fewer photos, no preloading.",
+    showPhotos: "See full-size photos ({n})",
+    note: "Data saver is on: one small photo only.",
+  },
+
   ogImage: {
     alt: "MachePam · Buy and sell in Haiti",
     tagline: "Buy and sell easily, close to home.",

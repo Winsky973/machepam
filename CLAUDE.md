@@ -93,7 +93,7 @@ src/
       pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
       favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
       moderasyon/               # file des signalements, compteurs, décisions (modérateurs seulement)
-  components/                   # Header, AnnonceCard, Champ, SelecteurLangue (pied de page), EnregistrerSW (service worker)
+  components/                   # Header, AnnonceCard, Champ, Lien (à la place de next/link), SelecteurLangue et BoutonEkonomi (pied de page), EnregistrerSW (service worker)
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
@@ -181,7 +181,11 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - Pages publiques (accueil, recherches, fiches) : réseau d'abord, copie gardée (30). `/_next/static` : gardé jusqu'au déploiement suivant. Miniatures et photos moyennes : gardées (80) et servies sans réseau, même en ligne (noms uniques ; les `<img>` portent `crossOrigin="anonymous"`, sinon la réponse serait opaque).
   - Pages de compte, connexion, contact : jamais gardées.
   - Vérifié par `e2e/pwa.spec.ts`.
-- Mode « économie de données » : sans carrousel, miniatures seules.
+- Mode « économie de données » : interrupteur « Ekonomize done » du pied de page (`components/BoutonEkonomi`, formulaire sans JS, cookie `ekonomi` "1"/"0" pour un an) ; sans choix, on suit le réglage du téléphone (en-tête `Save-Data`, `navigator.connection.saveData`). Règle dans [src/lib/ekonomi.ts](src/lib/ekonomi.ts), lecture serveur par `modeEkonomi()` (derrière un `<Suspense>`).
+  - Fiche : la miniature à la place du carrousel, les photos en grand sur demande (`?foto=tout`).
+  - Liens : aucun préchargement. Toujours `@/components/Lien` (ESLint refuse `next/link` ailleurs).
+  - Listes : miniatures, comme toujours.
+  - Vérifié par `e2e/ekonomi.spec.ts`.
 - Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
 - Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :
@@ -280,7 +284,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
    - Signalements et masquage automatique, back-office de modération (fait).
-6. **Langues et légèreté** : budgets de poids (fait), français et anglais (fait), PWA hors ligne (fait), mode économie de données.
+6. **Langues et légèreté** : budgets de poids (fait), français et anglais (fait), PWA hors ligne (fait), mode économie de données (fait).
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
    - Passer à Vercel Pro d'abord : l'offre gratuite interdit l'usage commercial.
