@@ -67,4 +67,9 @@ describe("onglets d'Anons mwen", () => {
     expect(dansOnglet("aktif", "vann")).toBe(false);
     expect(dansOnglet("tout", "ekspire")).toBe(true);
   });
+
+  it("garde une annonce masquée par décision de la modération hors de « N ap verifye l »", () => {
+    expect(dansOnglet("verifye", "kache-ekip")).toBe(false);
+    expect(dansOnglet("tout", "kache-ekip")).toBe(true);
+  });
 });

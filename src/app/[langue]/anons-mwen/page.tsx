@@ -12,6 +12,7 @@ import {
   lireOnglet,
   ONGLETS,
   type Onglet,
+  type StatutAffiche,
   suiviExpiration,
   texteExpiration,
 } from "@/lib/cycle";
@@ -74,7 +75,7 @@ async function Avis({ searchParams }: Props) {
 async function Contenu({ searchParams }: Props) {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();
-  const [{ onglet: brut }, profil, { data }, { data: kliks }, maintenant] = await Promise.all([
+  const [{ onglet: brut }, profil, { data }, { data: kliks }, enRevue, maintenant] = await Promise.all([
     searchParams,
     getProfil(utilisateur.id),
     supabase
@@ -84,16 +85,26 @@ async function Contenu({ searchParams }: Props) {
       .order("cree_le", { ascending: false }),
     // Totaux de contacts WhatsApp (jamais l'identité des acheteurs)
     supabase.rpc("klik_mes_annonces"),
+    // Annonces masquées qui attendent encore la modération (sans les signalements eux-mêmes)
+    supabase.rpc("mes_annonces_en_revue"),
     heureDeLaRequete(),
   ]);
 
   const klikParAnnonce = new Map(
     ((kliks ?? []) as { annonce_id: string; klik: number }[]).map((k) => [k.annonce_id, k.klik]),
   );
-  // Statut tel que le vendeur le voit : « aktif » dont la date est passée = expirée
+  // En cas d'erreur, toute annonce masquée reste présentée comme en revue
+  const idsEnRevue = enRevue.error ? null : new Set((enRevue.data ?? []) as string[]);
+  // Statut tel que le vendeur le voit : « aktif » dont la date est passée = expirée,
+  // « kache » sans signalement en attente = masquée par décision de la modération
   const annonces = ((data ?? []) as AnnonceDuVendeur[]).map((a) => {
     const suivi = suiviExpiration(a, maintenant);
-    return { ...a, prix: Number(a.prix), suivi, statut: suivi.expiree ? ("ekspire" as const) : a.statut };
+    const statut: StatutAffiche = suivi.expiree
+      ? "ekspire"
+      : a.statut === "kache" && idsEnRevue && !idsEnRevue.has(a.id)
+        ? "kache-ekip"
+        : a.statut;
+    return { ...a, prix: Number(a.prix), suivi, statut };
   });
 
   const onglet = lireOnglet(brut);
@@ -181,7 +192,7 @@ async function Contenu({ searchParams }: Props) {
 }
 
 type AnnonceAffichee = Omit<AnnonceDuVendeur, "statut"> & {
-  statut: AnnonceDuVendeur["statut"];
+  statut: StatutAffiche;
   suivi: ReturnType<typeof suiviExpiration>;
 };
 
@@ -244,6 +255,11 @@ function CarteAnnonce({
       {enVerification && (
         <p className="rounded-btn bg-statut-verifye px-3 py-2.5 text-sm leading-snug text-statut-verifye-texte">
           {t.reviewNote}
+        </p>
+      )}
+      {a.statut === "kache-ekip" && (
+        <p className="rounded-btn bg-statut-kache px-3 py-2.5 text-sm leading-snug text-statut-kache-texte">
+          {t.hiddenNote}
         </p>
       )}
 

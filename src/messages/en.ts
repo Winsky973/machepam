@@ -53,6 +53,7 @@ export const en: Messages = {
     "ap-verifye": "Under review",
     ekspire: "Expired",
     kache: "Hidden automatically",
+    "kache-ekip": "Hidden by moderators",
   },
 
   sort: {
@@ -328,6 +329,7 @@ export const en: Messages = {
     underReview: "Hidden while the MachePam team reviews it",
     publishedOn: "Posted {date}",
     reviewNote: "This listing received several reports. Someone from the MachePam team will review it within 24 hours.",
+    hiddenNote: "The MachePam team hid this listing after review.",
     renew: "Renew for 30 days",
     edit: "Edit",
     markSold: "Mark as sold",
