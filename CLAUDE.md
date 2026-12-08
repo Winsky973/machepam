@@ -22,9 +22,10 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
 6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
 7. **Chaque octet compte.**
-   - LCP < 2,5 s en Slow 3G.
-   - JS initial < 100 Ko gzip.
-   - Accueil < 200 Ko hors images, miniature < 15 Ko.
+   - LCP < 2,5 s en Slow 3G (aujourd'hui ~2,2 s, grâce à `inlineCss`).
+   - JS initial < 155 Ko gzip : le socle de Next 16 (React, routeur) pèse ~140 Ko à lui seul, les 100 Ko du PRD ne sont pas tenables ; il reste ~15 Ko pour notre code. Pas de `next/image` (miniatures déjà prêtes : `<img>`), pas de police à télécharger.
+   - Accueil < 220 Ko hors images (200 Ko au PRD ; `inlineCss` recopie le CSS dans les données React, ~20 Ko), miniature < 15 Ko.
+   - Vérifiés par `e2e/budgets.spec.ts` : un budget dépassé fait échouer les tests.
    - Les miniatures des photos publiées avant la phase 3 font ~30 Ko ; les nouvelles restent sous 15 Ko (`e2e/exif.spec.ts`).
 
 ## Règles de travail avec Claude
@@ -174,7 +175,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - texte `ink` / `body` / `muted`, bordure de champ `champ`, séparateurs `hairline`, fonds `surface-soft` / `surface-strong` ;
   - `danger` seulement pour « Bani vandè a » ; badges de statut par `BadgeStatut` ([src/components/BadgeStatut.tsx](src/components/BadgeStatut.tsx)) ;
   - rayons : boutons et champs 12 px (`rounded-btn`), cartes 14 px (`rounded-card`), puces et recherche en pilule ;
-  - une seule ombre, `shadow-float` ; police Inter 400 à 700 (`next/font`) ;
+  - une seule ombre, `shadow-float` ; polices du téléphone (`system-ui`, Roboto, San Francisco), aucune police téléchargée ;
   - classes `classeChamp`, `classeBoutonPrincipal`, `classeBoutonSecondaire`, `classeBoutonTexte` ([src/components/Champ.tsx](src/components/Champ.tsx)) : ne pas redessiner un bouton à la main.
 
 ### Sécurité

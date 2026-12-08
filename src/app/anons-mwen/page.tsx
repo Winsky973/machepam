@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/auth/actions";
@@ -194,12 +193,14 @@ function CarteAnnonce({ annonce: a, klik, maintenant }: { annonce: AnnonceAffich
       <Link href={a.statut === "aktif" ? cheminAnnonce(a) : `/anons-mwen/${a.id}/modifye`} className={`flex gap-3.5 rounded-btn ${focus}`}>
         <div className="h-[84px] w-[84px] shrink-0 overflow-hidden rounded-btn bg-surface-strong">
           {a.photos[0] ? (
-            <Image
+            // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
+            <img
               src={urlPhoto(cheminMiniature(a.photos[0]))}
               alt=""
               width={84}
               height={84}
-              unoptimized
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           ) : (
