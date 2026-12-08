@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Annonce } from "@/lib/annonces";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
@@ -7,7 +6,8 @@ import { cheminAnnonce } from "@/lib/liens";
 import { cheminMiniature } from "@/lib/photos";
 
 // Carte « photo d'abord » : image arrondie, puis quelques lignes d'infos, sans cadre.
-// La miniature (320 px, < 15 Ko) est déjà compressée à l'envoi : pas d'optimisation serveur nécessaire.
+// La miniature (320 px, < 15 Ko) est déjà compressée à l'envoi : un simple <img>,
+// next/image ajouterait ~6 Ko de JS pour rien (pas d'optimisation serveur).
 export default function AnnonceCard({ annonce, prioritaire = false }: { annonce: Annonce; prioritaire?: boolean }) {
   const categorie = trouverCategorie(annonce.categorie);
   const photo = annonce.photos[0];
@@ -18,12 +18,13 @@ export default function AnnonceCard({ annonce, prioritaire = false }: { annonce:
     >
       <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-surface-strong text-5xl transition-shadow group-hover:shadow-float group-focus-visible:shadow-float sm:text-6xl">
         {photo ? (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
+          <img
             src={urlPhoto(cheminMiniature(photo))}
             alt=""
             width={320}
             height={320}
-            unoptimized
+            decoding="async"
             loading={prioritaire ? "eager" : "lazy"}
             fetchPriority={prioritaire ? "high" : "auto"}
             className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"

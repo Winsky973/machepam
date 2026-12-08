@@ -40,7 +40,7 @@ Les trois formats partagent les mêmes couleurs, la même police et la même omb
 | Danger | #B91C1C | à définir | « Bani vandè a » uniquement |
 
 - **Badges de statut** (fond / texte) : Aktif #DCFCE7 / #14532D ; N ap verifye l #FEF3C7 / #78350F ; Ekspire #F4F4F5 / #3F3F46 ; Vann #DBEAFE / #1E3A8A ; Kache otomatikman #FEE2E2 / #7F1D1D.
-- **Police** : Inter 400 à 700. Titres d'écran 24 px (mobile) à 30 px (ordinateur) ; texte et champs 16 px minimum ; métadonnées 13–14 px.
+- **Police** : celles du téléphone (`system-ui` : Roboto sur Android, San Francisco sur iPhone), 400 à 700 ; Inter, prévue au départ, coûtait ~49 Ko. Titres d'écran 24 px (mobile) à 30 px (ordinateur) ; texte et champs 16 px minimum ; métadonnées 13–14 px.
 - **Ombre unique** `shadow-float` : `0 6px 16px rgba(0,0,0,0.12)`, sur la recherche, les boutons posés sur la photo, la carte prix et la carte de connexion.
 - **Formes** : champs et boutons arrondis à 10–12 px, cartes photo à 14 px, puces et recherche en pilule ; cibles tactiles de 44 px minimum.
 

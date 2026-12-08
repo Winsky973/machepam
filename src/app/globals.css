@@ -47,7 +47,9 @@
   /* L'unique ombre du système : recherche, boutons sur photo, carte prix, carte de connexion */
   --shadow-float: 0 6px 16px rgba(0, 0, 0, 0.12);
 
-  --font-sans: var(--font-inter), -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+  /* Polices du téléphone (Roboto sur Android, San Francisco sur iPhone) : 0 octet
+     à télécharger, au lieu de ~49 Ko pour Inter */
+  --font-sans: system-ui, -apple-system, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
