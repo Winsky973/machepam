@@ -9,6 +9,14 @@ import { lireQuota, messageLimite } from "@/lib/limites";
 import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { type ChampAnnonce, erreursParChamp, MAX_PHOTOS, schemaAnnonce } from "@/lib/validation/annonce";
+import { type Coordonnee, MESSAGES_COORDONNEE } from "@/lib/validation/coordonnees";
+
+// Refus du trigger coordonnees_interdites (MP011) : en principe déjà arrêté par
+// le formulaire, mais un envoi peut passer entre les deux si les règles divergent
+function messageCoordonnee(error: { code?: string; details?: string } | null) {
+  if (error?.code !== "MP011") return null;
+  return MESSAGES_COORDONNEE[error.details as Coordonnee] ?? MESSAGES_COORDONNEE.telefon;
+}
 
 // Saisie brute, renvoyée au formulaire quand l'envoi est refusé
 export type ValeursAnnonce = {
@@ -78,7 +86,8 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
     const limite = estLimite ? messageLimite(error?.code, await lireQuota(supabase)) : null;
     return {
       erreurs: {
-        general: limite ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
+        general:
+          limite ?? messageCoordonnee(error) ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
       },
       valeurs,
       photos,
@@ -120,7 +129,9 @@ export async function modifierAnnonce(
 
   if (error) {
     return {
-      erreurs: { general: "Nou pa rive anrejistre chanjman yo. Verifye koneksyon ou epi eseye ankò." },
+      erreurs: {
+        general: messageCoordonnee(error) ?? "Nou pa rive anrejistre chanjman yo. Verifye koneksyon ou epi eseye ankò.",
+      },
       valeurs,
       photos,
     };
@@ -134,5 +145,5 @@ export async function modifierAnnonce(
 
   updateTag(TAG_ANNONCES);
   // Une annonce vendue n'a pas de fiche publique : retour à la liste
-  redirect(avant.statut === "aktif" ? `/anons/${id}` : "/anons-mwen");
+  redirect(avant.statut === "aktif" ? cheminAnnonce({ id, titre: donnees.titre }) : "/anons-mwen");
 }

@@ -178,7 +178,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - codes de connexion : 5 par heure pour un même email depuis une même IP (`demander_code`) ; compter par email seul permettrait de bloquer la connexion d'un autre ;
   - contact WhatsApp : 30 par heure et par compte ;
   - publication : 5 par 24 heures glissantes, 10 annonces actives gratuites, valeurs dans la table `reglages` (modifiables sans déploiement, voir `supabase/README.md`) ; trigger `limiter_publications`, journal `journal_publications` fermé à l'API ; remettre en vente et renouveler comptent aussi ; messages dans [src/lib/limites.ts](src/lib/limites.ts).
-- À la publication, refuser les numéros de téléphone et les adresses dans la description.
+- Ni numéro de téléphone, ni lien WhatsApp, ni email, ni adresse (rue + numéro) dans le titre, la description ou le quartier : [src/lib/validation/coordonnees.ts](src/lib/validation/coordonnees.ts) pour le formulaire, trigger `coordonnees_interdites` (code `MP011`) pour l'API. Les deux partagent leurs expressions et les cas de `coordonnees.cas.json` : toute règle se change des deux côtés.
 - 3 signalements distincts masquent l'annonce automatiquement, en attente de revue.
 
 ### Paiements (V1)
@@ -248,7 +248,9 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Recherche plein texte `tsvector` + `pg_trgm` (fait).
    - Filtres état, devise, commune et « avec photos », tri, pagination par curseur (fait).
    - URL `anons/[slug]-[id]`, Open Graph, sitemap (fait).
-5. **Confiance** : favoris, signalements, masquage automatique, détection des numéros dans les descriptions, back-office de modération.
+5. **Confiance**
+   - Détection des numéros, emails et adresses dans les annonces (fait).
+   - Rôles et favoris, signalements et masquage automatique, back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.

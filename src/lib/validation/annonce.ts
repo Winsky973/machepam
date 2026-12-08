@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIES, DEPARTEMENTS, ETATS, type Etat, trouverCategorie } from "@/lib/haiti";
+import { MESSAGES_COORDONNEE, trouverCoordonnee } from "./coordonnees";
 
 // Formulaire d'annonce : schéma partagé par le formulaire et le serveur.
 // Les photos se vérifient à part (elles dépendent du compte connecté).
@@ -65,6 +66,11 @@ export const schemaAnnonce = z
       }
       if (avecEtat(v.categorie) && !SLUGS_ETATS.has(v.etat)) {
         ctx.addIssue({ code: "custom", path: ["etat"], message: "Di nan ki eta bagay la ye." });
+      }
+      // Ni numéro, ni email, ni adresse : le contact passe par le bouton WhatsApp
+      for (const champ of ["titre", "description", "quartier"] as const) {
+        const motif = trouverCoordonnee(v[champ]);
+        if (motif) ctx.addIssue({ code: "custom", path: [champ], message: MESSAGES_COORDONNEE[motif] });
       }
     },
     { when: () => true },
