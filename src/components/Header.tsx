@@ -20,6 +20,21 @@ export default function Header() {
           <span className="text-wouj">Pam</span>
         </Link>
         <nav aria-label="Kont" className="flex items-center gap-1 sm:gap-2">
+          {/* Sans session, /favori mène à Konekte (proxy) */}
+          <Link href="/favori" className={`${lienSecondaire} min-w-11 justify-center`}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-6 w-6 sm:hidden"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            >
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+            </svg>
+            <span className="sr-only sm:not-sr-only">Favori</span>
+          </Link>
           {/* Lit la session : affiché juste après le reste de l'en-tête */}
           <Suspense fallback={<span className="h-11 w-20" />}>
             <LienCompte />

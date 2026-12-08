@@ -155,7 +155,9 @@ export async function trouverAnnonce(id: string) {
   if (!UUID.test(id)) return null;
   const { data, error } = await supabasePublic()
     .from("annonces")
-    .select(`${COLONNES},vendeur:profils(nom)`)
+    // !vendeur_id : la relation à suivre est nommée, une autre table reliant
+    // annonces et profils ne rend jamais la lecture ambiguë
+    .select(`${COLONNES},vendeur:profils!vendeur_id(nom)`)
     .eq("id", id)
     .eq("statut", "aktif")
     .maybeSingle();

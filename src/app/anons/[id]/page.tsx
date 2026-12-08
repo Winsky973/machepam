@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import BoutonFavori from "@/components/BoutonFavori";
 import { lireTaux, trouverAnnonce } from "@/lib/annonces";
 import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
@@ -151,6 +152,12 @@ async function Contenu({ params }: Props) {
             {categorie.nom}
           </Link>
         )}
+        {/* Lit la session : arrive juste après le reste de la fiche */}
+        <div className="ml-auto">
+          <Suspense fallback={<span className="block h-11 w-11" />}>
+            <BoutonFavori id={annonce.id} chemin={cheminAnnonce(annonce)} />
+          </Suspense>
+        </div>
       </div>
 
       <h1 className="mt-4 text-pretty break-words text-[22px] font-medium leading-tight tracking-tight sm:text-[26px]">

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PAGES_PRIVEES = ["/mete-anons", "/anons-mwen", "/pwofil"];
+const PAGES_PRIVEES = ["/mete-anons", "/anons-mwen", "/pwofil", "/favori"];
 
 // Rafraîchit la session Supabase avant chaque page (jetons à usage unique),
 // et réécrit les cookies mis à jour sur la réponse.
