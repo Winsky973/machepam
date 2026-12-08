@@ -92,16 +92,38 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   const carte = page.locator('a[href^="/anons/"]').first();
   test.skip((await carte.count()) === 0, "Aucune annonce en ligne pour l'instant");
   await carte.click();
-  await expect(page).toHaveURL(/\/anons\/[0-9a-f-]{36}$/);
+  // Adresse lisible : titre puis id
+  await expect(page).toHaveURL(/\/anons\/[a-z0-9-]+-[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Konsèy sekirite" })).toBeVisible();
 
   // Règle 3 : le bouton passe par /kontak/[id], le numéro n'est nulle part dans le HTML
-  const id = page.url().split("/anons/")[1];
+  const chemin = new URL(page.url()).pathname;
+  const id = chemin.slice(-36);
   const bouton = page.getByRole("link", { name: "Kontakte sou WhatsApp" }).first();
   await expect(bouton).toHaveAttribute("href", `/kontak/${id}`);
-  const html = await (await page.request.get(`/anons/${id}`)).text();
+  const html = await (await page.request.get(chemin)).text();
   expect(html).not.toMatch(/wa\.me|whatsapp"\s*:/i);
+  // Aperçu WhatsApp : titre, image et adresse à jour
+  expect(html).toMatch(/<meta property="og:title"/);
+  expect(html).toMatch(/<meta property="og:image"/);
+  expect(html).toContain(`rel="canonical" href="`);
+
+  // Ancien lien /anons/<id> déjà partagé : même fiche, adresse à jour en canonique
+  const ancien = await page.request.get(`/anons/${id}`);
+  expect(ancien.status()).toBe(200);
+  expect(await ancien.text()).toMatch(new RegExp(`rel="canonical" href="[^"]*${chemin}"`));
+});
+
+test("robots.txt et sitemap.xml listent les annonces, pas les pages de compte", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /anons-mwen");
+  expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  expect(xml).toContain("<urlset");
+  expect(xml).not.toMatch(/anons-mwen|pwofil|konekte/);
 });
 
 test("la fiche explique un contact refusé", async ({ page }) => {

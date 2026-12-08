@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Header from "@/components/Header";
+import { OPEN_GRAPH, urlSite } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,10 +9,15 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Anons gratis an Ayiti : moto, machin, kay, tè, telefòn, sèvis. Kontakte vandè a dirèkteman sou WhatsApp.";
+
 export const metadata: Metadata = {
+  // Base des adresses absolues des aperçus (og:image, og:url, canonical)
+  metadataBase: new URL(urlSite()),
   title: "MachePam · Achte ak vann an Ayiti",
-  description:
-    "Anons gratis an Ayiti : moto, machin, kay, tè, telefòn, sèvis. Kontakte vandè a dirèkteman sou WhatsApp.",
+  description: DESCRIPTION,
+  openGraph: { ...OPEN_GRAPH, title: "MachePam · Achte ak vann an Ayiti", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
