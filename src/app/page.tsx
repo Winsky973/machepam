@@ -5,6 +5,7 @@ import { classeBoutonSecondaire, classeBoutonTexte, classeChamp } from "@/compon
 import { lireTaux, rechercherAnnonces } from "@/lib/annonces";
 import { filtreActif, lienListe, lireFiltres, lirePosition, nombreFiltres, triParDefaut, TRIS } from "@/lib/filtres";
 import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
+import { AVIS_SIGNALEMENT } from "@/lib/validation/signalement";
 
 type Params = { [key: string]: string | string[] | undefined };
 
@@ -16,6 +17,9 @@ export default function Accueil({ searchParams }: { searchParams: Promise<Params
       id="kontni"
       className="mx-auto w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-6 sm:px-6 sm:pt-8"
     >
+      <Suspense fallback={null}>
+        <AvisSignalement searchParams={searchParams} />
+      </Suspense>
       <h1 className="text-balance text-center text-2xl font-bold leading-tight sm:text-[28px]">
         Achte ak vann fasil, toupre lakay ou.
       </h1>
@@ -26,6 +30,19 @@ export default function Accueil({ searchParams }: { searchParams: Promise<Params
         <Recherche searchParams={searchParams} />
       </Suspense>
     </main>
+  );
+}
+
+// Retour d'un signalement qui vient de masquer l'annonce (?siyale=ok) : la fiche
+// n'existe plus pour le public, le message s'affiche ici
+async function AvisSignalement({ searchParams }: { searchParams: Promise<Params> }) {
+  const { siyale } = await searchParams;
+  const avis = typeof siyale === "string" ? AVIS_SIGNALEMENT[siyale] : undefined;
+  if (!avis) return null;
+  return (
+    <p role="alert" className="mx-auto mb-4 max-w-3xl rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+      {avis}
+    </p>
   );
 }
 

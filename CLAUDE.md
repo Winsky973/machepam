@@ -121,6 +121,7 @@ Conventions pour ce qui s'ajoute :
 
 - `profils` contient `id` et `nom` (lecture publique colonne par colonne), `role` (`user`, `moderator`, `admin`) et `banni`, fermés à l'API : un rôle se donne depuis l'éditeur SQL (`supabase/README.md`), se vérifie par `is_moderator()`. Il est créé par un trigger à l'inscription.
 - `favoris` : (compte, annonce) une fois, chacun ne voit et ne touche que les siens.
+- `signalements` : (annonce, compte) une fois, motif parmi ceux de [src/lib/validation/signalement.ts](src/lib/validation/signalement.ts) (même liste que la contrainte SQL), commentaire facultatif, `traite_le` rempli par la modération. L'auteur ne lit que les siens, les modérateurs tous ; ni modification ni suppression par l'API. Formulaire « Siyale anons sa a » en bas de la fiche (`components/SignalerAnnonce`, sans JS).
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts ; le vendeur en lit le compte par `klik_mes_annonces()`.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (146, noms ht et fr ; la commune d'une annonce reste un texte libre), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, les tests `referentiels.test.ts` et `communes.test.ts` vérifient qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
@@ -147,7 +148,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 **Nouvelles tables :**
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
-- **Autres** : `signalements` (unique par annonce et auteur), `paiements`, `actions_moderation`.
+- **Autres** : `paiements`, `actions_moderation`.
 
 **Conventions :**
 
@@ -182,7 +183,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - contact WhatsApp : 30 par heure et par compte ;
   - publication : 5 par 24 heures glissantes, 10 annonces actives gratuites, valeurs dans la table `reglages` (modifiables sans déploiement, voir `supabase/README.md`) ; trigger `limiter_publications`, journal `journal_publications` fermé à l'API ; remettre en vente et renouveler comptent aussi ; messages dans [src/lib/limites.ts](src/lib/limites.ts).
 - Ni numéro de téléphone, ni lien WhatsApp, ni email, ni adresse (rue + numéro) dans le titre, la description ou le quartier : [src/lib/validation/coordonnees.ts](src/lib/validation/coordonnees.ts) pour le formulaire, trigger `coordonnees_interdites` (code `MP011`) pour l'API. Les deux partagent leurs expressions et les cas de `coordonnees.cas.json` : toute règle se change des deux côtés.
-- 3 signalements distincts masquent l'annonce automatiquement, en attente de revue.
+- Signalements : 3 signalements distincts non traités (comptes non bannis) masquent l'annonce (`kache`) par le trigger `masquer_si_signalee`, en attente de revue ; 20 par compte sur 24 heures (`MP012`). Valeurs dans `reglages` (`signalements_masquage`, `max_signalements_jour`).
 
 ### Paiements (V1)
 
@@ -254,7 +255,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
 5. **Confiance**
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
-   - Signalements et masquage automatique, back-office de modération.
+   - Signalements et masquage automatique (fait), back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
