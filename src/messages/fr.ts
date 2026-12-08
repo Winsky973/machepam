@@ -53,6 +53,7 @@ export const fr: Messages = {
     "ap-verifye": "En cours de vérification",
     ekspire: "Expirée",
     kache: "Masquée automatiquement",
+    "kache-ekip": "Masquée par la modération",
   },
 
   sort: {
@@ -332,6 +333,7 @@ export const fr: Messages = {
     publishedOn: "Publiée le {date}",
     reviewNote:
       "Cette annonce a reçu plusieurs signalements. Un membre de l'équipe MachePam l'examinera sous 24 h.",
+    hiddenNote: "L'équipe MachePam a masqué cette annonce après examen.",
     renew: "Renouveler pour 30 jours",
     edit: "Modifier",
     markSold: "Marquer vendue",

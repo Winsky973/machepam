@@ -7,6 +7,11 @@ import { remplir } from "@/messages/remplir";
 export const STATUTS = ["poko-pibliye", "ap-verifye", "aktif", "vann", "ekspire", "kache"] as const;
 export type Statut = (typeof STATUTS)[number];
 
+// Statut affiché au vendeur dans Anons mwen : une annonce « kache » sans
+// signalement en attente a été masquée par une décision de la modération
+// (kenbe-kache, bannissement), plus en attente de revue.
+export type StatutAffiche = Statut | "kache-ekip";
+
 // Fenêtre du rappel et du renouvellement, comme renouveler_annonce() en base
 export const JOURS_RAPPEL = 3;
 
@@ -53,8 +58,9 @@ export const ONGLETS = [
   { id: "aktif", statuts: ["aktif"] },
   { id: "ekspire", statuts: ["ekspire"] },
   { id: "vann", statuts: ["vann"] },
+  // « kache-ekip » (décision prise) n'est que dans « Tout »
   { id: "verifye", statuts: ["ap-verifye", "kache"] },
-] as const satisfies readonly { id: string; statuts: readonly Statut[] | null }[];
+] as const satisfies readonly { id: string; statuts: readonly StatutAffiche[] | null }[];
 
 export type Onglet = (typeof ONGLETS)[number]["id"];
 
@@ -62,7 +68,7 @@ export function lireOnglet(valeur: unknown): Onglet {
   return ONGLETS.find((o) => o.id === valeur)?.id ?? "tout";
 }
 
-export function dansOnglet(onglet: Onglet, statut: Statut) {
+export function dansOnglet(onglet: Onglet, statut: StatutAffiche) {
   const statuts = ONGLETS.find((o) => o.id === onglet)?.statuts;
-  return !statuts || (statuts as readonly Statut[]).includes(statut);
+  return !statuts || (statuts as readonly StatutAffiche[]).includes(statut);
 }

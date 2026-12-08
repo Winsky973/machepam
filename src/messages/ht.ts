@@ -39,6 +39,7 @@ export const ht = {
     "ap-verifye": "N ap verifye l",
     ekspire: "Ekspire",
     kache: "Kache otomatikman",
+    "kache-ekip": "Ekip la kache l",
   },
 
   sort: {
@@ -317,6 +318,7 @@ export const ht = {
     underReview: "Kache pandan ekip MachePam ap gade l",
     publishedOn: "Pibliye {date}",
     reviewNote: "Anons sa a resevwa plizyè siyalman. Yon moun nan ekip MachePam ap gade l anvan 24 è.",
+    hiddenNote: "Ekip MachePam kache anons sa a apre li fin gade l.",
     renew: "Renouvle pou 30 jou",
     edit: "Modifye",
     markSold: "Make vann",
