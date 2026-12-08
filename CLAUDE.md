@@ -18,7 +18,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
    - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
-4. **Kreyòl par défaut.** L'interface est en kreyòl, le français arrive en option. ⚠ Les textes sont aujourd'hui écrits en dur dans les composants : ils passeront dans des fichiers de traduction.
+4. **Kreyòl par défaut.** L'interface est en kreyòl, le français et l'anglais arrivent en option. ⚠ Les textes sont aujourd'hui écrits en dur dans les composants : ils passeront dans des fichiers de traduction.
 5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
 6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
 7. **Chaque octet compte.**
@@ -48,7 +48,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | --- | --- | --- |
 | Framework | Next.js 16.5 (App Router, Turbopack, `cacheComponents`), React 19, TypeScript strict | Idem |
 | Style | Tailwind v4, composants maison | Idem, pas de librairie UI lourde |
-| Langues | Kreyòl en dur | `ht` (défaut) et `fr`, fichiers de traduction. Vérifier la compatibilité de la librairie i18n avec Next 16 avant de la choisir |
+| Langues | Kreyòl en dur | `ht` (défaut), `fr` et `en`, dictionnaires maison lus côté serveur (pas de librairie, 0 octet de JS) |
 | Validation | Zod dans `src/lib/validation/` (connexion, compte, annonce) | Idem, pour toutes les entrées |
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Code à 6 chiffres par email, lien en secours. Envoi par Resend (domaine `eventh.fr`, expéditeur `no-reply@eventh.fr`) branché dans le SMTP de Supabase : aucune clé Resend dans l'application. Longueur du code réglée à 6 dans Supabase | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
@@ -100,7 +100,7 @@ docs/                           # PRD-MachePam.pdf, maquette.md
 Conventions pour ce qui s'ajoute :
 
 - **Segments d'URL** : en kreyòl. On garde les segments existants (`mete-anons`, `anons-mwen`, `konekte`, `pwofil`). Les nouveaux s'écrivent aussi en kreyòl : `kontak`, `favori`, `moderasyon`.
-- **Préfixe de langue** : le passage à `/ht/…` et `/fr/…` doit conserver des redirections depuis les anciennes URL, déjà partagées dans les groupes.
+- **Préfixe de langue** : le kreyòl reste sans préfixe (les liens déjà partagés dans les groupes marchent sans redirection), le français sous `/fr/…`, l'anglais sous `/en/…`.
 - **Rangement** :
   - pas de client `service_role` : ce qui demande plus de droits que la session passe par une fonction SQL `security definer` au périmètre étroit ;
   - paiements dans `src/lib/paiements/` ;
@@ -222,13 +222,13 @@ NATCASH_MERCHANT_ID= / NATCASH_SECRET= / NATCASH_MODE=sandbox        # V1
 
 - [ ] `npm run lint` et `npm run build` passent (plus `typecheck` et `test` une fois ajoutés).
 - [ ] Toute nouvelle table a sa RLS, ses `GRANT` et un test.
-- [ ] Toute nouvelle chaîne existe en `ht` (et en `fr` une fois l'i18n en place).
+- [ ] Toute nouvelle chaîne existe en `ht` (et en `fr` et `en` une fois l'i18n en place).
 - [ ] Aucune localisation précise ni aucun numéro WhatsApp n'est exposé.
 - [ ] La page reste dans les budgets de poids (Lighthouse mobile).
 
 ## Périmètre
 
-- **MVP** : comptes par email (code WhatsApp ensuite), profils, publication, recherche et filtres, contact WhatsApp, favoris, mes annonces, signalements, modération, PWA ht/fr.
+- **MVP** : comptes par email (code WhatsApp ensuite), profils, publication, recherche et filtres, contact WhatsApp, favoris, mes annonces, signalements, modération, PWA ht/fr/en.
 - **V1** : boosts et forfaits boutique (MonCash, NatCash), badge vendeur vérifié, alertes de recherche, import depuis un message WhatsApp.
 - **Hors périmètre** : paiement entre utilisateurs, séquestre, livraison, messagerie interne, enchères, application native, géolocalisation précise.
 
@@ -259,7 +259,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
    - Signalements et masquage automatique, back-office de modération (fait).
-6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
+6. **Langues et légèreté** : budgets de poids (fait), français et anglais, PWA hors ligne, mode économie de données.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
    - Passer à Vercel Pro d'abord : l'offre gratuite interdit l'usage commercial.
