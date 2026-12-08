@@ -82,7 +82,7 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
 
   if (error || !data) {
     // Limite atteinte : on relit les limites réglées en base pour le message
-    const estLimite = error?.code === "MP009" || error?.code === "MP010";
+    const estLimite = error?.code === "MP009" || error?.code === "MP010" || error?.code === "MP014";
     const limite = estLimite ? messageLimite(error?.code, await lireQuota(supabase)) : null;
     return {
       erreurs: {
@@ -130,7 +130,10 @@ export async function modifierAnnonce(
   if (error) {
     return {
       erreurs: {
-        general: messageCoordonnee(error) ?? "Nou pa rive anrejistre chanjman yo. Verifye koneksyon ou epi eseye ankò.",
+        general:
+          messageLimite(error.code, null) ??
+          messageCoordonnee(error) ??
+          "Nou pa rive anrejistre chanjman yo. Verifye koneksyon ou epi eseye ankò.",
       },
       valeurs,
       photos,

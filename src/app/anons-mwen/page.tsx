@@ -50,10 +50,15 @@ export default function AnonsMwen({ searchParams }: Props) {
   );
 }
 
-// Retour d'une action refusée par la base (?avi=limit)
+// Retour d'une action refusée par la base (?avi=limit, ?avi=bloke pour un compte banni)
 async function Avis({ searchParams }: Props) {
   const { avi } = await searchParams;
-  const message = avi === "limit" ? messageLimite("MP009", await lireQuota(await supabaseServeur())) : null;
+  const message =
+    avi === "limit"
+      ? messageLimite("MP009", await lireQuota(await supabaseServeur()))
+      : avi === "bloke"
+        ? messageLimite("MP014", null)
+        : null;
   if (!message) return null;
   return (
     <p role="alert" className="mb-6 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">

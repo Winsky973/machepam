@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { classeBoutonSecondaire } from "@/components/Champ";
 import { cheminSur, exigerConnexion, getProfil } from "@/lib/auth";
+import { supabaseServeur } from "@/lib/supabase/server";
 import EfaseKont from "./EfaseKont";
 import FormProfil from "./FormProfil";
 
@@ -23,7 +26,10 @@ export default function Pwofil({ searchParams }: Props) {
 
 async function Contenu({ searchParams }: Props) {
   const [{ next }, utilisateur] = await Promise.all([searchParams, exigerConnexion("/pwofil")]);
-  const profil = await getProfil(utilisateur.id);
+  const [profil, { data: moderateur }] = await Promise.all([
+    getProfil(utilisateur.id),
+    (await supabaseServeur()).rpc("is_moderator"),
+  ]);
   const chemin = next ? cheminSur(next) : "";
 
   return (
@@ -40,6 +46,11 @@ async function Contenu({ searchParams }: Props) {
           next={chemin}
         />
       </div>
+      {!chemin && moderateur === true && (
+        <Link href="/moderasyon" className={`${classeBoutonSecondaire} mt-8 w-full sm:w-auto`}>
+          Ale nan moderasyon
+        </Link>
+      )}
       {/* Pas pendant le passage obligé avant de publier */}
       {!chemin && <EfaseKont />}
     </>

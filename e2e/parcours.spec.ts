@@ -79,6 +79,8 @@ test("une page privée renvoie vers Konekte sans session", async ({ page }) => {
   await expect(page).toHaveURL(/\/konekte\?next=%2Fmete-anons$/);
   await page.goto("/favori");
   await expect(page).toHaveURL(/\/konekte\?next=%2Ffavori$/);
+  await page.goto("/moderasyon");
+  await expect(page).toHaveURL(/\/konekte\?next=%2Fmoderasyon$/);
 });
 
 test("Kontakte sans session renvoie vers Konekte, sans numéro", async ({ request }) => {

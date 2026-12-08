@@ -21,6 +21,7 @@ export async function changerStatut(id: string, statut: "aktif" | "vann") {
   updateTag(TAG_ANNONCES);
   // Remettre en vente avec déjà 10 annonces actives : on explique pourquoi
   if (error?.code === "MP009") redirect("/anons-mwen?avi=limit");
+  if (error?.code === "MP014") redirect("/anons-mwen?avi=bloke");
 }
 
 // 30 jours de plus, dans les 3 derniers jours ou une fois expirée. La règle
@@ -32,6 +33,7 @@ export async function renouvelerAnnonce(id: string) {
   if (error) console.error("Renouvellement refusé :", error.code, error.message);
   updateTag(TAG_ANNONCES);
   if (error?.code === "MP009") redirect("/anons-mwen?avi=limit");
+  if (error?.code === "MP014") redirect("/anons-mwen?avi=bloke");
 }
 
 export async function supprimerAnnonce(id: string) {
