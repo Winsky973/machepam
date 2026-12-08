@@ -90,3 +90,24 @@ describe("migration roles_favoris", () => {
     await expect(db.exec(lireMigration(MIGRATION))).resolves.toBeDefined();
   });
 });
+
+describe("migration favoris_auth_users", () => {
+  it("relie favoris à auth.users, plus à profils (un seul chemin annonces → profils pour l'API)", async () => {
+    const db = await baseNeuve("20261208130000_favoris_auth_users.sql");
+    const r = await db.query<{ cible: string }>(`
+      select confrelid::regclass::text as cible from pg_constraint
+      where conrelid = 'public.favoris'::regclass and contype = 'f' order by 1`);
+    expect(r.rows.map((l) => l.cible)).toEqual(["annonces", "auth.users"]);
+    // Supprimer le compte efface ses favoris
+    await db.exec(`
+      insert into auth.users (id) values ('${ALICE}'), ('${BOB}');
+      insert into public.profils (id) values ('${ALICE}'), ('${BOB}') on conflict do nothing;
+      insert into public.annonces (id, vendeur_id, titre, prix, devise, categorie, departement, commune)
+        values ('${MOTO}', '${BOB}', 'Moto Haojue 125', 1000, 'HTG', 'moto', 'lwes', 'Dèlma');
+      insert into public.favoris (utilisateur_id, annonce_id) values ('${ALICE}', '${MOTO}');
+      delete from auth.users where id = '${ALICE}';
+    `);
+    expect((await db.query(`select count(*)::int as n from public.favoris`)).rows).toEqual([{ n: 0 }]);
+    await expect(db.exec(lireMigration("20261208130000_favoris_auth_users.sql"))).resolves.toBeDefined();
+  }, 60_000);
+});

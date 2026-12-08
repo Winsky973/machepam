@@ -26,6 +26,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208100000_filtres.sql` | Champ calculé `komin(annonces)` : la commune saisie ramenée au nom kreyòl officiel (Delmas, delma → Dèlma), pour le filtre par commune | Appliquée le 8 décembre 2026 |
 | `20261208110000_coordonnees.sql` | Ni numéro, ni lien WhatsApp, ni email, ni adresse dans le titre, la description ou le quartier : fonction `coordonnees_interdites()` et trigger (code `MP011`), mêmes règles que le formulaire | Appliquée le 8 décembre 2026 |
 | `20261208120000_roles_favoris.sql` | Rôles (`profils.role`, `profils.banni`, fermés à l'API) et `is_moderator()` ; table `favoris` (chacun les siens) | Appliquée le 8 décembre 2026 |
+| `20261208130000_favoris_auth_users.sql` | Correctif : `favoris.utilisateur_id` relié à `auth.users` au lieu de `profils` (deux chemins annonces → profils rendaient la fiche illisible pour PostgREST) | **À appliquer** |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 

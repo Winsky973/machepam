@@ -154,6 +154,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Montants en entiers, jamais de `float` pour l'argent. Les offres payantes sont facturées en HTG.
 - Le rôle modérateur se vérifie par `public.is_moderator()`, en `security definer` avec `search_path` fixé.
 - Chaque changement de schéma est une nouvelle migration, qui contient sa RLS, ses `GRANT` et son test. Ne jamais modifier une migration déjà appliquée.
+- Une table qui relie un compte à une annonce (favoris, signalements…) référence `auth.users`, pas `profils` : sinon PostgREST voit deux chemins entre `annonces` et `profils` et refuse `vendeur:profils(nom)`. Le code nomme aussi la relation (`profils!vendeur_id`).
 
 ## Conventions
 
