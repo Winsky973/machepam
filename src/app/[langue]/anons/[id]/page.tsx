@@ -287,6 +287,8 @@ function Galerie({ photos, titre, icone, t }: { photos: string[]; titre: string;
           <li key={chemin} className="relative aspect-[4/3] w-full shrink-0 snap-center overflow-hidden rounded-card bg-surface-strong sm:aspect-[16/9]">
             {/* eslint-disable-next-line @next/next/no-img-element -- tailles déjà préparées à l'envoi (src/lib/photos.ts), choisies par srcSet */}
             <img
+              // CORS : le service worker peut garder la photo moyenne (scripts/service-worker.js)
+              crossOrigin="anonymous"
               src={urlPhoto(cheminMoyen(chemin))}
               srcSet={
                 aTroisTailles(chemin)

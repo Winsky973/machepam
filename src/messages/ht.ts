@@ -428,6 +428,16 @@ export const ht = {
     },
   },
 
+  // Page affichée sans connexion par le service worker (public/sw.js)
+  offline: {
+    metaTitle: "San koneksyon · MachePam",
+    title: "Ou pa konekte sou entènèt",
+    text: "Nou pa ka montre paj sa a kounye a. Tcheke koneksyon ou epi eseye ankò.",
+    saved: "Paj ou te deja louvri yo ap toujou mache san entènèt.",
+    retry: "Eseye ankò",
+    home: "Ale nan akèy",
+  },
+
   ogImage: {
     alt: "MachePam · Achte ak vann an Ayiti",
     tagline: "Achte ak vann fasil, toupre lakay ou.",

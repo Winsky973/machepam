@@ -442,6 +442,15 @@ export const fr: Messages = {
     },
   },
 
+  offline: {
+    metaTitle: "Hors connexion · MachePam",
+    title: "Vous n'êtes pas connecté à Internet",
+    text: "Cette page ne peut pas s'afficher pour le moment. Vérifiez votre connexion et réessayez.",
+    saved: "Les pages déjà ouvertes restent consultables sans Internet.",
+    retry: "Réessayer",
+    home: "Aller à l'accueil",
+  },
+
   ogImage: {
     alt: "MachePam · Acheter et vendre en Haïti",
     tagline: "Achetez et vendez facilement, près de chez vous.",

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { langue as langueDeLAdresse } from "next/root-params";
+import EnregistrerSW from "@/components/EnregistrerSW";
 import Header from "@/components/Header";
 import SelecteurLangue from "@/components/SelecteurLangue";
 import { contexte } from "@/lib/i18n";
@@ -22,6 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t.site.title,
     description: t.site.description,
     openGraph: { ...OPEN_GRAPH, locale: LOCALES_OG[langue], title: t.site.title, description: t.site.description },
+    // Application installable : manifeste dans la langue de la page
+    manifest: `/${langue}/manifest.webmanifest`,
+    icons: { apple: "/icones/apple-180.png" },
+    appleWebApp: { title: "MachePam", statusBarStyle: "default" },
   };
 }
 
@@ -44,6 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[langue]">)
         >
           {t.site.skipToContent}
         </a>
+        <EnregistrerSW />
         <Header />
         {children}
         <footer className="mt-16 border-t border-hairline bg-surface-soft pb-[env(safe-area-inset-bottom)]">
