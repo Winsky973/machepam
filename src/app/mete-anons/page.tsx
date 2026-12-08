@@ -4,20 +4,22 @@ import { Suspense } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";
 import { lireTaux } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
+import { messages } from "@/lib/i18n";
 import { limiteAtteinte, lireQuota } from "@/lib/limites";
 import { supabaseServeur } from "@/lib/supabase/server";
 import FormNouvelleAnnonce from "./FormNouvelleAnnonce";
 
-export const metadata = { title: "Mete yon anons · MachePam" };
+export const metadata = { title: messages().publish.metaTitle };
 
 export default function MeteAnons() {
+  const t = messages().publish;
   return (
     <main
       id="kontni"
       className="mx-auto w-full max-w-xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-8 sm:py-10"
     >
-      <h1 className="text-2xl font-bold">Mete yon anons</h1>
-      <p className="mt-1 text-muted">Gratis. Achtè yo ap kontakte w dirèkteman sou WhatsApp.</p>
+      <h1 className="text-2xl font-bold">{t.title}</h1>
+      <p className="mt-1 text-muted">{t.subtitle}</p>
       <div className="mt-6">
         <Suspense fallback={<div className="h-[36rem] rounded-card bg-surface-strong" />}>
           <Contenu />
@@ -35,16 +37,17 @@ async function Contenu() {
   if (!profil?.whatsapp || !profil.nom) redirect("/pwofil?next=/mete-anons");
 
   // Limite déjà atteinte : on le dit avant que le vendeur remplisse tout le formulaire
-  const limite = limiteAtteinte(quota);
+  const t = messages();
+  const limite = limiteAtteinte(quota, t.limits);
   if (limite) {
     return (
       <div role="status" className="rounded-card bg-surface-soft p-6">
         <p className="font-semibold text-ink">{limite}</p>
         <Link href="/anons-mwen" className={`${classeBoutonSecondaire} mt-4 w-fit`}>
-          Ale nan anons mwen yo
+          {t.publish.goToMyListings}
         </Link>
       </div>
     );
   }
-  return <FormNouvelleAnnonce utilisateurId={utilisateur.id} taux={taux} />;
+  return <FormNouvelleAnnonce utilisateurId={utilisateur.id} taux={taux} t={t.listingForm} />;
 }

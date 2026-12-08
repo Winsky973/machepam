@@ -1,6 +1,8 @@
 // Cycle de vie d'une annonce (migration 20261208040000_cycle_de_vie.sql).
 
 import { io } from "next/cache";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 
 export const STATUTS = ["poko-pibliye", "ap-verifye", "aktif", "vann", "ekspire", "kache"] as const;
 export type Statut = (typeof STATUTS)[number];
@@ -24,8 +26,8 @@ export function suiviExpiration(annonce: { statut: Statut; expire_le: string }, 
   };
 }
 
-export function libelleRappel(jours: number) {
-  return jours <= 1 ? "Ekspire jodi a oswa demen" : `Ekspire nan ${jours} jou`;
+export function libelleRappel(jours: number, t: Messages["expiry"]) {
+  return jours <= 1 ? t.reminderSoon : remplir(t.reminderDays, { jours });
 }
 
 // Heure de la requête (jamais celle du prérendu) : io() d'abord, comme getUtilisateur()
@@ -35,23 +37,24 @@ export async function heureDeLaRequete() {
 }
 
 // Ligne d'information sous une annonce, dans Anons mwen
-export function texteExpiration(expireLe: string, maintenant: number) {
+export function texteExpiration(expireLe: string, maintenant: number, t: Messages["expiry"]) {
   const ecart = new Date(expireLe).getTime() - maintenant;
-  if (ecart > 0) return `ekspire nan ${Math.ceil(ecart / JOUR_MS)} jou`;
+  if (ecart > 0) return remplir(t.inDays, { jours: Math.ceil(ecart / JOUR_MS) });
   const jours = Math.floor(-ecart / JOUR_MS);
-  if (jours === 0) return "Ekspire jodi a";
-  return jours === 1 ? "Ekspire yè" : `Ekspire ${jours} jou de sa`;
+  if (jours === 0) return t.today;
+  return jours === 1 ? t.yesterday : remplir(t.daysAgo, { jours });
 }
 
 // Onglets d'Anons mwen : statut tel que le vendeur le voit (une annonce
-// « aktif » dont la date est passée est déjà expirée pour lui)
+// « aktif » dont la date est passée est déjà expirée pour lui). Libellés dans
+// le dictionnaire (myListings.tabs).
 export const ONGLETS = [
-  { id: "tout", libelle: "Tout", statuts: null },
-  { id: "aktif", libelle: "Aktif", statuts: ["aktif"] },
-  { id: "ekspire", libelle: "Ekspire", statuts: ["ekspire"] },
-  { id: "vann", libelle: "Vann", statuts: ["vann"] },
-  { id: "verifye", libelle: "N ap verifye l", statuts: ["ap-verifye", "kache"] },
-] as const satisfies readonly { id: string; libelle: string; statuts: readonly Statut[] | null }[];
+  { id: "tout", statuts: null },
+  { id: "aktif", statuts: ["aktif"] },
+  { id: "ekspire", statuts: ["ekspire"] },
+  { id: "vann", statuts: ["vann"] },
+  { id: "verifye", statuts: ["ap-verifye", "kache"] },
+] as const satisfies readonly { id: string; statuts: readonly Statut[] | null }[];
 
 export type Onglet = (typeof ONGLETS)[number]["id"];
 

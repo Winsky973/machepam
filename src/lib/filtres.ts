@@ -5,14 +5,10 @@
 import type { Devise } from "./format";
 import { CATEGORIES, DEPARTEMENTS, ETATS, slugCategorieActuel, type Etat } from "./haiti";
 
-export const TRIS = [
-  { slug: "pertinans", nom: "Pi bon rezilta" }, // seulement avec un texte cherché
-  { slug: "resan", nom: "Plis resan" },
-  { slug: "pri-ba", nom: "Pri ki pi ba" },
-  { slug: "pri-wo", nom: "Pri ki pi wo" },
-] as const;
+// Libellés dans le dictionnaire (sort.*) ; « pertinans » seulement avec un texte cherché
+export const TRIS = ["pertinans", "resan", "pri-ba", "pri-wo"] as const;
 
-export type Tri = (typeof TRIS)[number]["slug"];
+export type Tri = (typeof TRIS)[number];
 
 export type Filtres = {
   q: string;
@@ -70,7 +66,7 @@ export function lireFiltres(params: Params): Filtres {
   const komin = departement?.communes.includes(kominLu) ? kominLu : "";
   const etats = new Set(tous(params.eta));
   const triLu = premier(params.tri);
-  const tri = TRIS.some((t) => t.slug === triLu) && (triLu !== "pertinans" || q) ? (triLu as Tri) : triParDefaut(q);
+  const tri = (TRIS as readonly string[]).includes(triLu) && (triLu !== "pertinans" || q) ? (triLu as Tri) : triParDefaut(q);
 
   return {
     q,

@@ -12,9 +12,10 @@ export function formatPrix(montant: number, devise: Devise) {
     : `${nombre}${ESPACE_INSECABLE}HTG`;
 }
 
-// Prix tel qu'affiché sur une carte ou une fiche : « Gratis » pour un don.
-export function libellePrix(annonce: { prix: number; devise: Devise; gratuit?: boolean }) {
-  return annonce.gratuit ? "Gratis" : formatPrix(annonce.prix, annonce.devise);
+// Prix tel qu'affiché sur une carte ou une fiche ; pour un don, le mot reçu
+// (common.free du dictionnaire : « Gratis »).
+export function libellePrix(annonce: { prix: number; devise: Devise; gratuit?: boolean }, gratis: string) {
+  return annonce.gratuit ? gratis : formatPrix(annonce.prix, annonce.devise);
 }
 
 // Équivalent indicatif dans l'autre devise, au taux du jour (gourdes pour 1 $ US).
@@ -37,8 +38,9 @@ export function formatDate(iso: string) {
   return dateCourte.format(new Date(iso));
 }
 
-export function lienWhatsApp(numero: string, titreAnnonce: string) {
-  const texte = `Bonjou, mwen wè anons ou sou MachePam : “${titreAnnonce}”. Li toujou disponib ?`;
+// Message prérempli : whatsapp.message du dictionnaire, avec un trou {titre}
+export function lienWhatsApp(numero: string, titreAnnonce: string, modele: string) {
+  const texte = modele.replace("{titre}", titreAnnonce);
   return `https://wa.me/${numero}?text=${encodeURIComponent(texte)}`;
 }
 

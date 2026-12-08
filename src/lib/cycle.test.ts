@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dansOnglet, libelleRappel, lireOnglet, suiviExpiration, texteExpiration } from "./cycle";
+import { ht } from "@/messages/ht";
 
 const MAINTENANT = Date.parse("2026-12-08T12:00:00Z");
 const dans = (heures: number) => new Date(MAINTENANT + heures * 3600_000).toISOString();
@@ -39,17 +40,17 @@ describe("suiviExpiration", () => {
 
 describe("libelleRappel", () => {
   it("annonce le nombre de jours en kreyòl", () => {
-    expect(libelleRappel(3)).toBe("Ekspire nan 3 jou");
-    expect(libelleRappel(1)).toBe("Ekspire jodi a oswa demen");
+    expect(libelleRappel(3, ht.expiry)).toBe("Ekspire nan 3 jou");
+    expect(libelleRappel(1, ht.expiry)).toBe("Ekspire jodi a oswa demen");
   });
 });
 
 describe("texteExpiration", () => {
   it("compte les jours restants, puis les jours passés", () => {
-    expect(texteExpiration(dans(24 * 27 + 2), MAINTENANT)).toBe("ekspire nan 28 jou");
-    expect(texteExpiration(dans(-2), MAINTENANT)).toBe("Ekspire jodi a");
-    expect(texteExpiration(dans(-30), MAINTENANT)).toBe("Ekspire yè");
-    expect(texteExpiration(dans(-24 * 2 - 1), MAINTENANT)).toBe("Ekspire 2 jou de sa");
+    expect(texteExpiration(dans(24 * 27 + 2), MAINTENANT, ht.expiry)).toBe("ekspire nan 28 jou");
+    expect(texteExpiration(dans(-2), MAINTENANT, ht.expiry)).toBe("Ekspire jodi a");
+    expect(texteExpiration(dans(-30), MAINTENANT, ht.expiry)).toBe("Ekspire yè");
+    expect(texteExpiration(dans(-24 * 2 - 1), MAINTENANT, ht.expiry)).toBe("Ekspire 2 jou de sa");
   });
 });
 

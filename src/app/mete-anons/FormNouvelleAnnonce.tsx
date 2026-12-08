@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { type Brouillon, cleBrouillon, lireBrouillon } from "@/lib/brouillon";
+import type { Messages } from "@/messages/ht";
 import { publierAnnonce } from "./actions";
 import FormAnnonce from "./FormAnnonce";
 
@@ -30,7 +31,15 @@ function useBrouillonStocke(cle: string, utilisateurId: string) {
 }
 
 // Publication d'une nouvelle annonce, avec reprise du brouillon gardé sur le téléphone.
-export default function FormNouvelleAnnonce({ utilisateurId, taux }: { utilisateurId: string; taux: number | null }) {
+export default function FormNouvelleAnnonce({
+  utilisateurId,
+  taux,
+  t,
+}: {
+  utilisateurId: string;
+  taux: number | null;
+  t: Messages["listingForm"];
+}) {
   const cle = cleBrouillon(utilisateurId);
   const stocke = useBrouillonStocke(cle, utilisateurId);
   const [efface, setEfface] = useState(false);
@@ -52,6 +61,7 @@ export default function FormNouvelleAnnonce({ utilisateurId, taux }: { utilisate
       cleBrouillon={cle}
       brouillonRepris={Boolean(brouillon)}
       onEffacerBrouillon={() => setEfface(true)}
+      t={t}
     />
   );
 }

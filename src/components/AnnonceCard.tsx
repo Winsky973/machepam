@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Annonce } from "@/lib/annonces";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie } from "@/lib/haiti";
+import { messages } from "@/lib/i18n";
 import { cheminAnnonce } from "@/lib/liens";
 import { cheminMiniature } from "@/lib/photos";
 
@@ -48,7 +49,7 @@ export default function AnnonceCard({ annonce, prioritaire = false }: { annonce:
           <span className="shrink-0">{formatDate(annonce.cree_le)}</span>
         </p>
         <p className="mt-1 font-semibold tabular-nums text-ink">
-          {libellePrix(annonce)}
+          {libellePrix(annonce, messages().common.free)}
         </p>
       </div>
     </Link>

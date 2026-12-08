@@ -29,6 +29,6 @@ describe("schemaSignalement", () => {
       "utf8",
     );
     const liste = sql.match(/motif in \(([^)]+)\)/)?.[1].match(/'[^']+'/g)?.map((s) => s.slice(1, -1));
-    expect(liste).toEqual(MOTIFS_SIGNALEMENT.map((m) => m.slug));
+    expect(liste).toEqual([...MOTIFS_SIGNALEMENT]);
   });
 });

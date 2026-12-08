@@ -7,6 +7,8 @@ import { OPTIONS_GRANDE, OPTIONS_MINIATURE, OPTIONS_MOYENNE } from "@/lib/compre
 import { cheminMiniature, cheminMoyen, fichiersPhoto, nouveauChemin } from "@/lib/photos";
 import { supabaseNavigateur } from "@/lib/supabase/client";
 import { MAX_PHOTOS } from "@/lib/validation/annonce";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 
 // dejaPubliee : photo enregistrée sur l'annonce. On ne la supprime pas du stockage ici :
 // c'est le serveur qui le fait après l'enregistrement (si le vendeur abandonne, rien n'est perdu).
@@ -19,12 +21,14 @@ export default function SelecteurPhotos({
   erreur,
   onEnvoiEnCours,
   onChange,
+  t,
 }: {
   dossier: string; // id de l'utilisateur
   initiales?: string[]; // photos déjà publiées (modification d'annonce)
   erreur?: string;
   onEnvoiEnCours: (enCours: boolean) => void;
   onChange?: () => void; // une photo ajoutée, retirée ou déplacée (brouillon)
+  t: Messages["listingForm"]["photos"];
 }) {
   const [photos, setPhotos] = useState<Photo[]>(() =>
     initiales.map((chemin) => ({ chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: true })),
@@ -50,7 +54,7 @@ export default function SelecteurPhotos({
     if (!fichiers?.length) return;
     const place = MAX_PHOTOS - photos.length - enCours;
     const choisis = Array.from(fichiers).slice(0, place);
-    if (fichiers.length > place) setMessage(`${MAX_PHOTOS} foto maksimòm.`);
+    if (fichiers.length > place) setMessage(remplir(t.max, { max: MAX_PHOTOS }));
     else setMessage("");
     if (input.current) input.current.value = "";
     if (!choisis.length) return;
@@ -84,7 +88,7 @@ export default function SelecteurPhotos({
           }
           setPhotos((p) => [...p, { chemin, apercu: urlPhoto(cheminMiniature(chemin)), dejaPubliee: false }]);
         } catch {
-          setMessage("Yon foto pa rive monte. Verifye koneksyon ou epi eseye ankò.");
+          setMessage(t.uploadFailed);
         } finally {
           setEnCours((n) => n - 1);
         }
@@ -111,9 +115,9 @@ export default function SelecteurPhotos({
   return (
     <div className="flex flex-col gap-2">
       <span id="photos-label" className="text-sm font-semibold">
-        Foto{" "}
+        {t.label}{" "}
         <span className="font-normal text-muted tabular-nums">
-          · {photos.length} sou {MAX_PHOTOS}
+          {remplir(t.count, { n: photos.length, max: MAX_PHOTOS })}
         </span>
       </span>
       {photos.map((p) => (
@@ -123,16 +127,16 @@ export default function SelecteurPhotos({
         {photos.map((p, i) => (
           <li key={p.chemin} className="relative aspect-square overflow-hidden rounded-btn bg-surface-strong">
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, déjà compressé */}
-            <img src={p.apercu} alt={`Foto ${i + 1}`} width={320} height={320} className="h-full w-full object-cover" />
+            <img src={p.apercu} alt={remplir(t.photoAlt, { i: i + 1 })} width={320} height={320} className="h-full w-full object-cover" />
             {i === 0 ? (
               <span className="absolute bottom-1 left-1 rounded-full bg-bleu px-2 py-0.5 text-[11px] font-semibold text-white">
-                Prensipal
+                {t.main}
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => mettrePrincipale(p.chemin)}
-                aria-label={`Fè foto ${i + 1} vin premye foto`}
+                aria-label={remplir(t.makeMain, { i: i + 1 })}
                 className="absolute bottom-1 left-1 flex h-9 w-9 items-center justify-center rounded-full bg-canvas/90 text-base shadow-float hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu"
               >
                 <span aria-hidden="true">★</span>
@@ -141,7 +145,7 @@ export default function SelecteurPhotos({
             <button
               type="button"
               onClick={() => retirer(p)}
-              aria-label={`Retire foto ${i + 1}`}
+              aria-label={remplir(t.remove, { i: i + 1 })}
               className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-ink/80 text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
             >
               <span aria-hidden="true">✕</span>
@@ -150,7 +154,7 @@ export default function SelecteurPhotos({
         ))}
         {Array.from({ length: enCours }, (_, i) => (
           <li key={`c${i}`} className="flex aspect-square items-center justify-center rounded-btn bg-surface-strong text-xs text-muted motion-safe:animate-pulse">
-            Ap monte…
+            {t.uploading}
           </li>
         ))}
         {!plein && (
@@ -159,7 +163,7 @@ export default function SelecteurPhotos({
               <span aria-hidden="true" className="text-2xl">
                 📷
               </span>
-              Ajoute
+              {t.add}
               <input
                 ref={input}
                 type="file"
@@ -173,7 +177,7 @@ export default function SelecteurPhotos({
         )}
       </ul>
       <p className="text-xs text-muted">
-        Foto yo konprese sou telefòn ou. Nou retire pozisyon GPS yo. Touche ★ pou chwazi premye foto a.
+        {t.help}
       </p>
       <p aria-live="polite" className="text-sm text-wouj empty:hidden">
         {erreur ?? message}

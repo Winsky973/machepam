@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cheminSur } from "@/lib/auth";
+import { messages } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { schemaCode, schemaEmail } from "@/lib/validation/konekte";
 
@@ -19,8 +20,9 @@ function tropDeDemandes(e: { status?: number; message: string }) {
 export async function envoyerCode(_: EtatEmail, form: FormData): Promise<EtatEmail> {
   const saisie = String(form.get("email") ?? "");
   const next = cheminSur(String(form.get("next") ?? ""));
+  const t = messages();
   const email = schemaEmail.safeParse(saisie);
-  if (!email.success) return { ok: false, email: saisie.trim(), message: email.error.issues[0].message };
+  if (!email.success) return { ok: false, email: saisie.trim(), message: t.validation.email };
 
   const h = await headers();
   const origine = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
@@ -35,7 +37,7 @@ export async function envoyerCode(_: EtatEmail, form: FormData): Promise<EtatEma
     return {
       ok: false,
       email: email.data,
-      message: "Ou mande twòp kòd pou imèl sa a. Tann yon èdtan epi eseye ankò.",
+      message: t.signIn.errors.tooManyCodes,
     };
   }
   // Autre panne du compteur : on n'empêche pas la connexion, les limites de
@@ -52,8 +54,8 @@ export async function envoyerCode(_: EtatEmail, form: FormData): Promise<EtatEma
       ok: false,
       email: email.data,
       message: tropDeDemandes(error)
-        ? "Twòp demann. Tann kèk minit epi eseye ankò."
-        : "Nou pa rive voye imèl la. Verifye adrès la epi eseye ankò.",
+        ? t.signIn.errors.tooManyRequests
+        : t.signIn.errors.sendFailed,
     };
   }
   return { ok: true, email: email.data, message: "", envoyeLe: Date.now() };
@@ -63,16 +65,17 @@ export async function verifierCode(_: EtatCode, form: FormData): Promise<EtatCod
   const email = schemaEmail.safeParse(String(form.get("email") ?? ""));
   const code = schemaCode.safeParse(String(form.get("kod") ?? ""));
   const next = cheminSur(String(form.get("next") ?? ""));
-  if (!email.success) return { message: "Chanje imèl la epi mande yon nouvo kòd." };
-  if (!code.success) return { message: code.error.issues[0].message };
+  const t = messages();
+  if (!email.success) return { message: t.signIn.errors.changeEmail };
+  if (!code.success) return { message: t.validation.code };
 
   const supabase = await supabaseServeur();
   const { error } = await supabase.auth.verifyOtp({ email: email.data, token: code.data, type: "email" });
   if (error) {
     return {
       message: tropDeDemandes(error)
-        ? "Twòp esè. Tann kèk minit epi eseye ankò."
-        : "Kòd la pa bon oswa li ekspire. Verifye l, oswa mande yon lòt kòd.",
+        ? t.signIn.errors.tooManyAttempts
+        : t.signIn.errors.badCode,
     };
   }
   redirect(next);

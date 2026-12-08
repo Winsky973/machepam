@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { basculerFavori } from "@/app/favori/actions";
 import { getUtilisateur } from "@/lib/auth";
+import { messages } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 
 const classe =
@@ -24,10 +25,11 @@ function Coeur({ plein }: { plein: boolean }) {
 // Cœur de la fiche : un formulaire, il marche sans JavaScript. Lit la session :
 // à placer derrière un <Suspense>.
 export default async function BoutonFavori({ id, chemin }: { id: string; chemin: string }) {
+  const t = messages().favorite;
   const utilisateur = await getUtilisateur();
   if (!utilisateur) {
     return (
-      <Link href={`/konekte?next=${encodeURIComponent(chemin)}`} aria-label="Mete l nan favori" className={classe}>
+      <Link href={`/konekte?next=${encodeURIComponent(chemin)}`} aria-label={t.add} className={classe}>
         <Coeur plein={false} />
       </Link>
     );
@@ -42,7 +44,7 @@ export default async function BoutonFavori({ id, chemin }: { id: string; chemin:
       <button
         type="submit"
         aria-pressed={enFavori}
-        aria-label={enFavori ? "Retire l nan favori" : "Mete l nan favori"}
+        aria-label={enFavori ? t.remove : t.add}
         className={classe}
       >
         <Coeur plein={enFavori} />

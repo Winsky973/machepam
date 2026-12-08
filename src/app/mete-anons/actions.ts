@@ -4,18 +4,20 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
+import { type Messages, messages } from "@/lib/i18n";
+import { remplir } from "@/messages/remplir";
 import { cheminAnnonce } from "@/lib/liens";
 import { lireQuota, messageLimite } from "@/lib/limites";
 import { fichiersPhoto } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { type ChampAnnonce, erreursParChamp, MAX_PHOTOS, schemaAnnonce } from "@/lib/validation/annonce";
-import { type Coordonnee, MESSAGES_COORDONNEE } from "@/lib/validation/coordonnees";
+import type { Coordonnee } from "@/lib/validation/coordonnees";
 
 // Refus du trigger coordonnees_interdites (MP011) : en principe déjà arrêté par
 // le formulaire, mais un envoi peut passer entre les deux si les règles divergent
-function messageCoordonnee(error: { code?: string; details?: string } | null) {
+function messageCoordonnee(error: { code?: string; details?: string } | null, t: Messages["contactDetails"]) {
   if (error?.code !== "MP011") return null;
-  return MESSAGES_COORDONNEE[error.details as Coordonnee] ?? MESSAGES_COORDONNEE.telefon;
+  return t[error.details as Coordonnee] ?? t.telefon;
 }
 
 // Saisie brute, renvoyée au formulaire quand l'envoi est refusé
@@ -58,11 +60,12 @@ function lireFormulaire(form: FormData, utilisateurId: string) {
   };
   const photos = form.getAll("photos").map(String);
 
+  const t = messages();
   const resultat = schemaAnnonce.safeParse(valeurs);
-  const erreurs: NonNullable<EtatAnnonce>["erreurs"] = resultat.success ? {} : erreursParChamp(resultat.error);
+  const erreurs: NonNullable<EtatAnnonce>["erreurs"] = resultat.success ? {} : erreursParChamp(resultat.error, t);
   // Les photos doivent se trouver dans le dossier de l'utilisateur
   if (photos.length > MAX_PHOTOS || photos.some((p) => !p.startsWith(`${utilisateurId}/`)))
-    erreurs.photos = `Foto yo pa valab. Retire yo epi mete yo ankò (${MAX_PHOTOS} maksimòm).`;
+    erreurs.photos = remplir(t.publish.errors.photos, { max: MAX_PHOTOS });
 
   const donnees = resultat.success ? { ...resultat.data, photos } : null;
   return { valeurs, photos, erreurs, donnees };
@@ -83,11 +86,12 @@ export async function publierAnnonce(_: EtatAnnonce, form: FormData): Promise<Et
   if (error || !data) {
     // Limite atteinte : on relit les limites réglées en base pour le message
     const estLimite = error?.code === "MP009" || error?.code === "MP010" || error?.code === "MP014";
-    const limite = estLimite ? messageLimite(error?.code, await lireQuota(supabase)) : null;
+    const t = messages();
+    const limite = estLimite ? messageLimite(error?.code, await lireQuota(supabase), t.limits) : null;
     return {
       erreurs: {
         general:
-          limite ?? messageCoordonnee(error) ?? "Nou pa rive pibliye anons lan. Verifye koneksyon ou epi eseye ankò.",
+          limite ?? messageCoordonnee(error, t.contactDetails) ?? t.publish.errors.publishFailed,
       },
       valeurs,
       photos,
@@ -118,7 +122,7 @@ export async function modifierAnnonce(
     .maybeSingle();
 
   if (!avant) {
-    return { erreurs: { general: "Anons sa a pa egziste ankò oswa li pa pou ou." }, valeurs, photos };
+    return { erreurs: { general: messages().publish.errors.notYours }, valeurs, photos };
   }
 
   const { error } = await supabase
@@ -131,9 +135,9 @@ export async function modifierAnnonce(
     return {
       erreurs: {
         general:
-          messageLimite(error.code, null) ??
-          messageCoordonnee(error) ??
-          "Nou pa rive anrejistre chanjman yo. Verifye koneksyon ou epi eseye ankò.",
+          messageLimite(error.code, null, messages().limits) ??
+          messageCoordonnee(error, messages().contactDetails) ??
+          messages().publish.errors.saveFailed,
       },
       valeurs,
       photos,

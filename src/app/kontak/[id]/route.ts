@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { lienWhatsApp } from "@/lib/format";
+import { messages } from "@/lib/i18n";
 import { cheminApresErreur, cheminConnexion, estIdAnnonce } from "@/lib/kontak";
 import { supabaseServeur } from "@/lib/supabase/server";
 
@@ -35,5 +36,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   if (error || !data) return rediriger(ici(cheminApresErreur(id, error?.code)));
 
-  return rediriger(lienWhatsApp(data.whatsapp, data.titre));
+  return rediriger(lienWhatsApp(data.whatsapp, data.titre, messages().whatsapp.message));
 }

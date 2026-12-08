@@ -5,15 +5,17 @@ import { modifierAnnonce } from "@/app/mete-anons/actions";
 import FormAnnonce from "@/app/mete-anons/FormAnnonce";
 import { COLONNES, type Annonce } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
+import { messages } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 
-export const metadata = { title: "Modifye anons · MachePam" };
+export const metadata = { title: messages().publish.editMetaTitle };
 
 type Props = { params: Promise<{ id: string }> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function ModifyeAnons({ params }: Props) {
+  const t = messages().publish;
   return (
     <main
       id="kontni"
@@ -23,9 +25,9 @@ export default function ModifyeAnons({ params }: Props) {
         href="/anons-mwen"
         className="-ml-2 inline-flex h-11 items-center gap-1 rounded-btn px-2 text-sm font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-bleu"
       >
-        <span aria-hidden="true">←</span> Kont mwen
+        <span aria-hidden="true">←</span> {t.myAccount}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">Modifye anons lan</h1>
+      <h1 className="mt-2 text-2xl font-bold">{t.editTitle}</h1>
       <div className="mt-6">
         <Suspense fallback={<div className="h-[36rem] rounded-card bg-surface-strong" />}>
           <Contenu params={params} />
@@ -49,6 +51,7 @@ async function Contenu({ params }: Props) {
     .maybeSingle();
   if (!data) notFound();
   const annonce = data as unknown as Annonce;
+  const t = messages().listingForm;
 
   return (
     <FormAnnonce
@@ -68,8 +71,9 @@ async function Contenu({ params }: Props) {
         a_debattre: annonce.a_debattre,
         gratuit: annonce.gratuit,
       }}
-      libelle="Anrejistre chanjman yo"
-      libelleEnCours="Ap anrejistre…"
+      libelle={t.save}
+      libelleEnCours={t.saving}
+      t={t}
     />
   );
 }

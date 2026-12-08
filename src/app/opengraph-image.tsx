@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
+import { messages } from "@/lib/i18n";
 
 // Aperçu par défaut d'un lien MachePam (accueil, recherche, annonce sans photo).
 // Généré une fois au build, puis servi comme un fichier statique.
-export const alt = "MachePam · Achte ak vann an Ayiti";
+export const alt = messages().ogImage.alt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,8 +26,8 @@ export default function Image() {
           <span style={{ color: "#00209f" }}>Mache</span>
           <span style={{ color: "#d21034" }}>Pam</span>
         </div>
-        <div style={{ fontSize: 48, color: "#18181b" }}>Achte ak vann fasil, toupre lakay ou.</div>
-        <div style={{ fontSize: 34, color: "#52525b" }}>Moto, machin, kay, telefòn, sèvis… an Ayiti</div>
+        <div style={{ fontSize: 48, color: "#18181b" }}>{messages().ogImage.tagline}</div>
+        <div style={{ fontSize: 34, color: "#52525b" }}>{messages().ogImage.subtitle}</div>
       </div>
     ),
     size,

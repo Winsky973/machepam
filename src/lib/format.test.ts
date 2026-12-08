@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { equivalentPrix, formatPrix, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
+import { ht } from "@/messages/ht";
 
 const NBSP = " "; // espace insécable avant la devise
 const FINE = " "; // espace fine insécable de Intl fr-FR entre les milliers
@@ -33,8 +34,8 @@ describe("equivalentPrix", () => {
 
 describe("libellePrix", () => {
   it("affiche « Gratis » pour un don, le prix sinon", () => {
-    expect(libellePrix({ prix: 0, devise: "HTG", gratuit: true })).toBe("Gratis");
-    expect(libellePrix({ prix: 290, devise: "USD", gratuit: false })).toBe(formatPrix(290, "USD"));
+    expect(libellePrix({ prix: 0, devise: "HTG", gratuit: true }, ht.common.free)).toBe("Gratis");
+    expect(libellePrix({ prix: 290, devise: "USD", gratuit: false }, ht.common.free)).toBe(formatPrix(290, "USD"));
   });
 });
 
@@ -60,7 +61,7 @@ describe("normaliserWhatsApp", () => {
 
 describe("lienWhatsApp", () => {
   it("vise wa.me avec un message pré-rempli contenant le titre", () => {
-    const lien = new URL(lienWhatsApp("50937123456", "Moto Haojue 125"));
+    const lien = new URL(lienWhatsApp("50937123456", "Moto Haojue 125", ht.whatsapp.message));
     expect(lien.origin).toBe("https://wa.me");
     expect(lien.pathname).toBe("/50937123456");
     expect(lien.searchParams.get("text")).toContain("“Moto Haojue 125”");

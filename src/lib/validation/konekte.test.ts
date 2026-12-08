@@ -9,7 +9,7 @@ describe("schemaEmail", () => {
   it("refuse une adresse invalide, avec un message en kreyòl", () => {
     const r = schemaEmail.safeParse("jean@");
     expect(r.success).toBe(false);
-    expect(r.error?.issues[0].message).toMatch(/Imèl sa a pa bon/);
+    expect(r.error?.issues[0].message).toBe("email"); // code, traduit par validation.email
   });
 });
 
