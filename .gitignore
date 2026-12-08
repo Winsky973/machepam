@@ -46,3 +46,6 @@ next-env.d.ts
 
 # copié depuis node_modules par scripts/copier-compression.mjs
 /public/vendor/
+
+# généré par scripts/preparer-sw.mjs
+/public/sw.js

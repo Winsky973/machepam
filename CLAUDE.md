@@ -78,11 +78,14 @@ src/
   proxy.ts                      # remplace middleware.ts (Next 16) : langue (réécrit /… en /ht/…, pose x-langue), session, pages privées
   app/
     sitemap.ts, robots.ts       # annonces actives pour Google (avec leurs versions fr et en), pages de compte fermées dans les trois langues
+    icones/[nom]/route.tsx      # icônes PNG de l'application (192, 512, maskable, iPhone), générées au build
     [langue]/                   # toutes les pages, une version par langue (layout racine : generateStaticParams ht, fr, en)
       layout.tsx                # <html lang>, en-tête, pied de page avec le sélecteur de langue (components/SelecteurLangue)
       page.tsx                  # accueil : recherche, catégories, résultats paginés
       anons/[id]/page.tsx       # fiche annonce (segment « titre-<id> », ancien « <id> » accepté, canonique, hreflang), bouton vers /kontak/[id]
       opengraph-image.tsx       # aperçu MachePam par défaut, un par langue (/opengraph-image/apercu, /fr/opengraph-image/apercu…)
+      manifest.webmanifest/     # manifeste de l'application installable, un par langue (route)
+      san-koneksyon/            # page affichée par le service worker quand le réseau manque
       kontak/[id]/route.ts      # contact : contact_vendeur() puis 302 vers wa.me (message prérempli dans la langue de l'acheteur)
       mete-anons/               # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
       anons-mwen/               # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
@@ -90,7 +93,7 @@ src/
       pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
       favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
       moderasyon/               # file des signalements, compteurs, décisions (modérateurs seulement)
-  components/                   # Header, AnnonceCard, Champ, SelecteurLangue (pied de page)
+  components/                   # Header, AnnonceCard, Champ, SelecteurLangue (pied de page), EnregistrerSW (service worker)
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
@@ -173,6 +176,11 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Server Components par défaut. `"use client"` seulement pour une vraie interactivité (formulaires, upload, favoris).
 - Listes : miniatures seules, `loading="lazy"`, 20 par page ; « Chaje plis » repart de la dernière annonce (curseur `?apre=` date ou prix + id) ; le tri par pertinence reste paginé par numéro (`?paj=`).
 - Images en trois tailles : ~320 (listes), ~800 et ~1600 px (fiche, par `srcSet`).
+- Hors ligne : service worker écrit à la main, sans librairie ([scripts/service-worker.js](scripts/service-worker.js), recopié dans `public/sw.js` avec la version du déploiement par `scripts/preparer-sw.mjs`, en production seulement).
+  - Il ne télécharge rien de plus que ce que la personne ouvre, sauf la page `san-koneksyon` de sa langue (une fois).
+  - Pages publiques (accueil, recherches, fiches) : réseau d'abord, copie gardée (30). `/_next/static` : gardé jusqu'au déploiement suivant. Miniatures et photos moyennes : gardées (80) et servies sans réseau, même en ligne (noms uniques ; les `<img>` portent `crossOrigin="anonymous"`, sinon la réponse serait opaque).
+  - Pages de compte, connexion, contact : jamais gardées.
+  - Vérifié par `e2e/pwa.spec.ts`.
 - Mode « économie de données » : sans carrousel, miniatures seules.
 - Cibles tactiles ≥ 44 px, texte ≥ 16 px, conception d'abord à 360 px de large.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
@@ -272,7 +280,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
    - Signalements et masquage automatique, back-office de modération (fait).
-6. **Langues et légèreté** : budgets de poids (fait), français et anglais (fait), PWA hors ligne, mode économie de données.
+6. **Langues et légèreté** : budgets de poids (fait), français et anglais (fait), PWA hors ligne (fait), mode économie de données.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
    - Passer à Vercel Pro d'abord : l'offre gratuite interdit l'usage commercial.

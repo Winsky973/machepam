@@ -438,6 +438,15 @@ export const en: Messages = {
     },
   },
 
+  offline: {
+    metaTitle: "Offline · MachePam",
+    title: "You're offline",
+    text: "We can't show this page right now. Check your connection and try again.",
+    saved: "Pages you've already opened still work without internet.",
+    retry: "Try again",
+    home: "Go to home",
+  },
+
   ogImage: {
     alt: "MachePam · Buy and sell in Haiti",
     tagline: "Buy and sell easily, close to home.",

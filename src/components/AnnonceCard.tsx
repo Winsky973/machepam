@@ -22,6 +22,8 @@ export default async function AnnonceCard({ annonce, prioritaire = false }: { an
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
           <img
+            // CORS : le service worker peut garder la miniature (scripts/service-worker.js)
+            crossOrigin="anonymous"
             src={urlPhoto(cheminMiniature(photo))}
             alt=""
             width={320}
