@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
+import { en } from "./en";
+import { fr } from "./fr";
 import { ht } from "./ht";
 
 // Garde-fou : les textes affichés vivent dans src/messages, pas dans les
@@ -47,15 +50,58 @@ describe("textes affichés", () => {
   });
 
   it("chaque trou {nom} est bien formé", () => {
-    const tous: string[] = [];
-    const parcourir = (o: unknown) => {
-      if (typeof o === "string") tous.push(o);
-      else if (o && typeof o === "object") Object.values(o).forEach(parcourir);
-    };
-    parcourir(ht);
-    for (const texte of tous) {
+    for (const texte of DICTIONNAIRES.flatMap(([, d]) => Object.values(textesParCle(d)))) {
       // Une accolade isolée trahit un trou mal écrit ({nom au lieu de {nom})
-      expect(texte.replace(/\{\w+\}/g, ""), texte).not.toMatch(/[{}]/);
+      expect(texte.replace(TROU, ""), texte).not.toMatch(/[{}]/);
+    }
+  });
+});
+
+// Trou simple {n} ou accord {n|singulier|pluriel} (src/messages/remplir.ts)
+const TROU = /\{(\w+)(?:\|[^{}|]*\|[^{}|]*)?\}/g;
+const DICTIONNAIRES = [
+  ["ht", ht],
+  ["fr", fr],
+  ["en", en],
+] as const;
+
+// { "home.title": "…", "listing.contactNotices.limit": "…" }
+function textesParCle(o: unknown, prefixe = ""): Record<string, string> {
+  if (typeof o === "string") return { [prefixe]: o };
+  return Object.entries(o as object).reduce(
+    (acc, [cle, valeur]) => ({ ...acc, ...textesParCle(valeur, prefixe ? `${prefixe}.${cle}` : cle) }),
+    {},
+  );
+}
+
+const trous = (texte: string) => [...new Set([...texte.matchAll(TROU)].map((m) => m[1]))].sort();
+
+describe("français et anglais", () => {
+  const reference = textesParCle(ht);
+
+  it.each(DICTIONNAIRES.slice(1))("%s : mêmes clés que le kreyòl", (_, dictionnaire) => {
+    expect(Object.keys(textesParCle(dictionnaire)).sort()).toEqual(Object.keys(reference).sort());
+  });
+
+  it.each(DICTIONNAIRES.slice(1))("%s : mêmes trous {nom} que le kreyòl", (_, dictionnaire) => {
+    for (const [cle, texte] of Object.entries(textesParCle(dictionnaire))) {
+      expect(trous(texte), cle).toEqual(trous(reference[cle] ?? ""));
+    }
+  });
+
+  it.each(DICTIONNAIRES.slice(1))("%s : aucun texte vide ni resté en kreyòl par oubli", (_, dictionnaire) => {
+    const textes = textesParCle(dictionnaire);
+    const oublis = ["home.title", "listing.contact", "site.title", "header.publish", "signIn.form.send"];
+    for (const cle of oublis) expect(textes[cle], cle).not.toBe(reference[cle]);
+    for (const [cle, texte] of Object.entries(textes)) expect(texte.trim(), cle).not.toBe("");
+  });
+
+  it("les noms traduits couvrent tout le référentiel de haiti.ts", () => {
+    const slugs = (liste: readonly { slug: string }[]) => liste.map((e) => e.slug).sort();
+    for (const [, d] of DICTIONNAIRES) {
+      expect(Object.keys(d.names.categories).sort()).toEqual(slugs(CATEGORIES));
+      expect(Object.keys(d.names.departments).sort()).toEqual(slugs(DEPARTEMENTS));
+      expect(Object.keys(d.names.conditions).sort()).toEqual(slugs(ETATS));
     }
   });
 });

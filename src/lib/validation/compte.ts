@@ -1,6 +1,5 @@
-// Mot à taper pour confirmer la suppression du compte (évite un clic par erreur)
-export const MOT_CONFIRMATION = "EFASE";
-
-export function confirmationValide(saisie: string) {
-  return saisie.trim().toUpperCase() === MOT_CONFIRMATION;
+// Mot à taper pour confirmer la suppression du compte (évite un clic par erreur) :
+// profile.deleteAccount.confirmWord du dictionnaire (EFASE, SUPPRIMER, DELETE).
+export function confirmationValide(saisie: string, mot: string) {
+  return saisie.trim().toUpperCase() === mot;
 }

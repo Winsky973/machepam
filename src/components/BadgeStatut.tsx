@@ -1,5 +1,5 @@
 import type { Statut } from "@/lib/cycle";
-import { messages } from "@/lib/i18n";
+import { contexte } from "@/lib/i18n";
 
 // Badge de statut d'une annonce, couleurs de la maquette (jetons statut-* de
 // globals.css). « poko-pibliye » (brouillon) est prévu, sans usage pour l'instant.
@@ -14,8 +14,8 @@ const CLASSES: Record<Statut, string> = {
   kache: "bg-statut-kache text-statut-kache-texte",
 };
 
-export default function BadgeStatut({ statut, className = "" }: { statut: Statut; className?: string }) {
-  const libelle = messages().status[statut];
+export default async function BadgeStatut({ statut, className = "" }: { statut: Statut; className?: string }) {
+  const libelle = (await contexte()).t.status[statut];
   const classe = CLASSES[statut];
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${classe} ${className}`}>

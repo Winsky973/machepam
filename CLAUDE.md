@@ -18,7 +18,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
    - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
-4. **Kreyòl par défaut.** L'interface est en kreyòl, le français et l'anglais arrivent en option. Les textes sont dans `src/messages/` (voir [Textes](#textes)).
+4. **Kreyòl par défaut.** L'interface est en kreyòl (adresses sans préfixe), le français (`/fr/…`) et l'anglais (`/en/…`) en option. Les textes sont dans `src/messages/` (voir [Textes](#textes)).
 5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
 6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
 7. **Chaque octet compte.**
@@ -48,7 +48,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 | --- | --- | --- |
 | Framework | Next.js 16.5 (App Router, Turbopack, `cacheComponents`), React 19, TypeScript strict | Idem |
 | Style | Tailwind v4, composants maison | Idem, pas de librairie UI lourde |
-| Langues | Kreyòl en dur | `ht` (défaut), `fr` et `en`, dictionnaires maison lus côté serveur (pas de librairie, 0 octet de JS) |
+| Langues | `ht` (défaut, sans préfixe), `fr` et `en` : dictionnaires maison lus côté serveur (pas de librairie, 0 octet de JS), routes sous `app/[langue]/` | Idem |
 | Validation | Zod dans `src/lib/validation/` (connexion, compte, annonce) | Idem, pour toutes les entrées |
 | Données | Supabase Postgres, migrations dans `supabase/migrations/` (appliquées à la main), `supabase/seed.sql` pour une base locale | Idem, appliquées par la CLI Supabase |
 | Auth | Code à 6 chiffres par email, lien en secours. Envoi par Resend (domaine `eventh.fr`, expéditeur `no-reply@eventh.fr`) branché dans le SMTP de Supabase : aucune clé Resend dans l'application. Longueur du code réglée à 6 dans Supabase | **Email d'abord** (gratuit), envoyé par un service dédié (Resend) pour lever la limite. **Code par WhatsApp plus tard**, quand le budget le permet (~0,011 $ par code). **Pas de SMS** (~0,29 $ par code) |
@@ -75,24 +75,27 @@ Les tests Playwright lisent la base en ligne : ils ne doivent **jamais** y écri
 
 ```text
 src/
-  proxy.ts                      # remplace middleware.ts (Next 16) : session + pages privées
+  proxy.ts                      # remplace middleware.ts (Next 16) : langue (réécrit /… en /ht/…, pose x-langue), session, pages privées
   app/
-    page.tsx                    # accueil : recherche, catégories, résultats paginés
-    anons/[id]/page.tsx         # fiche annonce (segment « titre-<id> », ancien « <id> » accepté, canonique), bouton vers /kontak/[id]
-    sitemap.ts, robots.ts, opengraph-image.tsx   # annonces actives pour Google, aperçu MachePam par défaut
-    kontak/[id]/route.ts        # contact : contact_vendeur() puis 302 vers wa.me
-    mete-anons/                 # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
-    anons-mwen/                 # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
-    konekte/, auth/callback/    # connexion : email → code à 6 chiffres (lien de l'email en secours)
-    pwofil/                     # profil (nom, WhatsApp), suppression du compte (EfaseKont)
-    favori/                     # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
-    moderasyon/                 # file des signalements, compteurs, décisions (modérateurs seulement)
-  components/                   # Header, AnnonceCard, Champ
+    sitemap.ts, robots.ts       # annonces actives pour Google (avec leurs versions fr et en), pages de compte fermées dans les trois langues
+    [langue]/                   # toutes les pages, une version par langue (layout racine : generateStaticParams ht, fr, en)
+      layout.tsx                # <html lang>, en-tête, pied de page avec le sélecteur de langue (components/SelecteurLangue)
+      page.tsx                  # accueil : recherche, catégories, résultats paginés
+      anons/[id]/page.tsx       # fiche annonce (segment « titre-<id> », ancien « <id> » accepté, canonique, hreflang), bouton vers /kontak/[id]
+      opengraph-image.tsx       # aperçu MachePam par défaut, un par langue (/opengraph-image/apercu, /fr/opengraph-image/apercu…)
+      kontak/[id]/route.ts      # contact : contact_vendeur() puis 302 vers wa.me (message prérempli dans la langue de l'acheteur)
+      mete-anons/               # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
+      anons-mwen/               # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
+      konekte/, auth/callback/  # connexion : email → code à 6 chiffres (lien de l'email en secours)
+      pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
+      favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
+      moderasyon/               # file des signalements, compteurs, décisions (modérateurs seulement)
+  components/                   # Header, AnnonceCard, Champ, SelecteurLangue (pied de page)
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
-    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse), liens.ts (`cheminAnnonce` : toujours l'utiliser pour lier une fiche), site.ts (`urlSite`), i18n.ts (`messages()`)
-  messages/                     # ht.ts (dictionnaire), remplir.ts (trous {nom}), erreur.ts (page d'erreur)
+    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse), liens.ts (`cheminAnnonce` : toujours l'utiliser pour lier une fiche), site.ts (`urlSite`), langues.ts (langues, `lienLangue`, hreflang ; sans dictionnaire), i18n.ts (`contexte()`, `contexteAction()`)
+  messages/                     # ht.ts, fr.ts, en.ts (dictionnaires), remplir.ts (trous {nom}), erreur.ts (page d'erreur)
 supabase/migrations/             # SQL versionné, voir supabase/README.md
 supabase/seed.sql                # données de démo, base locale uniquement
 docs/                           # PRD-MachePam.pdf, maquette.md
@@ -101,7 +104,7 @@ docs/                           # PRD-MachePam.pdf, maquette.md
 Conventions pour ce qui s'ajoute :
 
 - **Segments d'URL** : en kreyòl. On garde les segments existants (`mete-anons`, `anons-mwen`, `konekte`, `pwofil`). Les nouveaux s'écrivent aussi en kreyòl : `kontak`, `favori`, `moderasyon`.
-- **Préfixe de langue** : le kreyòl reste sans préfixe (les liens déjà partagés dans les groupes marchent sans redirection), le français sous `/fr/…`, l'anglais sous `/en/…`.
+- **Préfixe de langue** : le kreyòl reste sans préfixe (les liens déjà partagés dans les groupes marchent sans redirection), le français sous `/fr/…`, l'anglais sous `/en/…`. Dans le code, un chemin interne s'écrit toujours sans préfixe (`/anons-mwen`, `cheminAnnonce(a)`, `?next=`) ; on le passe par `lien()` au moment d'en faire un `href` ou un `redirect`.
 - **Rangement** :
   - pas de client `service_role` : ce qui demande plus de droits que la session passe par une fonction SQL `security definer` au périmètre étroit ;
   - paiements dans `src/lib/paiements/` ;
@@ -117,6 +120,8 @@ Conventions pour ce qui s'ajoute :
   - dans une fonction cachée, utiliser `supabasePublic()`, jamais `supabaseServeur()` : les cookies sont interdits dans un cache.
 - Le code qui lit l'heure ou la session appelle `await io()` d'abord, comme `getUtilisateur()`.
 - `error.tsx` reçoit `{ error, retry }`. La doc officielle est dans `node_modules/next/dist/docs/`.
+- Langue de la page : `contexte()` lit le segment `[langue]` par `next/root-params`, interdit dans les Server Actions et les Route Handlers. Les Server Actions (et `exigerConnexion`) utilisent `contexteAction()`, qui lit l'en-tête `x-langue` posé par le proxy ; les Route Handlers lisent `params.langue`.
+- Un `export const metadata` ne connaît pas la langue : écrire `generateMetadata()`.
 
 ## Données
 
@@ -205,9 +210,13 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 - Kreyòl standard (orthographe officielle), ton simple et direct, phrases courtes.
 - Aucun texte affiché en dur dans un composant : tout est dans [src/messages/ht.ts](src/messages/ht.ts), clés en anglais rangées par domaine (`listingForm.price`). `src/messages/textes.test.ts` échoue sinon.
-- Côté serveur : `messages()` ([src/lib/i18n.ts](src/lib/i18n.ts)). Un composant client n'importe jamais le dictionnaire (il partirait en entier dans le JS) : le composant serveur parent lui passe ses textes en props (`t`).
-- Textes à trous : `"{n} rezilta pou « {q} »"` et `remplir(modele, { n, q })` ([src/messages/remplir.ts](src/messages/remplir.ts)) ; de simples chaînes, sans fonction, pour passer en props et se traduire sans toucher au code.
-- Les schémas Zod renvoient des codes (`validation.*`, `contactDetails.*`), traduits par l'action ; les noms des catégories, départements, communes et états restent dans `haiti.ts` (recopie de la base).
+- Chaque texte existe aussi dans [fr.ts](src/messages/fr.ts) et [en.ts](src/messages/en.ts) (type `Messages` : une clé oubliée ne compile pas ; le test vérifie aussi les trous).
+- Côté serveur : `const { t, langue, lien } = await contexte()` ([src/lib/i18n.ts](src/lib/i18n.ts)) ; dans une Server Action, `contexteAction()`. Un composant client n'importe jamais un dictionnaire (il partirait en entier dans le JS) : le composant serveur parent lui passe ses textes en props (`t`), et la langue si besoin.
+- Textes à trous : `"{n} rezilta pou « {q} »"` et `remplir(modele, { n, q })` ([src/messages/remplir.ts](src/messages/remplir.ts)) ; de simples chaînes, sans fonction, pour passer en props et se traduire sans toucher au code. Accord en nombre (fr, en) : `"{n} {n|résultat|résultats}"`.
+- Prix et dates : `formatPrix`, `libellePrix`, `formatDate` reçoivent la langue (`en` : 1,250,000 et Dec 8 ; `ht` et `fr` : 1 250 000 et 8 déc.).
+- Les schémas Zod renvoient des codes (`validation.*`, `contactDetails.*`), traduits par l'action.
+- Noms des référentiels : `t.names.categories[slug]`, `departments`, `conditions` (kreyòl repris de `haiti.ts`, français et anglais dans les dictionnaires ; départements sous leur nom officiel). Les communes gardent leur nom kreyòl dans toutes les langues (valeur du filtre `?komin=`).
+- Restent en kreyòl : les emails de connexion (modèles Supabase).
 - Libellés de référence : « Kontakte sou WhatsApp », « Pibliye yon anons », « Chache », « Konsey sekirite ».
 
 ## Variables d'environnement
@@ -226,7 +235,7 @@ NATCASH_MERCHANT_ID= / NATCASH_SECRET= / NATCASH_MODE=sandbox        # V1
 
 - [ ] `npm run lint` et `npm run build` passent (plus `typecheck` et `test` une fois ajoutés).
 - [ ] Toute nouvelle table a sa RLS, ses `GRANT` et un test.
-- [ ] Toute nouvelle chaîne existe en `ht` (et en `fr` et `en` une fois l'i18n en place).
+- [ ] Toute nouvelle chaîne existe en `ht`, `fr` et `en`.
 - [ ] Aucune localisation précise ni aucun numéro WhatsApp n'est exposé.
 - [ ] La page reste dans les budgets de poids (Lighthouse mobile).
 
@@ -263,7 +272,7 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - Détection des numéros, emails et adresses dans les annonces (fait).
    - Rôles et favoris (fait).
    - Signalements et masquage automatique, back-office de modération (fait).
-6. **Langues et légèreté** : budgets de poids (fait), français et anglais, PWA hors ligne, mode économie de données.
+6. **Langues et légèreté** : budgets de poids (fait), français et anglais (fait), PWA hors ligne, mode économie de données.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.
    - Passer à Vercel Pro d'abord : l'offre gratuite interdit l'usage commercial.
