@@ -119,6 +119,10 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   // Favori sans session : Konekte, puis retour sur la fiche
   const coeur = page.getByRole("link", { name: "Mete l nan favori" });
   await expect(coeur).toHaveAttribute("href", `/konekte?next=${encodeURIComponent(chemin)}`);
+  // Signaler sans session : même chemin, et aucun formulaire dans la page
+  const siyale = page.getByRole("link", { name: "Siyale anons sa a" });
+  await expect(siyale).toHaveAttribute("href", `/konekte?next=${encodeURIComponent(chemin)}`);
+  await expect(page.getByRole("button", { name: "Voye siyalman an" })).toHaveCount(0);
 });
 
 test("robots.txt et sitemap.xml listent les annonces, pas les pages de compte", async ({ request }) => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BoutonFavori from "@/components/BoutonFavori";
+import SignalerAnnonce from "@/components/SignalerAnnonce";
 import { lireTaux, trouverAnnonce } from "@/lib/annonces";
 import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
@@ -10,9 +11,10 @@ import { cheminKontak } from "@/lib/kontak";
 import { cheminAnnonce, idDepuisSegment } from "@/lib/liens";
 import { OPEN_GRAPH } from "@/lib/site";
 import { aTroisTailles, cheminMoyen } from "@/lib/photos";
+import { AVIS_SIGNALEMENT } from "@/lib/validation/signalement";
 
 type Props = { params: Promise<{ id: string }> };
-type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[] }> };
+type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[]; siyale?: string | string[] }> };
 
 // Le segment est « titre-<id> » (ou l'ancien « <id> ») : seul l'id compte
 function lireAnnonce(params: Props["params"]) {
@@ -68,7 +70,7 @@ export default function PageAnnonce({ params, searchParams }: PropsPage) {
       className="mx-auto w-full max-w-[1080px] flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-4 sm:px-6 sm:pt-6"
     >
       <Suspense fallback={null}>
-        <AvisKontak searchParams={searchParams} />
+        <Avis searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<Squelette />}>
         <Contenu params={params} />
@@ -90,16 +92,19 @@ function Squelette() {
   );
 }
 
-// Retour de /kontak/[id] quand WhatsApp n'a pas pu s'ouvrir (?kontak=…)
+// Retour de /kontak/[id] quand WhatsApp n'a pas pu s'ouvrir (?kontak=…),
+// ou d'un signalement (?siyale=…)
 const AVIS_KONTAK: Record<string, string> = {
   limit: "Ou kontakte twòp vandè nan yon èdtan. Tann yon ti tan epi eseye ankò.",
   "san-nimewo": "Vandè sa a poko mete nimewo WhatsApp li. Eseye ankò pita.",
   ere: "Nou pa t rive louvri WhatsApp. Eseye ankò.",
 };
 
-async function AvisKontak({ searchParams }: Pick<PropsPage, "searchParams">) {
-  const { kontak } = await searchParams;
-  const avis = typeof kontak === "string" ? AVIS_KONTAK[kontak] : undefined;
+async function Avis({ searchParams }: Pick<PropsPage, "searchParams">) {
+  const { kontak, siyale } = await searchParams;
+  const avis =
+    (typeof kontak === "string" ? AVIS_KONTAK[kontak] : undefined) ??
+    (typeof siyale === "string" ? AVIS_SIGNALEMENT[siyale] : undefined);
   if (!avis) return null;
   return (
     <p role="alert" className="mb-4 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
@@ -220,6 +225,13 @@ async function Contenu({ params }: Props) {
                 notè.
               </li>
             </ul>
+          </div>
+
+          {/* Lit la session : arrive après le reste de la fiche */}
+          <div className="mt-6">
+            <Suspense fallback={null}>
+              <SignalerAnnonce id={annonce.id} vendeurId={annonce.vendeur_id} chemin={cheminAnnonce(annonce)} />
+            </Suspense>
           </div>
         </article>
 
