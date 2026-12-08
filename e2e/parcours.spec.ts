@@ -77,6 +77,8 @@ test("Konekte refuse une adresse invalide sans rien envoyer", async ({ page }) =
 test("une page privée renvoie vers Konekte sans session", async ({ page }) => {
   await page.goto("/mete-anons");
   await expect(page).toHaveURL(/\/konekte\?next=%2Fmete-anons$/);
+  await page.goto("/favori");
+  await expect(page).toHaveURL(/\/konekte\?next=%2Ffavori$/);
 });
 
 test("Kontakte sans session renvoie vers Konekte, sans numéro", async ({ request }) => {
@@ -113,6 +115,10 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   const ancien = await page.request.get(`/anons/${id}`);
   expect(ancien.status()).toBe(200);
   expect(await ancien.text()).toMatch(new RegExp(`rel="canonical" href="[^"]*${chemin}"`));
+
+  // Favori sans session : Konekte, puis retour sur la fiche
+  const coeur = page.getByRole("link", { name: "Mete l nan favori" });
+  await expect(coeur).toHaveAttribute("href", `/konekte?next=${encodeURIComponent(chemin)}`);
 });
 
 test("robots.txt et sitemap.xml listent les annonces, pas les pages de compte", async ({ request }) => {

@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/anons-mwen", "/pwofil", "/mete-anons", "/konekte", "/kontak/", "/auth/"],
+      disallow: ["/anons-mwen", "/pwofil", "/favori", "/mete-anons", "/konekte", "/kontak/", "/auth/"],
     },
     sitemap: `${urlSite()}/sitemap.xml`,
   };

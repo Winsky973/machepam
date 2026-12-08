@@ -84,6 +84,7 @@ src/
     anons-mwen/                 # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
     konekte/, auth/callback/    # connexion : email → code à 6 chiffres (lien de l'email en secours)
     pwofil/                     # profil (nom, WhatsApp), suppression du compte (EfaseKont)
+    favori/                     # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
   components/                   # Header, AnnonceCard, Champ
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
@@ -118,7 +119,8 @@ Conventions pour ce qui s'ajoute :
 
 ### Aujourd'hui
 
-- `profils` contient `id` et `nom` (lecture publique colonne par colonne). Il est créé par un trigger à l'inscription.
+- `profils` contient `id` et `nom` (lecture publique colonne par colonne), `role` (`user`, `moderator`, `admin`) et `banni`, fermés à l'API : un rôle se donne depuis l'éditeur SQL (`supabase/README.md`), se vérifie par `is_moderator()`. Il est créé par un trigger à l'inscription.
+- `favoris` : (compte, annonce) une fois, chacun ne voit et ne touche que les siens.
 - `contacts_vendeur` contient le numéro WhatsApp, lisible par son seul propriétaire ; `evenements_contact` journalise les contacts ; le vendeur en lit le compte par `klik_mes_annonces()`.
 - Référentiels `categories` (13, devise par défaut, `sans_etat`), `departements` et `communes` (146, noms ht et fr ; la commune d'une annonce reste un texte libre), en lecture seule pour l'API. Ils sont **recopiés** dans [src/lib/haiti.ts](src/lib/haiti.ts) pour ne pas ajouter de requête : toute modification se fait dans une migration **et** dans `haiti.ts`, les tests `referentiels.test.ts` et `communes.test.ts` vérifient qu'ils sont identiques. Un slug retiré garde une correspondance dans `ANCIENS_SLUGS` (liens `?kat=` partagés).
 - `annonces` :
@@ -138,14 +140,14 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 
 **Tables existantes, enrichies :**
 
-- **`profils`** : ajouter `commune`, `photo`, `role` (`user`, `moderator` ou `admin`), `banni`, `langue`. Le WhatsApp en sort.
+- **`profils`** : ajouter `commune`, `photo`, `langue`.
 - **`annonces`** : ajouter :
   - `en_avant_jusqua` (boosts, V1).
 
 **Nouvelles tables :**
 
 - **`contacts_vendeur`** : numéro WhatsApp au format E.164 et date de vérification. Lisible par le propriétaire seulement ; le numéro n'en sort que par `contact_vendeur`.
-- **Autres** : `favoris`, `signalements` (unique par annonce et auteur), `paiements`, `actions_moderation`.
+- **Autres** : `signalements` (unique par annonce et auteur), `paiements`, `actions_moderation`.
 
 **Conventions :**
 
@@ -250,7 +252,8 @@ Chaque phase part du code existant et garde le site en ligne fonctionnel.
    - URL `anons/[slug]-[id]`, Open Graph, sitemap (fait).
 5. **Confiance**
    - Détection des numéros, emails et adresses dans les annonces (fait).
-   - Rôles et favoris, signalements et masquage automatique, back-office de modération.
+   - Rôles et favoris (fait).
+   - Signalements et masquage automatique, back-office de modération.
 6. **Langues et légèreté** : français, PWA hors ligne, mode économie de données, budgets de poids.
 7. **V1 Revenus**
    - `PaymentProvider`, MonCash, NatCash, boosts et forfaits.

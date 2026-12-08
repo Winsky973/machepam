@@ -25,6 +25,7 @@ Chaque changement de schéma est un fichier de `migrations/`, nommé `AAAAMMJJHH
 | `20261208090000_recherche.sql` | Recherche plein texte : extension `pg_trgm`, colonne `doc` (tenue par un trigger, avec les deux noms de la commune), index GIN, fonction `chercher_annonces(q)` (début de mot, fautes tolérées, triée par pertinence) | Appliquée le 8 décembre 2026 |
 | `20261208100000_filtres.sql` | Champ calculé `komin(annonces)` : la commune saisie ramenée au nom kreyòl officiel (Delmas, delma → Dèlma), pour le filtre par commune | Appliquée le 8 décembre 2026 |
 | `20261208110000_coordonnees.sql` | Ni numéro, ni lien WhatsApp, ni email, ni adresse dans le titre, la description ou le quartier : fonction `coordonnees_interdites()` et trigger (code `MP011`), mêmes règles que le formulaire | Appliquée le 8 décembre 2026 |
+| `20261208120000_roles_favoris.sql` | Rôles (`profils.role`, `profils.banni`, fermés à l'API) et `is_moderator()` ; table `favoris` (chacun les siens) | **À appliquer** |
 
 Chaque migration qui crée une table contient aussi sa RLS, ses `GRANT` et ses contrôles : un bloc final en lecture seule qui annule la migration si une règle manque.
 
@@ -64,6 +65,21 @@ update public.reglages set valeur = 20 where cle = 'max_annonces_actives';
 | --- | --- | --- |
 | `max_annonces_actives` | 10 | Annonces actives au plus par compte |
 | `max_publications_jour` | 5 | Publications au plus par compte sur 24 heures glissantes |
+
+## Donner un rôle
+
+Rôles : `user` (par défaut), `moderator`, `admin`. Ils ne se donnent que depuis l'éditeur SQL : l'API ne peut ni les lire ni les modifier. Remplacer l'adresse par celle du compte concerné.
+
+```sql
+update public.profils set role = 'admin'
+where id = (select id from auth.users where email = 'adres@egzanp.com');
+
+-- Vérifier
+select u.email, p.role, p.banni from public.profils p join auth.users u on u.id = p.id
+where p.role <> 'user';
+```
+
+Retirer un rôle : `set role = 'user'`.
 
 ## Données de démonstration
 
