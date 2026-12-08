@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useEffect } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";
 import { estLangue, LANGUE_DEFAUT, lienLangue } from "@/lib/langues";

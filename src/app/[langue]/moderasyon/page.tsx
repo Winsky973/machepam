@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BadgeStatut from "@/components/BadgeStatut";

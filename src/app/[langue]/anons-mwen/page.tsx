@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/[langue]/auth/actions";
 import BadgeStatut from "@/components/BadgeStatut";

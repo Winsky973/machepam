@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Suspense } from "react";
 import { classeBoutonSecondaire } from "@/components/Champ";
 import { cheminSur, exigerConnexion, getProfil } from "@/lib/auth";

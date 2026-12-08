@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BoutonFavori from "@/components/BoutonFavori";
@@ -10,13 +10,16 @@ import { trouverCategorie, trouverDepartement, trouverEtat } from "@/lib/haiti";
 import { cheminKontak } from "@/lib/kontak";
 import { cheminAnnonce, idDepuisSegment } from "@/lib/liens";
 import { OPEN_GRAPH } from "@/lib/site";
-import { aTroisTailles, cheminMoyen } from "@/lib/photos";
+import { modeEkonomi } from "@/lib/ekonomi-serveur";
+import { aTroisTailles, cheminMiniature, cheminMoyen } from "@/lib/photos";
 import { type Messages, contexte } from "@/lib/i18n";
 import { alternatesLangues, LOCALES_OG } from "@/lib/langues";
 import { remplir } from "@/messages/remplir";
 
 type Props = { params: Promise<{ id: string }> };
-type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[]; siyale?: string | string[] }> };
+type PropsPage = Props & {
+  searchParams: Promise<{ kontak?: string | string[]; siyale?: string | string[]; foto?: string | string[] }>;
+};
 
 // Le segment est « titre-<id> » (ou l'ancien « <id> ») : seul l'id compte
 function lireAnnonce(params: Props["params"]) {
@@ -81,7 +84,7 @@ export default async function PageAnnonce({ params, searchParams }: PropsPage) {
         <Avis searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<Squelette texte={t.common.loading} />}>
-        <Contenu params={params} />
+        <Contenu params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -131,8 +134,13 @@ async function BoutonWhatsApp({ id, className = "" }: { id: string; className?: 
   );
 }
 
-async function Contenu({ params }: Props) {
-  const [annonce, taux] = await Promise.all([lireAnnonce(params), lireTaux()]);
+async function Contenu({ params, searchParams }: PropsPage) {
+  const [annonce, taux, ekonomi, { foto }] = await Promise.all([
+    lireAnnonce(params),
+    lireTaux(),
+    modeEkonomi(),
+    searchParams,
+  ]);
   if (!annonce) notFound();
 
   const { t, langue, lien } = await contexte();
@@ -178,7 +186,18 @@ async function Contenu({ params }: Props) {
         {lieu} · {remplir(t.listing.publishedOn, { date: formatDate(annonce.cree_le, langue) })}
       </p>
 
-      <Galerie photos={annonce.photos} titre={annonce.titre} icone={categorie?.icone ?? "📦"} t={t.listing} />
+      {/* Économie de données : une miniature, les photos en grand sur demande (?foto=tout) */}
+      {ekonomi && foto !== "tout" && annonce.photos.length > 0 ? (
+        <PhotoLegere
+          photo={annonce.photos[0]}
+          nombre={annonce.photos.length}
+          titre={annonce.titre}
+          lienPhotos={`${lien(cheminAnnonce(annonce))}?foto=tout`}
+          t={t}
+        />
+      ) : (
+        <Galerie photos={annonce.photos} titre={annonce.titre} icone={categorie?.icone ?? "📦"} t={t.listing} />
+      )}
 
       {/* Prix visible tout de suite sur mobile (la carte de droite n'existe qu'en md+) */}
       <p className="mt-4 text-2xl font-semibold tabular-nums md:hidden">{prix}</p>
@@ -261,6 +280,50 @@ async function Contenu({ params }: Props) {
         </div>
       </div>
     </>
+  );
+}
+
+// Mode économie de données : la miniature (320 px, < 15 Ko) à la place du
+// carrousel, et un lien pour voir les photos en grand.
+function PhotoLegere({
+  photo,
+  nombre,
+  titre,
+  lienPhotos,
+  t,
+}: {
+  photo: string;
+  nombre: number;
+  titre: string;
+  lienPhotos: string;
+  t: Messages;
+}) {
+  return (
+    <div className="mt-4 sm:mt-5">
+      <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-card bg-surface-strong sm:aspect-[16/9]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts) */}
+        <img
+          crossOrigin="anonymous"
+          src={urlPhoto(cheminMiniature(photo))}
+          alt={remplir(t.listing.photoAlt, { titre, i: 1, n: nombre })}
+          width={320}
+          height={320}
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-contain"
+        />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted">
+        <p>{t.dataSaver.note}</p>
+        <Link
+          href={lienPhotos}
+          rel="nofollow"
+          className={`-mx-1 flex min-h-11 items-center rounded-btn px-1 text-sm font-semibold text-ink underline underline-offset-4 ${focus}`}
+        >
+          {remplir(t.dataSaver.showPhotos, { n: nombre })}
+        </Link>
+      </div>
+    </div>
   );
 }
 
