@@ -1,6 +1,8 @@
 // Modération (migration 20261208150000_moderation) : types des lectures
 // file_moderation() et compteurs_moderation(), décisions et textes.
 
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 import type { Devise } from "./format";
 
 export type CasModeration = {
@@ -34,22 +36,15 @@ export function estDecision(valeur: unknown): valeur is Decision {
   return typeof valeur === "string" && (DECISIONS as readonly string[]).includes(valeur);
 }
 
-// Retour d'une décision (?fet=…) → message
-export const AVIS_MODERATION: Record<string, string> = {
-  remete: "Anons lan tounen sou sit la.",
-  "kenbe-kache": "Anons lan rete kache.",
-  bani: "Vandè a bani. Tout anons li yo kache.",
-  ere: "Sa pa t mache. Rechaje paj la epi eseye ankò.",
-  "pa-posib": "Ou pa ka fè sa pou anons sa a (vandè a bani deja, oswa se yon moderatè).",
-};
+// Retour d'une décision (?fet=…) : message dans moderation.notices du dictionnaire
 
 // Durée écoulée, courte : « 20 min », « 3 è », « 2 jou »
-export function duree(minutes: number) {
-  if (minutes < 60) return `${Math.max(1, Math.round(minutes))} min`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} è`;
-  return `${Math.round(minutes / (60 * 24))} jou`;
+export function duree(minutes: number, t: Messages["duration"]) {
+  if (minutes < 60) return remplir(t.minutes, { n: Math.max(1, Math.round(minutes)) });
+  if (minutes < 60 * 24) return remplir(t.hours, { n: Math.round(minutes / 60) });
+  return remplir(t.days, { n: Math.round(minutes / (60 * 24)) });
 }
 
-export function depuis(iso: string, maintenant: number) {
-  return `depi ${duree((maintenant - new Date(iso).getTime()) / 60_000)}`;
+export function depuis(iso: string, maintenant: number, t: Messages["duration"]) {
+  return remplir(t.since, { duree: duree((maintenant - new Date(iso).getTime()) / 60_000, t) });
 }

@@ -3,13 +3,15 @@
 import { useActionState, useState } from "react";
 import { MOT_CONFIRMATION, confirmationValide } from "@/lib/validation/compte";
 import { classeChamp } from "@/components/Champ";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 import { supprimerCompte, type EtatSuppression } from "./actions";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 // Zone de suppression du compte, repliée par défaut (<details>) pour éviter
 // un geste malheureux ; il faut encore taper le mot de confirmation.
-export default function EfaseKont() {
+export default function EfaseKont({ t }: { t: Messages["profile"]["deleteAccount"] }) {
   const [etat, action, enCours] = useActionState<EtatSuppression, FormData>(supprimerCompte, null);
   const [saisie, setSaisie] = useState("");
 
@@ -18,17 +20,17 @@ export default function EfaseKont() {
       <summary
         className={`flex h-12 cursor-pointer list-none items-center justify-between rounded-card px-4 font-semibold ${focus}`}
       >
-        Efase kont mwen
+        {t.title}
         <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
           ▾
         </span>
       </summary>
       <form action={action} className="flex flex-col gap-3 border-t border-hairline p-4" noValidate>
         <p className="text-pretty text-sm text-body">
-          Sa ap efase kont ou nèt : non ou, nimewo WhatsApp ou, tout anons ou yo ak foto yo. Ou pa p ka retounen dèyè.
+          {t.warning}
         </p>
         <label htmlFor="konfimasyon" className="text-sm font-semibold">
-          Ekri {MOT_CONFIRMATION} pou konfime
+          {remplir(t.confirmLabel, { mot: MOT_CONFIRMATION })}
         </label>
         <input
           id="konfimasyon"
@@ -50,7 +52,7 @@ export default function EfaseKont() {
           disabled={enCours || !confirmationValide(saisie)}
           className={`flex h-12 items-center justify-center rounded-btn border border-wouj px-6 font-medium text-wouj transition-colors hover:bg-wouj hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-wouj ${focus}`}
         >
-          {enCours ? "Ap efase…" : "Efase kont mwen nèt"}
+          {enCours ? t.deleting : t.submit}
         </button>
       </form>
     </details>

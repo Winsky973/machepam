@@ -8,13 +8,14 @@ import { heureDeLaRequete } from "@/lib/cycle";
 import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
 import { estIdAnnonce } from "@/lib/kontak";
 import { cheminAnnonce } from "@/lib/liens";
-import { AVIS_MODERATION, type CasModeration, type Compteurs, depuis, duree } from "@/lib/moderation";
+import { type CasModeration, type Compteurs, depuis, duree } from "@/lib/moderation";
+import { messages } from "@/lib/i18n";
+import { remplir } from "@/messages/remplir";
 import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
-import { MOTIFS_SIGNALEMENT } from "@/lib/validation/signalement";
 import { decider } from "./actions";
 
-export const metadata = { title: "Moderasyon · MachePam", robots: { index: false } };
+export const metadata = { title: messages().moderation.metaTitle, robots: { index: false } };
 
 type Props = { searchParams: Promise<{ ka?: string | string[]; fet?: string | string[] }> };
 
@@ -24,7 +25,7 @@ export default function Moderasyon({ searchParams }: Props) {
       id="kontni"
       className="mx-auto w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:px-6 sm:py-10"
     >
-      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Moderasyon</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{messages().moderation.title}</h1>
       <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
         <Contenu searchParams={searchParams} />
       </Suspense>
@@ -32,7 +33,7 @@ export default function Moderasyon({ searchParams }: Props) {
   );
 }
 
-const libelleMotif = (slug: string) => MOTIFS_SIGNALEMENT.find((m) => m.slug === slug)?.libelle ?? slug;
+const libelleMotif = (slug: string) => (messages().report.reasons as Record<string, string>)[slug] ?? slug;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
@@ -41,7 +42,7 @@ function Badge({ statut }: { statut: CasModeration["statut"] }) {
     <BadgeStatut statut="kache" />
   ) : (
     <span className="inline-flex shrink-0 items-center rounded-full bg-surface-strong px-2.5 py-0.5 text-xs font-semibold text-ink">
-      An atant
+      {messages().moderation.pending}
     </span>
   );
 }
@@ -63,7 +64,9 @@ async function Contenu({ searchParams }: Props) {
 
   const cas = (file.data ?? []) as CasModeration[];
   const choisi = typeof ka === "string" && estIdAnnonce(ka) ? cas.find((c) => c.annonce_id === ka) : undefined;
-  const avis = typeof fet === "string" ? AVIS_MODERATION[fet] : undefined;
+  const tout = messages();
+  const t = tout.moderation;
+  const avis = typeof fet === "string" ? (t.notices as Record<string, string>)[fet] : undefined;
 
   return (
     <>
@@ -76,7 +79,7 @@ async function Contenu({ searchParams }: Props) {
       {compteurs.data && <Tableau compteurs={compteurs.data} />}
 
       {cas.length === 0 ? (
-        <p className="mt-8 text-muted">Pa gen okenn siyalman k ap tann.</p>
+        <p className="mt-8 text-muted">{t.empty}</p>
       ) : (
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           {/* Mobile et tablette : le cas choisi passe avant la liste */}
@@ -85,7 +88,7 @@ async function Contenu({ searchParams }: Props) {
               <Detail cas={choisi} maintenant={maintenant} />
             </div>
           )}
-          <ul className="flex flex-col gap-3 lg:order-1" aria-label="Anons ki siyale">
+          <ul className="flex flex-col gap-3 lg:order-1" aria-label={t.listLabel}>
             {cas.map((c) => (
               <li key={c.annonce_id}>
                 <Link
@@ -98,17 +101,17 @@ async function Contenu({ searchParams }: Props) {
                   <span className="flex items-center gap-2">
                     <Badge statut={c.statut} />
                     <span className="text-sm text-muted">
-                      {c.signalements} siyalman · {depuis(c.premier, maintenant)}
+                      {remplir(t.reports, { n: c.signalements })} · {depuis(c.premier, maintenant, tout.duration)}
                     </span>
                   </span>
                   <span className="break-words font-semibold text-ink">{c.titre}</span>
-                  <span className="text-sm text-muted">{c.vendeur_nom || "Vandè san non"}</span>
+                  <span className="text-sm text-muted">{c.vendeur_nom || t.noName}</span>
                 </Link>
               </li>
             ))}
           </ul>
           {!choisi && (
-            <p className="hidden text-muted lg:order-2 lg:block">Chwazi yon anons nan lis la pou w wè detay yo.</p>
+            <p className="hidden text-muted lg:order-2 lg:block">{t.pickOne}</p>
           )}
         </div>
       )}
@@ -117,14 +120,16 @@ async function Contenu({ searchParams }: Props) {
 }
 
 function Tableau({ compteurs }: { compteurs: Compteurs }) {
+  const tout = messages();
+  const t = tout.moderation.counters;
   const cases = [
-    { valeur: String(compteurs.en_attente), libelle: "Siyalman an atant" },
-    { valeur: String(compteurs.kache_otomatik), libelle: "Anons kache otomatikman" },
+    { valeur: String(compteurs.en_attente), libelle: t.pending },
+    { valeur: String(compteurs.kache_otomatik), libelle: t.autoHidden },
     {
-      valeur: compteurs.tan_mwayen_minit === null ? "—" : duree(compteurs.tan_mwayen_minit),
-      libelle: "Tan mwayen pou trete",
+      valeur: compteurs.tan_mwayen_minit === null ? "—" : duree(compteurs.tan_mwayen_minit, tout.duration),
+      libelle: t.averageTime,
     },
-    { valeur: String(compteurs.bani_semen), libelle: "Kont bani semèn sa a", tablette: true },
+    { valeur: String(compteurs.bani_semen), libelle: t.bannedThisWeek, tablette: true },
   ];
   return (
     <dl className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
@@ -144,6 +149,8 @@ function Tableau({ compteurs }: { compteurs: Compteurs }) {
 type Signalement = { id: string; motif: string; commentaire: string | null; cree_le: string };
 
 async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: number }) {
+  const tout = messages();
+  const t = tout.moderation;
   const supabase = await supabaseServeur();
   // La RLS laisse les modérateurs lire tous les signalements
   const { data } = await supabase
@@ -155,9 +162,9 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
   const signalements = (data ?? []) as Signalement[];
 
   const vendeur = [
-    cas.vendeur_nom || "Vandè san non",
-    cas.vendeur_depuis && `manm depi ${formatDate(cas.vendeur_depuis)}`,
-    `${cas.vendeur_annonces} anons`,
+    cas.vendeur_nom || t.noName,
+    cas.vendeur_depuis && remplir(t.memberSince, { date: formatDate(cas.vendeur_depuis) }),
+    remplir(t.listingsCount, { n: cas.vendeur_annonces }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -181,12 +188,12 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
           <h2 id="ka-tit" className="mt-1 break-words text-lg font-semibold text-ink">
             {cas.titre}
           </h2>
-          <p className="font-semibold tabular-nums">{libellePrix(cas)}</p>
+          <p className="font-semibold tabular-nums">{libellePrix(cas, tout.common.free)}</p>
           <p className="text-sm text-muted">{vendeur}</p>
           {/* Une annonce masquée n'a plus de fiche publique */}
           {!kache && (
             <Link href={cheminAnnonce({ id: cas.annonce_id, titre: cas.titre })} className={`mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 ${focus}`}>
-              Wè anons lan
+              {t.view}
             </Link>
           )}
         </div>
@@ -196,13 +203,13 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
         <p className="mt-4 line-clamp-6 whitespace-pre-line break-words text-sm text-body">{cas.description}</p>
       )}
 
-      <h3 className="mt-6 font-semibold text-ink">{cas.signalements} siyalman</h3>
+      <h3 className="mt-6 font-semibold text-ink">{remplir(t.reports, { n: cas.signalements })}</h3>
       <ul className="mt-2 divide-y divide-hairline">
         {signalements.map((s) => (
           <li key={s.id} className="py-3">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="font-medium text-ink">{libelleMotif(s.motif)}</span>
-              <span className="text-xs text-muted">{depuis(s.cree_le, maintenant)}</span>
+              <span className="text-xs text-muted">{depuis(s.cree_le, maintenant, tout.duration)}</span>
             </p>
             {s.commentaire && <p className="mt-1 whitespace-pre-line break-words text-sm text-body">« {s.commentaire} »</p>}
           </li>
@@ -211,7 +218,7 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
 
       <form action={decider.bind(null, cas.annonce_id)} className="mt-6 border-t border-hairline pt-6">
         <label htmlFor="ka-not" className="block text-sm font-semibold">
-          Nòt pou ekip la (si w vle)
+          {t.note}
         </label>
         <textarea
           id="ka-not"
@@ -222,19 +229,19 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
         />
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button type="submit" name="desizyon" value="remete" className={classeBoutonSecondaire}>
-            {kache ? "Remete l" : "Kite l sou sit la"}
+            {kache ? t.restore : t.keepOnline}
           </button>
           <button type="submit" name="desizyon" value="kenbe-kache" className={classeBoutonPrincipal}>
-            {kache ? "Kenbe kache" : "Kache l"}
+            {kache ? t.keepHidden : t.hide}
           </button>
         </div>
         {/* Bannir demande une confirmation : un second bouton, sans JavaScript */}
         <details className="mt-4">
           <summary className={`inline-flex min-h-11 cursor-pointer items-center font-semibold text-danger underline underline-offset-4 ${focus}`}>
-            Bani vandè a
+            {t.ban}
           </summary>
           <p className="mt-2 text-sm text-body">
-            Tout anons li yo ap kache, epi li pap ka pibliye ankò.
+            {t.banWarning}
           </p>
           <button
             type="submit"
@@ -242,7 +249,7 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
             value="bani"
             className={`mt-3 flex h-12 items-center justify-center rounded-btn bg-danger px-6 font-semibold text-white transition-opacity hover:opacity-90 ${focus}`}
           >
-            Wi, bani vandè a
+            {t.banConfirm}
           </button>
         </details>
       </form>

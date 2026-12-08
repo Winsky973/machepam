@@ -44,9 +44,4 @@ export function trouverCoordonnee(texte: string): Coordonnee | null {
   return null;
 }
 
-export const MESSAGES_COORDONNEE: Record<Coordonnee, string> = {
-  telefon: "Pa mete nimewo telefòn : moun yo ap kontakte w sou WhatsApp ak bouton an.",
-  whatsapp: "Pa mete lyen WhatsApp : moun yo ap kontakte w sou WhatsApp ak bouton an.",
-  imel: "Pa mete adrès imèl : moun yo ap kontakte w sou WhatsApp ak bouton an.",
-  adres: "Pa mete adrès egzak ou. Mete sèlman non katye a.",
-};
+// Messages : contactDetails.<motif> du dictionnaire

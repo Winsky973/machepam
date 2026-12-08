@@ -6,6 +6,8 @@ import { brouillonDepuisFormulaire, estVide } from "@/lib/brouillon";
 import { equivalentPrix, type Devise } from "@/lib/format";
 import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
 import { avecEtat, lirePrix } from "@/lib/validation/annonce";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 import type { EtatAnnonce, ValeursAnnonce } from "./actions";
 import SelecteurPhotos from "./SelecteurPhotos";
 
@@ -41,12 +43,13 @@ export default function FormAnnonce({
   action: actionServeur,
   initiales,
   photosInitiales = [],
-  libelle = "Pibliye anons lan",
-  libelleEnCours = "Ap pibliye…",
+  libelle,
+  libelleEnCours,
   taux = null,
   cleBrouillon,
   brouillonRepris = false,
   onEffacerBrouillon,
+  t,
 }: {
   dossierPhotos: string;
   action: ActionAnnonce;
@@ -58,6 +61,7 @@ export default function FormAnnonce({
   cleBrouillon?: string;
   brouillonRepris?: boolean;
   onEffacerBrouillon?: () => void;
+  t: Messages["listingForm"];
 }) {
   const [etat, action, enCours] = useActionState<EtatAnnonce, FormData>(actionServeur, null);
   const [photosEnCours, setPhotosEnCours] = useState(false);
@@ -133,7 +137,7 @@ export default function FormAnnonce({
     >
       {cleBrouillon && (
         <div className="-mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-muted">
-          <p aria-live="polite">{sauve ? "Poko pibliye · sove sou telefòn ou" : "Poko pibliye"}</p>
+          <p aria-live="polite">{sauve ? t.draftSaved : t.draft}</p>
           {brouillonRepris && onEffacerBrouillon && (
             <button
               type="button"
@@ -144,7 +148,7 @@ export default function FormAnnonce({
               }}
               className="min-h-11 rounded-btn px-1 font-semibold text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
             >
-              Rekòmanse a zewo
+              {t.startOver}
             </button>
           )}
         </div>
@@ -157,24 +161,25 @@ export default function FormAnnonce({
           erreur={e.photos}
           onEnvoiEnCours={setPhotosEnCours}
           onChange={planifierSauvegarde}
+          t={t.photos}
         />
       </Section>
 
-      <Section titre="Detay">
-        <Champ id="titre" label="Tit" aide="Egzanp : Moto Haojue 125 2023, papye an règ" erreur={e.titre}>
+      <Section titre={t.details}>
+        <Champ id="titre" label={t.title} aide={t.titleHelp} erreur={e.titre}>
           <input
             id="titre"
             name="titre"
             defaultValue={v?.titre}
             maxLength={100}
             autoComplete="off"
-            placeholder="Kisa w ap vann…"
+            placeholder={t.titlePlaceholder}
             {...aria("titre")}
             className={classeChamp}
           />
         </Champ>
 
-        <Champ id="categorie" label="Kategori" erreur={e.categorie}>
+        <Champ id="categorie" label={t.category} erreur={e.categorie}>
           <select
             id="categorie"
             name="categorie"
@@ -184,7 +189,7 @@ export default function FormAnnonce({
             className={classeChamp}
           >
             <option value="" disabled>
-              Chwazi yon kategori
+              {t.pickCategory}
             </option>
             {CATEGORIES.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -197,7 +202,7 @@ export default function FormAnnonce({
         {/* L'état n'a pas de sens pour un terrain, un logement, un emploi ou un service */}
         {avecEtat(categorie) && (
           <fieldset aria-describedby={e.etat ? "etat-ere" : undefined} className="flex flex-col gap-1.5">
-            <legend className="mb-1.5 text-sm font-semibold">Eta</legend>
+            <legend className="mb-1.5 text-sm font-semibold">{t.condition}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {ETATS.map((et) => (
                 <label key={et.slug} className={classeChoix}>
@@ -225,7 +230,7 @@ export default function FormAnnonce({
             <>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="prix" className="text-sm font-semibold">
-                  Pri
+                  {t.price}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -235,13 +240,13 @@ export default function FormAnnonce({
                     autoComplete="off"
                     defaultValue={v?.prix}
                     onChange={(ev) => setPrixSaisi(ev.target.value)}
-                    placeholder="185000…"
+                    placeholder={t.pricePlaceholder}
                     aria-invalid={e.prix ? true : undefined}
                     aria-describedby={e.prix ? "prix-ere" : equivalent ? "prix-aide" : undefined}
                     className={`${classeChamp} flex-1 tabular-nums`}
                   />
                   <fieldset className="flex shrink-0 overflow-hidden rounded-btn border border-champ">
-                    <legend className="sr-only">Lajan</legend>
+                    <legend className="sr-only">{t.currency}</legend>
                     {(["HTG", "USD"] as const).map((d) => (
                       <label
                         key={d}
@@ -265,7 +270,7 @@ export default function FormAnnonce({
                 </div>
                 {equivalent && !e.prix && (
                   <p id="prix-aide" className="text-xs text-muted tabular-nums">
-                    ≈ {equivalent} dapre to jodi a
+                    {remplir(t.equivalent, { montant: equivalent })}
                   </p>
                 )}
                 <p id="prix-ere" aria-live="polite" className="text-sm text-wouj empty:hidden">
@@ -274,7 +279,7 @@ export default function FormAnnonce({
               </div>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
                 <input type="checkbox" name="a_debattre" defaultChecked={v?.a_debattre} className={classeCase} />
-                Pri a ka negosye
+                {t.negotiable}
               </label>
             </>
           )}
@@ -286,16 +291,16 @@ export default function FormAnnonce({
               onChange={(ev) => setGratuit(ev.target.checked)}
               className={classeCase}
             />
-            Se gratis
+            {t.free}
           </label>
           {/* Un don garde une devise valable : le serveur met le prix à 0 */}
           {gratuit && <input type="hidden" name="devise" value={devise} />}
         </div>
       </Section>
 
-      <Section titre="Kote">
+      <Section titre={t.location}>
         <div className="grid grid-cols-2 gap-3">
-          <Champ id="departement" label="Depatman" erreur={e.departement}>
+          <Champ id="departement" label={t.department} erreur={e.departement}>
             <select
               id="departement"
               name="departement"
@@ -305,7 +310,7 @@ export default function FormAnnonce({
               className={classeChamp}
             >
               <option value="" disabled>
-                Chwazi
+                {t.pick}
               </option>
               {DEPARTEMENTS.map((d) => (
                 <option key={d.slug} value={d.slug}>
@@ -314,7 +319,7 @@ export default function FormAnnonce({
               ))}
             </select>
           </Champ>
-          <Champ id="commune" label="Komin" erreur={e.commune}>
+          <Champ id="commune" label={t.commune} erreur={e.commune}>
             <input
               id="commune"
               name="commune"
@@ -322,7 +327,7 @@ export default function FormAnnonce({
               defaultValue={v?.commune}
               maxLength={60}
               autoComplete="off"
-              placeholder="Dèlma…"
+              placeholder={t.communePlaceholder}
               {...aria("commune")}
               className={classeChamp}
             />
@@ -336,8 +341,8 @@ export default function FormAnnonce({
 
         <Champ
           id="quartier"
-          label="Katye (si ou vle)"
-          aide="Sèlman non katye a. Pa janm mete adrès egzak ou."
+          label={t.neighborhood}
+          aide={t.neighborhoodHelp}
           erreur={e.quartier}
         >
           <input
@@ -346,7 +351,7 @@ export default function FormAnnonce({
             defaultValue={v?.quartier}
             maxLength={60}
             autoComplete="off"
-            placeholder="Dèlma 33…"
+            placeholder={t.neighborhoodPlaceholder}
             {...aria("quartier")}
             className={classeChamp}
           />
@@ -354,8 +359,8 @@ export default function FormAnnonce({
 
         <Champ
           id="description"
-          label="Deskripsyon"
-          aide="Pa mete nimewo telefòn : moun yo ap kontakte w sou WhatsApp ak bouton an."
+          label={t.description}
+          aide={t.descriptionHelp}
           erreur={e.description}
         >
           <textarea
@@ -364,7 +369,7 @@ export default function FormAnnonce({
             rows={5}
             maxLength={3000}
             defaultValue={v?.description}
-            placeholder="Ane, kilomèt, sa ki enkli… Plis detay = plis achtè."
+            placeholder={t.descriptionPlaceholder}
             {...aria("description")}
             className={`${classeChamp} h-auto py-3`}
           />
@@ -384,7 +389,7 @@ export default function FormAnnonce({
           disabled={enCours || photosEnCours}
           className={`${classeBoutonPrincipal} w-full`}
         >
-          {enCours ? libelleEnCours : photosEnCours ? "Foto yo poko fin voye…" : libelle}
+          {enCours ? (libelleEnCours ?? t.publishing) : photosEnCours ? t.photosUploading : (libelle ?? t.publish)}
         </button>
       </div>
     </form>

@@ -5,13 +5,15 @@ import { classeBoutonSecondaire, classeBoutonTexte, classeChamp } from "@/compon
 import { lireTaux, rechercherAnnonces } from "@/lib/annonces";
 import { filtreActif, lienListe, lireFiltres, lirePosition, nombreFiltres, triParDefaut, TRIS } from "@/lib/filtres";
 import { CATEGORIES, DEPARTEMENTS, ETATS } from "@/lib/haiti";
-import { AVIS_SIGNALEMENT } from "@/lib/validation/signalement";
+import { messages } from "@/lib/i18n";
+import { remplir } from "@/messages/remplir";
 
 type Params = { [key: string]: string | string[] | undefined };
 
 export default function Accueil({ searchParams }: { searchParams: Promise<Params> }) {
   // Le titre est prérendu (affiché tout de suite) ; la recherche, qui dépend
   // de l'URL, arrive juste après dans la zone <Suspense>.
+  const t = messages().home;
   return (
     <main
       id="kontni"
@@ -21,10 +23,10 @@ export default function Accueil({ searchParams }: { searchParams: Promise<Params
         <AvisSignalement searchParams={searchParams} />
       </Suspense>
       <h1 className="text-balance text-center text-2xl font-bold leading-tight sm:text-[28px]">
-        Achte ak vann fasil, toupre lakay ou.
+        {t.title}
       </h1>
       <p className="mt-1 text-pretty text-center text-muted">
-        Moto, machin, kay, telefòn, sèvis… nan tout 10 depatman yo.
+        {t.subtitle}
       </p>
       <Suspense fallback={<Chargement />}>
         <Recherche searchParams={searchParams} />
@@ -37,7 +39,7 @@ export default function Accueil({ searchParams }: { searchParams: Promise<Params
 // n'existe plus pour le public, le message s'affiche ici
 async function AvisSignalement({ searchParams }: { searchParams: Promise<Params> }) {
   const { siyale } = await searchParams;
-  const avis = typeof siyale === "string" ? AVIS_SIGNALEMENT[siyale] : undefined;
+  const avis = typeof siyale === "string" ? (messages().report.notices as Record<string, string>)[siyale] : undefined;
   if (!avis) return null;
   return (
     <p role="alert" className="mx-auto mb-4 max-w-3xl rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
@@ -50,7 +52,7 @@ function Chargement() {
   return (
     <div aria-busy="true">
       <p className="sr-only" role="status">
-        Chajman…
+        {messages().common.loading}
       </p>
       <div className="mx-auto mt-6 h-48 max-w-3xl rounded-3xl bg-surface-strong motion-safe:animate-pulse sm:h-16 sm:rounded-full" />
       <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
@@ -88,7 +90,9 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
   const nbFiltres = nombreFiltres(f);
   const communes = DEPARTEMENTS.find((d) => d.slug === f.dep)?.communes ?? [];
   const debutDeListe = !position.apre && position.paj === 1;
-  const tris = TRIS.filter((t) => t.slug !== "pertinans" || f.q);
+  const t = messages().home;
+  const libellesTri = messages().sort;
+  const tris = TRIS.filter((tri) => tri !== "pertinans" || f.q);
 
   // Simple formulaire GET : il marche même sans JavaScript,
   // ce qui garde la page légère sur les connexions lentes.
@@ -96,21 +100,21 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
     <>
       <form action="/" role="search" className="mx-auto mt-6 max-w-3xl">
         <div className="flex flex-col gap-1 rounded-3xl border border-hairline bg-canvas p-2 shadow-float sm:flex-row sm:items-center sm:gap-0 sm:rounded-full">
-          <Segment label="Kisa">
+          <Segment label={t.what}>
             <input
               name="q"
               type="search"
               defaultValue={f.q}
-              placeholder="Moto, iPhone, kay…"
+              placeholder={t.searchPlaceholder}
               autoComplete="off"
               enterKeyHint="search"
               className={champSegment}
             />
           </Segment>
           <span aria-hidden="true" className="mx-5 h-px bg-hairline sm:mx-0 sm:h-8 sm:w-px" />
-          <Segment label="Kategori">
+          <Segment label={t.category}>
             <select name="kat" defaultValue={f.kat} className={champSegment}>
-              <option value="">Tout kategori</option>
+              <option value="">{t.allCategories}</option>
               {CATEGORIES.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.nom}
@@ -119,9 +123,9 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
             </select>
           </Segment>
           <span aria-hidden="true" className="mx-5 h-px bg-hairline sm:mx-0 sm:h-8 sm:w-px" />
-          <Segment label="Ki kote">
+          <Segment label={t.where}>
             <select name="dep" defaultValue={f.dep} className={champSegment}>
-              <option value="">Tout depatman</option>
+              <option value="">{t.allDepartments}</option>
               {DEPARTEMENTS.map((d) => (
                 <option key={d.slug} value={d.slug}>
                   {d.nom}
@@ -131,14 +135,14 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
           </Segment>
           <button
             type="submit"
-            aria-label="Chèche"
+            aria-label={t.search}
             className="mt-1 flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-wouj px-4 font-medium text-white transition-colors hover:bg-wouj-active active:bg-wouj-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:mt-0 sm:w-12 sm:rounded-full sm:px-0"
           >
             <svg aria-hidden="true" viewBox="0 0 32 32" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="4">
               <circle cx="13" cy="13" r="9" />
               <path d="m20 20 9 9" />
             </svg>
-            <span className="sm:hidden">Chèche</span>
+            <span className="sm:hidden">{t.search}</span>
           </button>
         </div>
 
@@ -151,15 +155,15 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M4 6h16M7 12h10M10 18h4" />
             </svg>
-            Filtè{nbFiltres > 0 && <span className="tabular-nums"> · {nbFiltres}</span>}
+            {t.filters}{nbFiltres > 0 && <span className="tabular-nums"> · {nbFiltres}</span>}
           </summary>
 
           <div className="mt-3 grid gap-5 rounded-card border border-hairline bg-canvas p-4 sm:grid-cols-2 sm:p-5">
             <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold">Komin</span>
+              <span className="text-sm font-semibold">{t.commune}</span>
               {communes.length > 0 ? (
                 <select name="komin" defaultValue={f.komin} className={classeChamp}>
-                  <option value="">Tout komin</option>
+                  <option value="">{t.allCommunes}</option>
                   {communes.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -168,13 +172,13 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
                 </select>
               ) : (
                 <select disabled className={`${classeChamp} text-muted`}>
-                  <option>Chwazi yon depatman anvan</option>
+                  <option>{t.pickDepartmentFirst}</option>
                 </select>
               )}
             </label>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-semibold">Pri</legend>
+              <legend className="mb-2 text-sm font-semibold">{t.price}</legend>
               <div className="flex gap-2">
                 <input
                   name="min"
@@ -182,8 +186,8 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
                   inputMode="numeric"
                   min={0}
                   defaultValue={f.min}
-                  placeholder="Min"
-                  aria-label="Pri minimòm"
+                  placeholder={t.priceMin}
+                  aria-label={t.priceMinLabel}
                   autoComplete="off"
                   className={`${classeChamp} tabular-nums`}
                 />
@@ -193,8 +197,8 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
                   inputMode="numeric"
                   min={0}
                   defaultValue={f.max}
-                  placeholder="Maks"
-                  aria-label="Pri maksimòm"
+                  placeholder={t.priceMax}
+                  aria-label={t.priceMaxLabel}
                   autoComplete="off"
                   className={`${classeChamp} tabular-nums`}
                 />
@@ -213,7 +217,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
             </fieldset>
 
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Eta</legend>
+              <legend className="mb-2 text-sm font-semibold">{t.condition}</legend>
               <div className="grid grid-cols-2 gap-1">
                 {ETATS.map((e) => (
                   <label key={e.slug} className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -233,18 +237,18 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
             <div className="flex flex-col justify-between gap-4">
               <label className="flex min-h-11 cursor-pointer items-center gap-3">
                 <input type="checkbox" name="foto" value="1" defaultChecked={f.foto} className="h-5 w-5 accent-ink" />
-                Sèlman anons avèk foto
+                {t.withPhotos}
               </label>
               <div className="flex items-center gap-3">
                 <button type="submit" className={`${classeBoutonSecondaire} flex-1`}>
-                  Wè rezilta yo
+                  {t.showResults}
                 </button>
                 {nbFiltres > 0 && (
                   <Link
                     href={lienListe({ ...f, komin: "", min: undefined, max: undefined, eta: [], foto: false })}
                     className={classeBoutonTexte}
                   >
-                    Efase tout
+                    {t.clearAll}
                   </Link>
                 )}
               </div>
@@ -254,7 +258,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
       </form>
 
       <nav
-        aria-label="Kategori"
+        aria-label={t.category}
         className="sans-barre -mx-[max(1rem,env(safe-area-inset-left))] mt-6 flex snap-x scroll-px-4 gap-6 overflow-x-auto overscroll-x-contain border-b border-hairline px-[max(1rem,env(safe-area-inset-left))] sm:-mx-6 sm:mt-8 sm:gap-8 sm:px-6"
       >
         {CATEGORIES.map((c) => {
@@ -281,40 +285,34 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
 
       <div className="mb-4 mt-6 flex flex-wrap items-center justify-between gap-3 sm:mb-5 sm:mt-8">
         <h2 className="text-lg font-medium tracking-tight sm:text-[22px]">
-          {total === null ? (
-            "Lòt anons yo"
-          ) : (
-            <>
-              <span className="tabular-nums">{total}</span>
-              {actif ? " rezilta" : " anons ki fèk parèt"}
-              {f.q && <> pou « {f.q} »</>}
-            </>
-          )}
+          {total === null
+            ? t.otherListings
+            : remplir(f.q ? t.resultsFor : actif ? t.results : t.recent, { n: total, q: f.q })}
         </h2>
         {actif && (
           <Link
             href="/"
             className="flex h-11 shrink-0 items-center rounded-btn px-2 text-sm font-semibold text-ink underline hover:text-wouj focus-visible:outline-2 focus-visible:outline-bleu"
           >
-            Efase filt yo
+            {t.clearFilters}
           </Link>
         )}
       </div>
 
-      <nav aria-label="Klase" className="sans-barre mb-5 flex items-center gap-2 overflow-x-auto">
-        <span className="shrink-0 text-sm text-muted">Klase :</span>
-        {tris.map((t) => {
-          const choisi = f.tri === t.slug;
+      <nav aria-label={t.sortBy} className="sans-barre mb-5 flex items-center gap-2 overflow-x-auto">
+        <span className="shrink-0 text-sm text-muted">{t.sortLabel}</span>
+        {tris.map((tri) => {
+          const choisi = f.tri === tri;
           return (
             <Link
-              key={t.slug}
-              href={lienListe({ ...f, tri: t.slug })}
+              key={tri}
+              href={lienListe({ ...f, tri })}
               aria-current={choisi ? "true" : undefined}
               className={`flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu ${
                 choisi ? "border-ink bg-ink text-white" : "border-hairline hover:border-ink"
               }`}
             >
-              {t.nom}
+              {libellesTri[tri]}
             </Link>
           );
         })}
@@ -328,35 +326,35 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
         </div>
       ) : !actif ? (
         <div className="rounded-card bg-surface-soft p-8 text-center sm:p-10">
-          <p className="font-semibold">Poko gen anons sou MachePam.</p>
-          <p className="mt-1 text-sm text-muted">Se ou ki ka mete premye a !</p>
+          <p className="font-semibold">{t.emptyTitle}</p>
+          <p className="mt-1 text-sm text-muted">{t.emptyText}</p>
           <Link
             href="/mete-anons"
             className="mt-4 inline-flex h-12 items-center rounded-btn bg-wouj px-6 font-medium text-white transition-colors hover:bg-wouj-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            Mete yon anons
+            {t.publish}
           </Link>
         </div>
       ) : (
         <div className="rounded-card bg-surface-soft p-8 text-center sm:p-10">
-          <p className="font-semibold">Nou pa jwenn okenn anons.</p>
-          <p className="mt-1 text-sm text-muted">Eseye chanje filt yo oswa chèche yon lòt mo.</p>
+          <p className="font-semibold">{t.noResultTitle}</p>
+          <p className="mt-1 text-sm text-muted">{t.noResultText}</p>
           <Link href="/" className={`${classeBoutonSecondaire} mx-auto mt-4 w-fit`}>
-            Wè tout anons yo
+            {t.seeAll}
           </Link>
         </div>
       )}
 
       {(suivant || !debutDeListe) && (
-        <nav aria-label="Plis anons" className="mt-10 flex flex-col items-center gap-2">
+        <nav aria-label={t.moreLabel} className="mt-10 flex flex-col items-center gap-2">
           {suivant && (
             <Link href={lienListe(f, suivant)} rel="next" className={`${classeBoutonSecondaire} w-full sm:w-auto`}>
-              Chaje plis
+              {t.loadMore}
             </Link>
           )}
           {!debutDeListe && (
             <Link href={lienListe(f)} className={classeBoutonTexte}>
-              Tounen nan kòmansman
+              {t.backToStart}
             </Link>
           )}
         </nav>

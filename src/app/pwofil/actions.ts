@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { TAG_ANNONCES } from "@/lib/annonces";
 import { cheminSur, exigerConnexion } from "@/lib/auth";
 import { normaliserWhatsApp } from "@/lib/format";
+import { messages } from "@/lib/i18n";
+import { remplir } from "@/messages/remplir";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { confirmationValide, MOT_CONFIRMATION } from "@/lib/validation/compte";
 
@@ -40,10 +42,11 @@ export async function enregistrerProfil(_: EtatProfil, form: FormData): Promise<
   const next = String(form.get("next") ?? "");
   const whatsapp = normaliserWhatsApp(saisieWhatsApp);
 
+  const t = messages().profile.errors;
   const erreurs: NonNullable<EtatProfil>["erreurs"] = {};
-  if (nom.length < 2 || nom.length > 60) erreurs.nom = "Mete yon non ant 2 ak 60 karaktè.";
+  if (nom.length < 2 || nom.length > 60) erreurs.nom = t.name;
   if (!whatsapp)
-    erreurs.whatsapp = "Nimewo sa a pa bon. Egzanp : 3712 3456 oswa +509 3712 3456.";
+    erreurs.whatsapp = t.whatsapp;
   if (!whatsapp || Object.keys(erreurs).length) {
     return { erreurs, valeurs: { nom, whatsapp: saisieWhatsApp } };
   }
@@ -54,7 +57,7 @@ export async function enregistrerProfil(_: EtatProfil, form: FormData): Promise<
 
   if (erreurNom || erreurContact) {
     return {
-      erreurs: { general: "Nou pa rive anrejistre pwofil la. Eseye ankò." },
+      erreurs: { general: t.saveFailed },
       valeurs: { nom, whatsapp: saisieWhatsApp },
     };
   }
@@ -74,13 +77,14 @@ export type EtatSuppression = { message: string } | null;
 // Si les photos ne partent pas, on s'arrête : rien n'est supprimé à moitié.
 export async function supprimerCompte(_: EtatSuppression, form: FormData): Promise<EtatSuppression> {
   const utilisateur = await exigerConnexion("/pwofil");
+  const t = messages().profile.deleteAccount;
   if (!confirmationValide(String(form.get("konfimasyon") ?? ""))) {
-    return { message: `Ekri ${MOT_CONFIRMATION} pou konfime.` };
+    return { message: remplir(t.confirmError, { mot: MOT_CONFIRMATION }) };
   }
 
   const supabase = await supabaseServeur();
   const stockage = supabase.storage.from("foto");
-  const echec = { message: "Nou pa rive efase kont lan. Eseye ankò." };
+  const echec = { message: t.failed };
 
   // Les photos sont rangées à plat dans foto/<id>/ ; on vide le dossier par lots
   for (;;) {

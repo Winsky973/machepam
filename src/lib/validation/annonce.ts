@@ -1,8 +1,11 @@
 import { z } from "zod";
 import { CATEGORIES, DEPARTEMENTS, ETATS, type Etat, trouverCategorie } from "@/lib/haiti";
-import { MESSAGES_COORDONNEE, trouverCoordonnee } from "./coordonnees";
+import type { Messages } from "@/messages/ht";
+import { trouverCoordonnee } from "./coordonnees";
 
 // Formulaire d'annonce : schéma partagé par le formulaire et le serveur.
+// Les erreurs sont des codes (clés de validation.* ou contactDetails.* du
+// dictionnaire), traduits par erreursParChamp : un seul schéma pour toutes les langues.
 // Les photos se vérifient à part (elles dépendent du compte connecté).
 
 export const MAX_PHOTOS = 8;
@@ -36,24 +39,22 @@ export function avecEtat(categorie: string) {
 export const schemaAnnonce = z
   .object({
     titre: texte.pipe(
-      z.string().min(5, { error: "Tit la dwe gen ant 5 ak 100 karaktè." }).max(100, {
-        error: "Tit la dwe gen ant 5 ak 100 karaktè.",
-      }),
+      z.string().min(5, { error: "titleLength" }).max(100, { error: "titleLength" }),
     ),
-    description: texte.pipe(z.string().max(3000, { error: "Deskripsyon an twò long (3000 karaktè maksimòm)." })),
-    categorie: texte.pipe(z.string().refine((s) => SLUGS_CATEGORIES.has(s), { error: "Chwazi yon kategori." })),
+    description: texte.pipe(z.string().max(3000, { error: "descriptionLength" })),
+    categorie: texte.pipe(z.string().refine((s) => SLUGS_CATEGORIES.has(s), { error: "category" })),
     etat: texte,
     gratuit: caseACocher,
     prix: texte,
-    devise: texte.pipe(z.enum(["HTG", "USD"], { error: "Chwazi HTG oswa $ US." })),
+    devise: texte.pipe(z.enum(["HTG", "USD"], { error: "currency" })),
     a_debattre: caseACocher,
-    departement: texte.pipe(z.string().refine((s) => SLUGS_DEPARTEMENTS.has(s), { error: "Chwazi yon depatman." })),
-    commune: texte.pipe(z.string().min(2, { error: "Ekri komin nan." }).max(60, { error: "Ekri komin nan." })),
+    departement: texte.pipe(z.string().refine((s) => SLUGS_DEPARTEMENTS.has(s), { error: "department" })),
+    commune: texte.pipe(z.string().min(2, { error: "commune" }).max(60, { error: "commune" })),
     quartier: texte.pipe(
       z
         .string()
-        .max(60, { error: "Non katye a twò long (60 karaktè maksimòm)." })
-        .refine((s) => s.length !== 1, { error: "Ekri non katye a an antye." }),
+        .max(60, { error: "neighborhoodLength" })
+        .refine((s) => s.length !== 1, { error: "neighborhoodShort" }),
     ),
   })
   // Contrôles entre champs, faits même si un autre champ est déjà en erreur :
@@ -62,15 +63,15 @@ export const schemaAnnonce = z
     (v, ctx) => {
       // Un don n'a pas de prix : ce qui a pu être saisi est ignoré
       if (!v.gratuit && lirePrix(v.prix) === null) {
-        ctx.addIssue({ code: "custom", path: ["prix"], message: "Mete yon pri ki valab, an chif san santim. Egzanp : 185000" });
+        ctx.addIssue({ code: "custom", path: ["prix"], message: "price" });
       }
       if (avecEtat(v.categorie) && !SLUGS_ETATS.has(v.etat)) {
-        ctx.addIssue({ code: "custom", path: ["etat"], message: "Di nan ki eta bagay la ye." });
+        ctx.addIssue({ code: "custom", path: ["etat"], message: "condition" });
       }
       // Ni numéro, ni email, ni adresse : le contact passe par le bouton WhatsApp
       for (const champ of ["titre", "description", "quartier"] as const) {
         const motif = trouverCoordonnee(v[champ]);
-        if (motif) ctx.addIssue({ code: "custom", path: [champ], message: MESSAGES_COORDONNEE[motif] });
+        if (motif) ctx.addIssue({ code: "custom", path: [champ], message: motif });
       }
     },
     { when: () => true },
@@ -95,12 +96,13 @@ export const schemaAnnonce = z
 export type DonneesAnnonce = z.output<typeof schemaAnnonce>;
 export type ChampAnnonce = keyof z.input<typeof schemaAnnonce>;
 
-// Premier message d'erreur de chaque champ, pour l'afficher sous le champ
-export function erreursParChamp(erreur: z.ZodError) {
+// Premier message d'erreur de chaque champ, traduit, pour l'afficher sous le champ
+export function erreursParChamp(erreur: z.ZodError, t: Messages) {
+  const textes: Record<string, string> = { ...t.validation, ...t.contactDetails };
   const erreurs: Partial<Record<ChampAnnonce, string>> = {};
   for (const issue of erreur.issues) {
     const champ = issue.path[0] as ChampAnnonce | undefined;
-    if (champ && !erreurs[champ]) erreurs[champ] = issue.message;
+    if (champ && !erreurs[champ]) erreurs[champ] = textes[issue.message] ?? issue.message;
   }
   return erreurs;
 }

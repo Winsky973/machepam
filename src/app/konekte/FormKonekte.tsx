@@ -3,12 +3,16 @@
 import { useActionState, useEffect, useState } from "react";
 import { classeBoutonPrincipal, classeBoutonTexte, classeChamp } from "@/components/Champ";
 import { DELAI_RENVOI_S, LONGUEUR_CODE } from "@/lib/validation/konekte";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
+
+type Textes = Messages["signIn"]["form"];
 import { envoyerCode, verifierCode, type EtatCode, type EtatEmail } from "./actions";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 // Étape 1 (email) puis étape 2 (code). L'étape 2 s'affiche dès que l'envoi a réussi.
-export default function FormKonekte({ next }: { next: string }) {
+export default function FormKonekte({ next, t }: { next: string; t: Textes }) {
   const [etat, envoyer, envoiEnCours] = useActionState<EtatEmail, FormData>(envoyerCode, null);
   const [changerEmail, setChangerEmail] = useState(false);
 
@@ -29,6 +33,7 @@ export default function FormKonekte({ next }: { next: string }) {
         renvoyer={envoyer}
         renvoiEnCours={envoiEnCours}
         onChangerEmail={() => setChangerEmail(true)}
+        t={t}
       />
     );
   }
@@ -38,7 +43,7 @@ export default function FormKonekte({ next }: { next: string }) {
     <form action={envoyer} className="flex flex-col gap-3" noValidate>
       <input type="hidden" name="next" value={next} />
       <label htmlFor="email" className="text-sm font-semibold">
-        Imèl
+        {t.email}
       </label>
       <input
         id="email"
@@ -49,7 +54,7 @@ export default function FormKonekte({ next }: { next: string }) {
         spellCheck={false}
         required
         defaultValue={etat?.email}
-        placeholder="non@gmail.com…"
+        placeholder={t.emailPlaceholder}
         aria-invalid={erreur ? true : undefined}
         aria-describedby="email-ere"
         className={classeChamp}
@@ -58,12 +63,12 @@ export default function FormKonekte({ next }: { next: string }) {
         {erreur}
       </p>
       <button type="submit" disabled={envoiEnCours} className={classeBoutonPrincipal}>
-        {envoiEnCours ? "Ap voye…" : "Voye kòd la"}
+        {envoiEnCours ? t.sending : t.send}
       </button>
 
       <div className="my-2 flex items-center gap-3 text-sm text-muted" aria-hidden="true">
         <span className="h-px flex-1 bg-hairline" />
-        oswa
+        {t.or}
         <span className="h-px flex-1 bg-hairline" />
       </div>
       <div
@@ -71,15 +76,14 @@ export default function FormKonekte({ next }: { next: string }) {
         className="flex items-center justify-between gap-3 rounded-btn border border-dashed border-hairline px-4 py-3 text-muted"
       >
         <span className="text-sm">
-          Resevwa kòd la sou WhatsApp
-          <span className="block text-xs">Ap vini byento</span>
+          {t.whatsapp}
+          <span className="block text-xs">{t.comingSoon}</span>
         </span>
-        <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-xs font-semibold text-ink">Pita</span>
+        <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-xs font-semibold text-ink">{t.later}</span>
       </div>
 
       <p className="mt-2 text-center text-xs text-muted">
-        Pa gen modpas. Si ou poko gen kont, n ap kreye l pou ou. Lè ou konekte, ou dakò ak kondisyon itilizasyon yo ak
-        règ vi prive MachePam.
+        {t.terms}
       </p>
     </form>
   );
@@ -92,6 +96,7 @@ function EtapeCode({
   renvoyer,
   renvoiEnCours,
   onChangerEmail,
+  t,
 }: {
   email: string;
   next: string;
@@ -99,11 +104,13 @@ function EtapeCode({
   renvoyer: (f: FormData) => void;
   renvoiEnCours: boolean;
   onChangerEmail: () => void;
+  t: Textes;
 }) {
   const [etat, verifier, enCours] = useActionState<EtatCode, FormData>(verifierCode, null);
   const [code, setCode] = useState("");
   const reste = useCompteARebours(envoyeLe, DELAI_RENVOI_S);
   const erreur = etat?.message ?? "";
+  const [avantEmail, apresEmail] = remplir(t.codeSent, { n: LONGUEUR_CODE }).split("{email}");
 
   return (
     <div>
@@ -112,38 +119,39 @@ function EtapeCode({
         onClick={onChangerEmail}
         className={`-ml-1 ${classeBoutonTexte} text-sm no-underline`}
       >
-        <span aria-hidden="true">←</span> Chanje imèl la
+        <span aria-hidden="true">←</span> {t.changeEmail}
       </button>
 
-      <h2 className="mt-2 text-xl font-semibold tracking-tight">Tcheke imèl ou</h2>
+      <h2 className="mt-2 text-xl font-semibold tracking-tight">{t.checkEmail}</h2>
       <p className="mt-1 break-words text-pretty text-muted" role="status">
-        Nou voye yon kòd {LONGUEUR_CODE} chif nan <strong className="font-semibold text-ink">{email}</strong>. Si ou pa
-        wè l, gade nan dosye Spam lan.
+        {avantEmail}
+        <strong className="font-semibold text-ink">{email}</strong>
+        {apresEmail}
       </p>
 
       <form action={verifier} className="mt-6 flex flex-col gap-3" noValidate>
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={next} />
         <label htmlFor="kod" className="text-sm font-semibold">
-          Kòd la
+          {t.code}
         </label>
         <ChampCode valeur={code} onChange={setCode} invalide={!!erreur} />
         <p id="kod-ere" aria-live="polite" className="min-h-5 text-sm text-wouj">
           {erreur}
         </p>
         <button type="submit" disabled={enCours || code.length < LONGUEUR_CODE} className={classeBoutonPrincipal}>
-          {enCours ? "Ap verifye…" : "Konfime"}
+          {enCours ? t.verifying : t.confirm}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-muted">Ou ka klike sou lyen ki nan imèl la tou.</p>
+      <p className="mt-4 text-center text-sm text-muted">{t.linkAlso}</p>
 
       <form action={renvoyer} className="mt-2 text-center">
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={next} />
         {reste > 0 ? (
           <p className="flex h-11 items-center justify-center text-sm text-muted tabular-nums" aria-live="off">
-            Ou ka mande yon lòt kòd nan 0:{String(reste).padStart(2, "0")}
+            {remplir(t.resendIn, { temps: `0:${String(reste).padStart(2, "0")}` })}
           </p>
         ) : (
           <button
@@ -151,7 +159,7 @@ function EtapeCode({
             disabled={renvoiEnCours}
             className={`${classeBoutonTexte} text-sm`}
           >
-            {renvoiEnCours ? "Ap voye…" : "Voye yon lòt kòd"}
+            {renvoiEnCours ? t.sending : t.resend}
           </button>
         )}
       </form>

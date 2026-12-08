@@ -4,10 +4,11 @@ import AnnonceCard from "@/components/AnnonceCard";
 import { classeBoutonSecondaire, classeBoutonTexte } from "@/components/Champ";
 import { type Annonce, COLONNES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
+import { messages } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 import { basculerFavori } from "./actions";
 
-export const metadata = { title: "Favori mwen · MachePam" };
+export const metadata = { title: messages().favorites.metaTitle };
 
 export default function Favori() {
   return (
@@ -15,7 +16,7 @@ export default function Favori() {
       id="kontni"
       className="mx-auto w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:px-6 sm:py-10"
     >
-      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Favori mwen</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{messages().favorites.title}</h1>
       <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
         <Liste />
       </Suspense>
@@ -38,14 +39,15 @@ async function Liste() {
 
   if (error) throw new Error(`Lecture des favoris impossible : ${error.message}`);
   const lignes = (data ?? []) as unknown as Ligne[];
+  const t = messages().favorites;
 
   if (lignes.length === 0) {
     return (
       <div className="mt-6 rounded-card bg-surface-soft p-8 text-center sm:p-10">
-        <p className="font-semibold">Ou poko gen favori.</p>
-        <p className="mt-1 text-sm text-muted">Touche ♡ sou yon anons pou w jwenn li isit la pita.</p>
+        <p className="font-semibold">{t.emptyTitle}</p>
+        <p className="mt-1 text-sm text-muted">{t.emptyText}</p>
         <Link href="/" className={`${classeBoutonSecondaire} mx-auto mt-4 w-fit`}>
-          Gade anons yo
+          {t.browse}
         </Link>
       </div>
     );
@@ -59,12 +61,12 @@ async function Liste() {
             <AnnonceCard annonce={{ ...annonce, prix: Number(annonce.prix) }} />
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-card bg-surface-soft p-4 text-center text-sm text-muted">
-              Anons sa a pa disponib ankò : li vann, li ekspire oswa yo retire l.
+              {t.unavailable}
             </div>
           )}
           <form action={basculerFavori.bind(null, annonce_id, "/favori", false)}>
             <button type="submit" className={`${classeBoutonTexte} text-sm`}>
-              Retire l nan favori
+              {t.remove}
             </button>
           </form>
         </li>

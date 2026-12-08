@@ -18,7 +18,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
    - Le numéro vit dans `contacts_vendeur`, lisible seulement par son propriétaire.
    - Il n'en sort que par la fonction SQL `contact_vendeur(annonce)` (`security definer`), appelée avec la session de l'acheteur : elle vérifie la connexion, applique la limite de 30 contacts par heure, journalise le clic et renvoie le numéro.
    - Le Route Handler `kontak/[id]` appelle cette fonction puis redirige (302) vers `wa.me`. Le numéro n'apparaît jamais dans une page. **Aucune clé secrète dans l'application.**
-4. **Kreyòl par défaut.** L'interface est en kreyòl, le français et l'anglais arrivent en option. ⚠ Les textes sont aujourd'hui écrits en dur dans les composants : ils passeront dans des fichiers de traduction.
+4. **Kreyòl par défaut.** L'interface est en kreyòl, le français et l'anglais arrivent en option. Les textes sont dans `src/messages/` (voir [Textes](#textes)).
 5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
 6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
 7. **Chaque octet compte.**
@@ -91,7 +91,8 @@ src/
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
-    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse), liens.ts (`cheminAnnonce` : toujours l'utiliser pour lier une fiche), site.ts (`urlSite`)
+    auth.ts, format.ts, photos.ts, haiti.ts, cycle.ts, limites.ts, brouillon.ts, filtres.ts (filtres, tri et curseur lus depuis l'adresse), liens.ts (`cheminAnnonce` : toujours l'utiliser pour lier une fiche), site.ts (`urlSite`), i18n.ts (`messages()`)
+  messages/                     # ht.ts (dictionnaire), remplir.ts (trous {nom}), erreur.ts (page d'erreur)
 supabase/migrations/             # SQL versionné, voir supabase/README.md
 supabase/seed.sql                # données de démo, base locale uniquement
 docs/                           # PRD-MachePam.pdf, maquette.md
@@ -203,7 +204,10 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 ### Textes
 
 - Kreyòl standard (orthographe officielle), ton simple et direct, phrases courtes.
-- Clés de traduction en anglais, rangées par domaine : `listing.form.price`.
+- Aucun texte affiché en dur dans un composant : tout est dans [src/messages/ht.ts](src/messages/ht.ts), clés en anglais rangées par domaine (`listingForm.price`). `src/messages/textes.test.ts` échoue sinon.
+- Côté serveur : `messages()` ([src/lib/i18n.ts](src/lib/i18n.ts)). Un composant client n'importe jamais le dictionnaire (il partirait en entier dans le JS) : le composant serveur parent lui passe ses textes en props (`t`).
+- Textes à trous : `"{n} rezilta pou « {q} »"` et `remplir(modele, { n, q })` ([src/messages/remplir.ts](src/messages/remplir.ts)) ; de simples chaînes, sans fonction, pour passer en props et se traduire sans toucher au code.
+- Les schémas Zod renvoient des codes (`validation.*`, `contactDetails.*`), traduits par l'action ; les noms des catégories, départements, communes et états restent dans `haiti.ts` (recopie de la base).
 - Libellés de référence : « Kontakte sou WhatsApp », « Pibliye yon anons », « Chache », « Konsey sekirite ».
 
 ## Variables d'environnement

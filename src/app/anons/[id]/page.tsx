@@ -11,7 +11,8 @@ import { cheminKontak } from "@/lib/kontak";
 import { cheminAnnonce, idDepuisSegment } from "@/lib/liens";
 import { OPEN_GRAPH } from "@/lib/site";
 import { aTroisTailles, cheminMoyen } from "@/lib/photos";
-import { AVIS_SIGNALEMENT } from "@/lib/validation/signalement";
+import { type Messages, messages } from "@/lib/i18n";
+import { remplir } from "@/messages/remplir";
 
 type Props = { params: Promise<{ id: string }> };
 type PropsPage = Props & { searchParams: Promise<{ kontak?: string | string[]; siyale?: string | string[] }> };
@@ -26,10 +27,11 @@ function lireAnnonce(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [annonce, taux] = await Promise.all([lireAnnonce(params), lireTaux()]);
-  if (!annonce) return { title: "Anons pa jwenn · MachePam" };
+  const t = messages();
+  if (!annonce) return { title: t.common.notFoundTitle };
 
   const departement = trouverDepartement(annonce.departement);
-  const prix = libellePrix(annonce);
+  const prix = libellePrix(annonce, t.common.free);
   const equivalent = annonce.gratuit || !taux ? null : equivalentPrix(annonce.prix, annonce.devise, taux);
   const lieu = [annonce.commune, departement?.nom].filter(Boolean).join(", ");
   // Aperçu WhatsApp : prix et lieu d'abord, puis le début de la description
@@ -83,7 +85,7 @@ function Squelette() {
   return (
     <div aria-busy="true">
       <p className="sr-only" role="status">
-        Chajman…
+        {messages().common.loading}
       </p>
       <div className="h-11 w-11 rounded-full bg-surface-strong" />
       <div className="mt-4 h-7 w-3/4 rounded bg-surface-strong" />
@@ -94,17 +96,13 @@ function Squelette() {
 
 // Retour de /kontak/[id] quand WhatsApp n'a pas pu s'ouvrir (?kontak=…),
 // ou d'un signalement (?siyale=…)
-const AVIS_KONTAK: Record<string, string> = {
-  limit: "Ou kontakte twòp vandè nan yon èdtan. Tann yon ti tan epi eseye ankò.",
-  "san-nimewo": "Vandè sa a poko mete nimewo WhatsApp li. Eseye ankò pita.",
-  ere: "Nou pa t rive louvri WhatsApp. Eseye ankò.",
-};
 
 async function Avis({ searchParams }: Pick<PropsPage, "searchParams">) {
   const { kontak, siyale } = await searchParams;
+  const t = messages();
   const avis =
-    (typeof kontak === "string" ? AVIS_KONTAK[kontak] : undefined) ??
-    (typeof siyale === "string" ? AVIS_SIGNALEMENT[siyale] : undefined);
+    (typeof kontak === "string" ? (t.listing.contactNotices as Record<string, string>)[kontak] : undefined) ??
+    (typeof siyale === "string" ? (t.report.notices as Record<string, string>)[siyale] : undefined);
   if (!avis) return null;
   return (
     <p role="alert" className="mb-4 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
@@ -122,7 +120,7 @@ function BoutonWhatsApp({ id, className = "" }: { id: string; className?: string
       rel="nofollow"
       className={`flex h-12 items-center justify-center rounded-btn bg-wouj px-5 font-medium text-white transition-colors hover:bg-wouj-active active:bg-wouj-active ${focus} ${className}`}
     >
-      Kontakte sou WhatsApp
+      {messages().listing.contact}
     </a>
   );
 }
@@ -131,23 +129,24 @@ async function Contenu({ params }: Props) {
   const [annonce, taux] = await Promise.all([lireAnnonce(params), lireTaux()]);
   if (!annonce) notFound();
 
+  const t = messages();
   const categorie = trouverCategorie(annonce.categorie);
   const departement = trouverDepartement(annonce.departement);
   const etat = trouverEtat(annonce.etat);
   const lieu = [annonce.quartier, annonce.commune, departement?.nom].filter(Boolean).join(", ");
-  const prix = libellePrix(annonce);
+  const prix = libellePrix(annonce, t.common.free);
   // Équivalent indicatif dans l'autre devise, au taux saisi pour le jour
   const equivalent = annonce.gratuit || !taux ? null : equivalentPrix(annonce.prix, annonce.devise, taux);
-  const discutable = annonce.a_debattre && !annonce.gratuit ? "Pri a ka negosye" : null;
+  const discutable = annonce.a_debattre && !annonce.gratuit ? t.listing.priceNegotiable : null;
   const sousPrix = [equivalent && `≈ ${equivalent}`, discutable].filter(Boolean).join(" · ") || null;
-  const vendeur = annonce.vendeur?.nom || "Vandè";
+  const vendeur = annonce.vendeur?.nom || t.listing.seller;
 
   return (
     <>
       <div className="flex items-center gap-2">
         <Link
           href="/"
-          aria-label="Retounen nan anons yo"
+          aria-label={t.listing.back}
           className={`flex h-11 w-11 items-center justify-center rounded-full bg-surface-strong text-lg text-ink transition-colors hover:bg-hairline active:bg-hairline ${focus}`}
         >
           <span aria-hidden="true">←</span>
@@ -169,10 +168,10 @@ async function Contenu({ params }: Props) {
         {annonce.titre}
       </h1>
       <p className="mt-1 text-sm text-muted">
-        {lieu} · Pibliye {formatDate(annonce.cree_le)}
+        {lieu} · {remplir(t.listing.publishedOn, { date: formatDate(annonce.cree_le) })}
       </p>
 
-      <Galerie photos={annonce.photos} titre={annonce.titre} icone={categorie?.icone ?? "📦"} />
+      <Galerie photos={annonce.photos} titre={annonce.titre} icone={categorie?.icone ?? "📦"} t={t.listing} />
 
       {/* Prix visible tout de suite sur mobile (la carte de droite n'existe qu'en md+) */}
       <p className="mt-4 text-2xl font-semibold tabular-nums md:hidden">{prix}</p>
@@ -188,23 +187,21 @@ async function Contenu({ params }: Props) {
               {vendeur.charAt(0)}
             </div>
             <div className="min-w-0">
-              <p className="break-words font-semibold">Vandè : {vendeur}</p>
-              <p className="text-sm text-muted">
-                Kontak dirèk sou WhatsApp
-              </p>
+              <p className="break-words font-semibold">{remplir(t.listing.sellerLabel, { nom: vendeur })}</p>
+              <p className="text-sm text-muted">{t.listing.directContact}</p>
             </div>
           </div>
 
           {etat && (
             <dl className="mt-6 flex gap-2 text-body">
-              <dt className="font-semibold text-ink">Eta :</dt>
+              <dt className="font-semibold text-ink">{t.listing.condition}</dt>
               <dd>{etat.nom}</dd>
             </dl>
           )}
 
           {annonce.description && (
             <>
-              <h2 className="mt-6 text-xl font-semibold tracking-tight">Deskripsyon</h2>
+              <h2 className="mt-6 text-xl font-semibold tracking-tight">{t.listing.description}</h2>
               <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-body">
                 {annonce.description}
               </p>
@@ -212,17 +209,16 @@ async function Contenu({ params }: Props) {
           )}
 
           <div className="mt-8 border-t border-hairline pt-6">
-            <h2 className="text-xl font-semibold tracking-tight">Konsèy sekirite</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t.listing.safetyTitle}</h2>
             <ul className="mt-3 space-y-3 text-body">
               <li className="flex gap-3">
-                <span aria-hidden="true">🤝</span>Rankontre vandè a nan yon kote piblik, lajounen.
+                <span aria-hidden="true">🤝</span>{t.listing.safetyMeet}
               </li>
               <li className="flex gap-3">
-                <span aria-hidden="true">💵</span>Pa janm voye lajan anvan ou wè sa w ap achte a.
+                <span aria-hidden="true">💵</span>{t.listing.safetyMoney}
               </li>
               <li className="flex gap-3">
-                <span aria-hidden="true">📄</span>Pou yon tè oswa yon kay, verifye papye yo ak yon
-                notè.
+                <span aria-hidden="true">📄</span>{t.listing.safetyPapers}
               </li>
             </ul>
           </div>
@@ -242,9 +238,7 @@ async function Contenu({ params }: Props) {
             {sousPrix && <p className="text-sm text-muted tabular-nums">{sousPrix}</p>}
             <p className="mt-1 text-sm text-muted">{lieu}</p>
             <BoutonWhatsApp id={annonce.id} className="mt-5" />
-            <p className="mt-3 text-center text-xs text-muted">
-              Mesaj la ap gen tit anons lan ladan l deja.
-            </p>
+            <p className="mt-3 text-center text-xs text-muted">{t.listing.messageHint}</p>
           </div>
         </aside>
       </div>
@@ -264,7 +258,7 @@ async function Contenu({ params }: Props) {
 }
 
 // Galerie : défilement horizontal au doigt (snap), une photo à la fois.
-function Galerie({ photos, titre, icone }: { photos: string[]; titre: string; icone: string }) {
+function Galerie({ photos, titre, icone, t }: { photos: string[]; titre: string; icone: string; t: Messages["listing"] }) {
   if (!photos.length) {
     return (
       <div
@@ -278,7 +272,7 @@ function Galerie({ photos, titre, icone }: { photos: string[]; titre: string; ic
   return (
     <div className="mt-4 sm:mt-5">
       <ul
-        aria-label={`Foto (${photos.length})`}
+        aria-label={remplir(t.photos, { n: photos.length })}
         tabIndex={photos.length > 1 ? 0 : undefined}
         className="sans-barre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain rounded-card"
       >
@@ -293,7 +287,7 @@ function Galerie({ photos, titre, icone }: { photos: string[]; titre: string; ic
                   : undefined
               }
               sizes="(min-width: 1080px) 700px, (min-width: 768px) 60vw, 100vw"
-              alt={`${titre}, foto ${i + 1} sou ${photos.length}`}
+              alt={remplir(t.photoAlt, { titre, i: i + 1, n: photos.length })}
               width={1600}
               height={1200}
               loading={i === 0 ? "eager" : "lazy"}
@@ -310,7 +304,7 @@ function Galerie({ photos, titre, icone }: { photos: string[]; titre: string; ic
         ))}
       </ul>
       {photos.length > 1 && (
-        <p className="mt-1 text-center text-xs text-muted">Glise pou wè lòt foto yo</p>
+        <p className="mt-1 text-center text-xs text-muted">{t.swipe}</p>
       )}
     </div>
   );

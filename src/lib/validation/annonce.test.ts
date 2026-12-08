@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { erreursParChamp, lirePrix, schemaAnnonce } from "./annonce";
+import { ht } from "@/messages/ht";
 
 const valide = {
   titre: "  Moto Haojue 125 2023 ",
@@ -15,7 +16,7 @@ const valide = {
 
 const erreurs = (entree: Record<string, unknown>) => {
   const r = schemaAnnonce.safeParse(entree);
-  return r.success ? {} : erreursParChamp(r.error);
+  return r.success ? {} : erreursParChamp(r.error, ht);
 };
 
 describe("lirePrix", () => {

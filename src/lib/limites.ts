@@ -4,31 +4,25 @@
 // mon_quota().
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Messages } from "@/messages/ht";
+import { remplir } from "@/messages/remplir";
 
 export type Quota = { actives: number; publiees_24h: number; max_actives: number; max_par_jour: number };
 
 // Code renvoyé par la base → message pour le vendeur. Sans quota (lecture
 // impossible), le message reste juste, sans chiffre.
-export function messageLimite(code: string | undefined, quota: Quota | null) {
-  if (code === "MP009") {
-    const combien = quota ? `${quota.max_actives} anons aktif` : "kantite anons aktif ou gen dwa a";
-    return `Ou gen ${combien} deja. Make youn vann oswa efase youn pou w ka mete yon lòt.`;
-  }
-  if (code === "MP014") {
-    return "Ekip MachePam bloke kont ou. Ou pa ka pibliye ni chanje anons ankò.";
-  }
-  if (code === "MP010") {
-    const combien = quota ? `${quota.max_par_jour} anons` : "tout anons ou gen dwa";
-    return `Ou deja pibliye ${combien} nan 24 èdtan. Tann demen pou w mete yon lòt.`;
-  }
+export function messageLimite(code: string | undefined, quota: Quota | null, t: Messages["limits"]) {
+  if (code === "MP009") return quota ? remplir(t.activeWithQuota, { max: quota.max_actives }) : t.active;
+  if (code === "MP010") return quota ? remplir(t.dailyWithQuota, { max: quota.max_par_jour }) : t.daily;
+  if (code === "MP014") return t.banned;
   return null;
 }
 
 // Limite déjà atteinte avant même de remplir le formulaire
-export function limiteAtteinte(quota: Quota | null) {
+export function limiteAtteinte(quota: Quota | null, t: Messages["limits"]) {
   if (!quota) return null;
-  if (quota.actives >= quota.max_actives) return messageLimite("MP009", quota);
-  if (quota.publiees_24h >= quota.max_par_jour) return messageLimite("MP010", quota);
+  if (quota.actives >= quota.max_actives) return messageLimite("MP009", quota, t);
+  if (quota.publiees_24h >= quota.max_par_jour) return messageLimite("MP010", quota, t);
   return null;
 }
 
