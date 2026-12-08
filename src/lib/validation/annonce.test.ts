@@ -56,6 +56,14 @@ describe("schemaAnnonce", () => {
     });
   });
 
+  it("refuse numéro, email ou adresse, sous le champ concerné", () => {
+    expect(erreurs({ ...valide, description: "Rele m 3712 3456" }).description).toMatch(/nimewo telefòn/);
+    expect(erreurs({ ...valide, titre: "Moto, ekri jan@gmail.com" }).titre).toMatch(/imèl/);
+    expect(erreurs({ ...valide, quartier: "Ri Kapwa #12" }).quartier).toMatch(/adrès egzak/);
+    // Le reste de l'annonce est bon : aucune autre erreur
+    expect(Object.keys(erreurs({ ...valide, description: "wa.me/x" }))).toEqual(["description"]);
+  });
+
   it("met le quartier à null quand il est vide", () => {
     expect(schemaAnnonce.parse({ ...valide, quartier: "" }).quartier).toBeNull();
     expect(schemaAnnonce.parse({ ...valide, quartier: undefined }).quartier).toBeNull();
