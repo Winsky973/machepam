@@ -47,7 +47,7 @@ export default function PanneauFiltres({
           type="button"
           popoverTarget="filtres"
           popoverTargetAction="hide"
-          aria-label={t.close}
+          aria-label={tout.common.close}
           className={`flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-bleu ${col("lg:hidden")}`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">

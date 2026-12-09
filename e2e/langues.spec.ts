@@ -78,7 +78,8 @@ test("une fiche s'ouvre en anglais, avec ses liens et sa canonique en anglais", 
   const html = await (await page.request.get(chemin)).text();
   expect(html).toMatch(new RegExp(`rel="canonical" href="[^"]*${chemin}"`));
   expect(html).toMatch(new RegExp(`hrefLang="ht" href="[^"]*${sansPrefixe}"`, "i"));
-  expect(html).not.toMatch(/wa\.me/);
+  // Seul lien wa.me permis : Pataje, partage sans destinataire (wa.me/?text=…)
+  expect(html).not.toMatch(/wa\.me\/(?!\?text=)/);
 });
 
 test("l'image d'aperçu existe dans chaque langue", async ({ request }) => {

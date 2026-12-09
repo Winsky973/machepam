@@ -23,6 +23,7 @@ export const ht = {
     free: "Gratis",
     loading: "Chajman…",
     notFoundTitle: "Anons pa jwenn · MachePam",
+    close: "Fèmen",
   },
 
   // Noms des référentiels, par slug
@@ -152,6 +153,7 @@ export const ht = {
   favorite: {
     add: "Mete l nan favori",
     remove: "Retire l nan favori",
+    save: "Sove",
   },
 
   home: {
@@ -184,7 +186,6 @@ export const ht = {
     department: "Depatman",
     withPhotosShort: "Avèk foto",
     removeFilter: "Retire « {filtre} »",
-    close: "Fèmen",
     all: "Tout",
     searchPrompt: "Sa w ap chache?",
     allHaiti: "Tout Ayiti",
@@ -209,7 +210,6 @@ export const ht = {
     seller: "Vandè",
     sellerLabel: "Vandè : {nom}",
     directContact: "Kontak dirèk sou WhatsApp",
-    condition: "Eta :",
     description: "Deskripsyon",
     safetyTitle: "Konsèy sekirite",
     safetyMeet: "Rankontre vandè a nan yon kote piblik, lajounen.",
@@ -217,6 +217,11 @@ export const ht = {
     safetyPapers: "Pou yon tè oswa yon kay, verifye papye yo ak yon notè.",
     contact: "Kontakte sou WhatsApp",
     messageHint: "Mesaj la ap gen tit anons lan ladan l deja.",
+    numberHidden: "Nimewo vandè a pa parèt sou sit la.",
+    share: "Pataje",
+    shareText: "Gade anons sa a sou MachePam : {titre} {url}",
+    breadcrumb: "Chemen",
+    allPhotos: "Wè {n} foto yo",
     back: "Retounen nan anons yo",
     photos: "Foto ({n})",
     photoAlt: "{titre}, foto {i} sou {n}",

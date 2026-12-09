@@ -1,18 +1,24 @@
+import { cache } from "react";
 import Link from "@/components/Lien";
 import { basculerFavori } from "@/app/[langue]/favori/actions";
+import { classeBoutonTexte } from "@/components/Champ";
 import { getUtilisateur } from "@/lib/auth";
 import { contexte } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 
-const classe =
-  "flex h-11 w-11 items-center justify-center rounded-full bg-surface-strong text-ink transition-colors hover:bg-hairline active:bg-hairline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu";
+// Rond blanc posé sur la photo (mobile, tablette) ; « Sove » à côté de
+// « Pataje » sur ordinateur.
+const classes = {
+  rond: "flex h-11 w-11 items-center justify-center rounded-full bg-canvas text-ink shadow-float transition-colors hover:bg-surface-soft active:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu",
+  texte: `${classeBoutonTexte} px-3`,
+};
 
 function Coeur({ plein }: { plein: boolean }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className={`h-5 w-5 ${plein ? "fill-wouj text-wouj" : "fill-none"}`}
+      className={`h-[18px] w-[18px] ${plein ? "fill-wouj text-wouj" : "fill-none"}`}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinejoin="round"
@@ -22,33 +28,48 @@ function Coeur({ plein }: { plein: boolean }) {
   );
 }
 
+// La fiche pose le bouton deux fois (photo, en-tête ordinateur) : une seule
+// lecture de la session et des favoris par requête.
+const lireFavori = cache(async (id: string) => {
+  const utilisateur = await getUtilisateur();
+  if (!utilisateur) return null;
+  const supabase = await supabaseServeur();
+  const { data } = await supabase.from("favoris").select("annonce_id").eq("annonce_id", id).maybeSingle();
+  return { enFavori: Boolean(data) };
+});
+
 // Cœur de la fiche : un formulaire, il marche sans JavaScript. Lit la session :
 // à placer derrière un <Suspense>. chemin : adresse de la fiche, sans préfixe de langue.
-export default async function BoutonFavori({ id, chemin }: { id: string; chemin: string }) {
+export default async function BoutonFavori({
+  id,
+  chemin,
+  variante = "rond",
+}: {
+  id: string;
+  chemin: string;
+  variante?: "rond" | "texte";
+}) {
   const { t: tout, lien } = await contexte();
   const t = tout.favorite;
-  const utilisateur = await getUtilisateur();
-  if (!utilisateur) {
+  const etat = await lireFavori(id);
+  // « rond » : icône seule, nommée par aria-label ; « texte » : nommée par « Sove »
+  const nom = (libelle: string) => (variante === "rond" ? { "aria-label": libelle } : {});
+  const texte = variante === "texte" ? t.save : null;
+
+  if (!etat) {
     return (
-      <Link href={`${lien("/konekte")}?next=${encodeURIComponent(chemin)}`} aria-label={t.add} className={classe}>
+      <Link href={`${lien("/konekte")}?next=${encodeURIComponent(chemin)}`} {...nom(t.add)} className={classes[variante]}>
         <Coeur plein={false} />
+        {texte}
       </Link>
     );
   }
 
-  const supabase = await supabaseServeur();
-  const { data } = await supabase.from("favoris").select("annonce_id").eq("annonce_id", id).maybeSingle();
-  const enFavori = Boolean(data);
-
   return (
-    <form action={basculerFavori.bind(null, id, chemin, !enFavori)}>
-      <button
-        type="submit"
-        aria-pressed={enFavori}
-        aria-label={enFavori ? t.remove : t.add}
-        className={classe}
-      >
-        <Coeur plein={enFavori} />
+    <form action={basculerFavori.bind(null, id, chemin, !etat.enFavori)}>
+      <button type="submit" aria-pressed={etat.enFavori} {...nom(etat.enFavori ? t.remove : t.add)} className={classes[variante]}>
+        <Coeur plein={etat.enFavori} />
+        {texte}
       </button>
     </form>
   );

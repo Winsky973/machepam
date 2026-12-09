@@ -8,6 +8,7 @@ export const fr: Messages = {
     free: "Gratuit",
     loading: "Chargement…",
     notFoundTitle: "Annonce introuvable · MachePam",
+    close: "Fermer",
   },
 
   names: {
@@ -166,6 +167,7 @@ export const fr: Messages = {
   favorite: {
     add: "Ajouter aux favoris",
     remove: "Retirer des favoris",
+    save: "Enregistrer",
   },
 
   home: {
@@ -198,7 +200,6 @@ export const fr: Messages = {
     department: "Département",
     withPhotosShort: "Avec photos",
     removeFilter: "Retirer « {filtre} »",
-    close: "Fermer",
     all: "Tout",
     searchPrompt: "Que cherchez-vous ?",
     allHaiti: "Tout Haïti",
@@ -223,7 +224,6 @@ export const fr: Messages = {
     seller: "Vendeur",
     sellerLabel: "Vendeur : {nom}",
     directContact: "Contact direct sur WhatsApp",
-    condition: "État :",
     description: "Description",
     safetyTitle: "Conseils de sécurité",
     safetyMeet: "Rencontrez le vendeur dans un lieu public, en journée.",
@@ -231,6 +231,11 @@ export const fr: Messages = {
     safetyPapers: "Pour un terrain ou une maison, vérifiez les papiers avec un notaire.",
     contact: "Contacter sur WhatsApp",
     messageHint: "Le message contiendra déjà le titre de l'annonce.",
+    numberHidden: "Le numéro du vendeur n'apparaît pas sur le site.",
+    share: "Partager",
+    shareText: "Regarde cette annonce sur MachePam : {titre} {url}",
+    breadcrumb: "Fil d'Ariane",
+    allPhotos: "Voir les {n} photos",
     back: "Retour aux annonces",
     photos: "Photos ({n})",
     photoAlt: "{titre}, photo {i} sur {n}",
