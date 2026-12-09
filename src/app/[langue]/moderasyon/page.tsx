@@ -25,14 +25,15 @@ type Props = { searchParams: Promise<{ ka?: string | string[]; fet?: string | st
 export default async function Moderasyon({ searchParams }: Props) {
   const { t } = await contexte();
   return (
-    <main
-      id="kontni"
-      className="conteneur flex-1 py-6 sm:py-10"
-    >
-      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{t.moderation.title}</h1>
-      <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
-        <Contenu searchParams={searchParams} />
-      </Suspense>
+    // Maquette : fond gris clair, cartes blanches ; le fond rejoint le pied de
+    // page (-mb-16 compense son mt-16)
+    <main id="kontni" className="-mb-16 flex-1 bg-surface-soft pb-24">
+      <div className="conteneur pt-5 md:pt-7">
+        <h1 className="text-2xl font-bold md:text-[28px]">{t.moderation.title}</h1>
+        <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
+          <Contenu searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -46,7 +47,7 @@ async function Badge({ statut }: { statut: CasModeration["statut"] }) {
   return statut === "kache" ? (
     <BadgeStatut statut="kache" />
   ) : (
-    <span className="inline-flex shrink-0 items-center rounded-full bg-surface-strong px-2.5 py-0.5 text-xs font-semibold text-ink">
+    <span className="inline-flex shrink-0 items-center rounded-md bg-surface-strong px-2 py-0.5 text-xs font-semibold text-ink">
       {t.moderation.pending}
     </span>
   );
@@ -84,37 +85,44 @@ async function Contenu({ searchParams }: Props) {
       {cas.length === 0 ? (
         <p className="mt-8 text-muted">{t.empty}</p>
       ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          {/* Mobile et tablette : le cas choisi passe avant la liste */}
+        // Mobile : le cas choisi au-dessus de la liste ; tablette : la liste
+        // puis le cas dessous (le lien y descend par #detay) ; ordinateur :
+        // liste de 400 px à gauche, cas à droite
+        <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start">
           {choisi && (
-            <div className="lg:order-2">
+            <div id="detay" className="scroll-mt-4 md:order-2">
               <Detail cas={choisi} maintenant={maintenant} />
             </div>
           )}
-          <ul className="flex flex-col gap-3 lg:order-1" aria-label={t.listLabel}>
-            {cas.map((c) => (
-              <li key={c.annonce_id}>
-                <Link
-                  href={lien(`/moderasyon?ka=${c.annonce_id}`)}
-                  aria-current={c.annonce_id === choisi?.annonce_id ? "true" : undefined}
-                  className={`flex flex-col gap-1.5 rounded-card border p-4 transition-colors hover:bg-surface-soft ${
-                    c.annonce_id === choisi?.annonce_id ? "border-ink" : "border-hairline"
-                  } ${focus}`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Badge statut={c.statut} />
-                    <span className="text-sm text-muted">
-                      {remplir(t.reports, { n: c.signalements })} · {depuis(c.premier, maintenant, tout.duration)}
+          <ul className="flex flex-col gap-2.5 md:order-1" aria-label={t.listLabel}>
+            {cas.map((c) => {
+              const actif = c.annonce_id === choisi?.annonce_id;
+              return (
+                <li key={c.annonce_id}>
+                  <Link
+                    href={`${lien(`/moderasyon?ka=${c.annonce_id}`)}#detay`}
+                    prefetch={false}
+                    aria-current={actif ? "true" : undefined}
+                    className={`flex gap-3 rounded-card border bg-canvas p-3.5 transition-colors hover:border-ink ${
+                      actif ? "border-ink ring-1 ring-ink" : "border-hairline"
+                    } ${focus}`}
+                  >
+                    <Vignette photo={c.photo} taille="h-14 w-14" />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                      <Badge statut={c.statut} />
+                      <span className="break-words text-[15px] font-semibold text-ink">{c.titre}</span>
+                      <span className="text-[13px] text-muted">
+                        {remplir(t.reports, { n: c.signalements })} · {depuis(c.premier, maintenant, tout.duration)}
+                      </span>
+                      <span className="text-[13px] text-muted">{c.vendeur_nom || t.noName}</span>
                     </span>
-                  </span>
-                  <span className="break-words font-semibold text-ink">{c.titre}</span>
-                  <span className="text-sm text-muted">{c.vendeur_nom || t.noName}</span>
-                </Link>
-              </li>
-            ))}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           {!choisi && (
-            <p className="hidden text-muted lg:order-2 lg:block">{t.pickOne}</p>
+            <p className="hidden rounded-card border border-dashed border-hairline bg-canvas p-6 text-muted lg:order-2 lg:block">{t.pickOne}</p>
           )}
         </div>
       )}
@@ -135,17 +143,36 @@ async function Tableau({ compteurs }: { compteurs: Compteurs }) {
     { valeur: String(compteurs.bani_semen), libelle: t.bannedThisWeek, tablette: true },
   ];
   return (
-    <dl className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
+    // Mobile : 3 compteurs ; dès la tablette, les 4
+    <dl className="mt-5 grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-4">
       {cases.map((c) => (
         <div
           key={c.libelle}
-          className={`flex flex-col-reverse rounded-card bg-surface-soft p-3 sm:p-4 ${c.tablette ? "hidden sm:flex" : ""}`}
+          className={`flex flex-col-reverse justify-end gap-0.5 rounded-btn border border-hairline bg-canvas px-3 py-2.5 md:rounded-card md:px-5 md:py-4 ${c.tablette ? "hidden md:flex" : ""}`}
         >
-          <dt className="text-xs text-muted sm:text-sm">{c.libelle}</dt>
-          <dd className="text-2xl font-semibold tabular-nums text-ink">{c.valeur}</dd>
+          <dt className="text-xs text-muted md:text-sm">{c.libelle}</dt>
+          <dd className="text-[22px] font-bold tabular-nums text-ink md:text-[28px]">{c.valeur}</dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+// Miniature de l'annonce (liste et détail), case grise sans photo
+function Vignette({ photo, taille }: { photo: string | null; taille: string }) {
+  return photo ? (
+    // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
+    <img
+      src={urlPhoto(cheminMiniature(photo))}
+      alt=""
+      width={160}
+      height={160}
+      loading="lazy"
+      decoding="async"
+      className={`${taille} shrink-0 rounded-[10px] bg-surface-strong object-cover md:rounded-btn`}
+    />
+  ) : (
+    <span aria-hidden="true" className={`${taille} shrink-0 rounded-[10px] bg-surface-strong md:rounded-btn`} />
   );
 }
 
@@ -174,24 +201,15 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
   const kache = cas.statut === "kache";
 
   return (
-    <section aria-labelledby="ka-tit" className="rounded-card border border-hairline p-4 sm:p-6">
-      <div className="flex gap-4">
-        {cas.photo && (
-          // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
-          <img
-            src={urlPhoto(cheminMiniature(cas.photo))}
-            alt=""
-            width={96}
-            height={96}
-            className="h-24 w-24 shrink-0 rounded-btn bg-surface-strong object-cover"
-          />
-        )}
-        <div className="min-w-0">
+    <section aria-labelledby="ka-tit" className="rounded-card border border-hairline bg-canvas p-4 md:p-6">
+      <div className="flex gap-4 md:gap-5">
+        <Vignette photo={cas.photo} taille="h-24 w-24 md:h-40 md:w-40" />
+        <div className="flex min-w-0 flex-col items-start gap-1">
           <Badge statut={cas.statut} />
-          <h2 id="ka-tit" className="mt-1 break-words text-lg font-semibold text-ink">
+          <h2 id="ka-tit" className="break-words text-lg font-bold text-ink md:text-[22px]">
             {cas.titre}
           </h2>
-          <p className="font-semibold tabular-nums">{libellePrix(cas, tout.common.free, langue)}</p>
+          <p className="font-bold tabular-nums md:text-lg">{libellePrix(cas, tout.common.free, langue)}</p>
           <p className="text-sm text-muted">{vendeur}</p>
           {/* Une annonce masquée n'a plus de fiche publique */}
           {!kache && (
@@ -206,20 +224,20 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
         <p className="mt-4 line-clamp-6 whitespace-pre-line break-words text-sm text-body">{cas.description}</p>
       )}
 
-      <h3 className="mt-6 font-semibold text-ink">{remplir(t.reports, { n: cas.signalements })}</h3>
-      <ul className="mt-2 divide-y divide-hairline">
+      <h3 className="mt-5 border-t border-hairline pt-4 font-bold text-ink">{remplir(t.reports, { n: cas.signalements })}</h3>
+      <ul className="mt-2.5 flex flex-col gap-2">
         {signalements.map((s) => (
-          <li key={s.id} className="py-3">
+          <li key={s.id} className="rounded-[10px] bg-surface-soft px-3 py-2.5 text-[15px]">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="font-medium text-ink">{libelleMotif(s.motif, tout)}</span>
-              <span className="text-xs text-muted">{depuis(s.cree_le, maintenant, tout.duration)}</span>
+              <span className="font-semibold text-ink">{libelleMotif(s.motif, tout)}</span>
+              <span className="whitespace-nowrap text-[13px] text-muted">{depuis(s.cree_le, maintenant, tout.duration)}</span>
             </p>
             {s.commentaire && <p className="mt-1 whitespace-pre-line break-words text-sm text-body">« {s.commentaire} »</p>}
           </li>
         ))}
       </ul>
 
-      <form action={decider.bind(null, cas.annonce_id)} className="mt-6 border-t border-hairline pt-6">
+      <form action={decider.bind(null, cas.annonce_id)} className="mt-5 border-t border-hairline pt-4">
         <label htmlFor="ka-not" className="block text-sm font-semibold">
           {t.note}
         </label>
@@ -230,31 +248,30 @@ async function Detail({ cas, maintenant }: { cas: CasModeration; maintenant: num
           maxLength={500}
           className="mt-1.5 w-full rounded-btn border border-champ bg-canvas px-4 py-3 text-base focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
         />
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <button type="submit" name="desizyon" value="remete" className={classeBoutonSecondaire}>
+        {/* Mobile : boutons côte à côte, « Bani » dessous ; ensuite « Bani » à droite */}
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <button type="submit" name="desizyon" value="remete" className={`${classeBoutonSecondaire} flex-1 px-4 md:flex-none md:px-5`}>
             {kache ? t.restore : t.keepOnline}
           </button>
-          <button type="submit" name="desizyon" value="kenbe-kache" className={classeBoutonPrincipal}>
+          <button type="submit" name="desizyon" value="kenbe-kache" className={`${classeBoutonPrincipal} flex-1 px-4 md:flex-none md:px-5`}>
             {kache ? t.keepHidden : t.hide}
           </button>
+          {/* Bannir demande une confirmation : un second bouton, sans JavaScript */}
+          <details className="basis-full open:basis-full md:ml-auto md:basis-auto">
+            <summary className={`inline-flex min-h-11 cursor-pointer list-none items-center px-1 font-semibold text-danger underline underline-offset-4 [&::-webkit-details-marker]:hidden ${focus}`}>
+              {t.ban}
+            </summary>
+            <p className="mt-2 text-sm text-body">{t.banWarning}</p>
+            <button
+              type="submit"
+              name="desizyon"
+              value="bani"
+              className={`mt-3 flex h-12 items-center justify-center rounded-btn bg-danger px-6 font-semibold text-white transition-opacity hover:opacity-90 ${focus}`}
+            >
+              {t.banConfirm}
+            </button>
+          </details>
         </div>
-        {/* Bannir demande une confirmation : un second bouton, sans JavaScript */}
-        <details className="mt-4">
-          <summary className={`inline-flex min-h-11 cursor-pointer items-center font-semibold text-danger underline underline-offset-4 ${focus}`}>
-            {t.ban}
-          </summary>
-          <p className="mt-2 text-sm text-body">
-            {t.banWarning}
-          </p>
-          <button
-            type="submit"
-            name="desizyon"
-            value="bani"
-            className={`mt-3 flex h-12 items-center justify-center rounded-btn bg-danger px-6 font-semibold text-white transition-opacity hover:opacity-90 ${focus}`}
-          >
-            {t.banConfirm}
-          </button>
-        </details>
       </form>
     </section>
   );
