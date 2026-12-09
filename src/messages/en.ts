@@ -409,6 +409,13 @@ export const en: Messages = {
     save: "Save changes",
     saving: "Saving…",
     photosUploading: "Photos are still uploading…",
+    preview: "Preview",
+    previewTitle: "Your listing title",
+    freePrice: "Free",
+    tipsTitle: "To sell faster",
+    tipPhotos: "Use clear photos in good light.",
+    tipCondition: "Describe the condition honestly.",
+    tipDuration: "Your listing stays up for 30 days, and you can renew it.",
     photos: {
       label: "Photos",
       count: "· {n} of {max}",
@@ -421,6 +428,7 @@ export const en: Messages = {
       uploading: "Uploading…",
       add: "Add",
       help: "Photos are compressed on your phone. We remove GPS location. Tap ★ to choose the main photo.",
+      drop: "Drag photos here or click to choose.",
     },
   },
 

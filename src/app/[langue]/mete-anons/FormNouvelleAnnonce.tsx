@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type Brouillon, cleBrouillon, lireBrouillon } from "@/lib/brouillon";
 import type { Langue } from "@/lib/langues";
 import type { Messages } from "@/messages/ht";
@@ -33,12 +33,14 @@ function useBrouillonStocke(cle: string, utilisateurId: string) {
 
 // Publication d'une nouvelle annonce, avec reprise du brouillon gardé sur le téléphone.
 export default function FormNouvelleAnnonce({
+  entete,
   utilisateurId,
   taux,
   t,
   noms,
   langue,
 }: {
+  entete: ReactNode;
   utilisateurId: string;
   taux: number | null;
   t: Messages["listingForm"];
@@ -58,6 +60,7 @@ export default function FormNouvelleAnnonce({
     <FormAnnonce
       // Nouveau montage quand le brouillon arrive (après l'hydratation) ou est effacé
       key={brouillon ? "brouillon" : efface ? "efface" : "vide"}
+      entete={entete}
       dossierPhotos={utilisateurId}
       action={publierAnnonce}
       initiales={brouillon?.valeurs}

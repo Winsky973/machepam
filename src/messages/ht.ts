@@ -399,6 +399,13 @@ export const ht = {
     save: "Anrejistre chanjman yo",
     saving: "Ap anrejistre…",
     photosUploading: "Foto yo poko fin voye…",
+    preview: "Jan l ap parèt",
+    previewTitle: "Tit anons ou a",
+    freePrice: "Gratis",
+    tipsTitle: "Pou vann pi vit",
+    tipPhotos: "Mete foto klè, nan bon limyè.",
+    tipCondition: "Ekri eta a onètman.",
+    tipDuration: "Anons lan dire 30 jou, ou ka renouvle l.",
     photos: {
       label: "Foto",
       count: "· {n} sou {max}",
@@ -411,6 +418,7 @@ export const ht = {
       uploading: "Ap monte…",
       add: "Ajoute",
       help: "Foto yo konprese sou telefòn ou. Nou retire pozisyon GPS yo. Touche ★ pou chwazi premye foto a.",
+      drop: "Rale foto yo isit la oswa klike pou chwazi.",
     },
   },
 

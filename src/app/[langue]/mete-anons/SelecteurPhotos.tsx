@@ -35,6 +35,8 @@ export default function SelecteurPhotos({
   );
   const [enCours, setEnCours] = useState(0);
   const [message, setMessage] = useState("");
+  // Photos glissées au-dessus de la case « Ajoute » (ordinateur)
+  const [survol, setSurvol] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   // Prévient le formulaire tant qu'au moins une photo est en cours d'envoi
@@ -113,23 +115,27 @@ export default function SelecteurPhotos({
   const plein = photos.length + enCours >= MAX_PHOTOS;
 
   return (
-    <div className="flex flex-col gap-2">
-      <span id="photos-label" className="text-sm font-semibold">
+    <div className="flex flex-col gap-2 md:gap-2.5">
+      {/* Titre de la section Foto dès la tablette */}
+      <span id="photos-label" className="text-[15px] font-semibold md:text-lg md:font-bold">
         {t.label}{" "}
-        <span className="font-normal text-muted tabular-nums">
+        <span className="text-[15px] font-normal text-muted tabular-nums">
           {remplir(t.count, { n: photos.length, max: MAX_PHOTOS })}
         </span>
       </span>
       {photos.map((p) => (
         <input key={p.chemin} type="hidden" name="photos" value={p.chemin} />
       ))}
-      <ul aria-labelledby="photos-label" className="grid grid-cols-4 gap-2">
+      <ul aria-labelledby="photos-label" className="grid grid-cols-4 gap-2 md:gap-2.5">
         {photos.map((p, i) => (
-          <li key={p.chemin} className="relative aspect-square overflow-hidden rounded-btn bg-surface-strong">
+          <li
+            key={p.chemin}
+            className={`relative aspect-square overflow-hidden rounded-[10px] bg-surface-strong md:rounded-btn ${i === 0 ? "border-2 border-ink" : ""}`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local, déjà compressé */}
             <img src={p.apercu} alt={remplir(t.photoAlt, { i: i + 1 })} width={320} height={320} className="h-full w-full object-cover" />
             {i === 0 ? (
-              <span className="absolute bottom-1 left-1 rounded-full bg-bleu px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span className="absolute bottom-1 left-1 rounded-md bg-ink px-1.5 py-0.5 text-[11px] font-semibold text-white md:bottom-1.5 md:left-1.5 md:px-2 md:text-xs">
                 {t.main}
               </span>
             ) : (
@@ -153,16 +159,31 @@ export default function SelecteurPhotos({
           </li>
         ))}
         {Array.from({ length: enCours }, (_, i) => (
-          <li key={`c${i}`} className="flex aspect-square items-center justify-center rounded-btn bg-surface-strong text-xs text-muted motion-safe:animate-pulse">
+          <li key={`c${i}`} className="flex aspect-square items-center justify-center rounded-[10px] bg-surface-strong text-xs text-muted motion-safe:animate-pulse md:rounded-btn">
             {t.uploading}
           </li>
         ))}
         {!plein && (
           <li>
-            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-btn border-2 border-dashed border-hairline text-sm text-muted transition-colors hover:border-ink hover:text-ink focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink">
-              <span aria-hidden="true" className="text-2xl">
-                📷
-              </span>
+            <label
+              // Zone de dépôt : on peut aussi y glisser des photos depuis l'ordinateur
+              onDragOver={(e) => {
+                e.preventDefault();
+                setSurvol(true);
+              }}
+              onDragLeave={() => setSurvol(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setSurvol(false);
+                ajouter(e.dataTransfer.files);
+              }}
+              className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-soft focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink md:rounded-btn ${
+                survol ? "border-ink bg-surface-soft" : "border-muted"
+              }`}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
               {t.add}
               <input
                 ref={input}
@@ -176,7 +197,8 @@ export default function SelecteurPhotos({
           </li>
         )}
       </ul>
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-muted md:text-sm">
+        <span className="hidden md:inline">{t.drop} </span>
         {t.help}
       </p>
       <p aria-live="polite" className="text-sm text-wouj empty:hidden">

@@ -413,6 +413,13 @@ export const fr: Messages = {
     save: "Enregistrer les modifications",
     saving: "Enregistrement…",
     photosUploading: "Les photos ne sont pas encore toutes envoyées…",
+    preview: "Aperçu",
+    previewTitle: "Titre de votre annonce",
+    freePrice: "Gratuit",
+    tipsTitle: "Pour vendre plus vite",
+    tipPhotos: "Des photos nettes, avec une bonne lumière.",
+    tipCondition: "Décrivez l'état honnêtement.",
+    tipDuration: "L'annonce dure 30 jours, vous pouvez la renouveler.",
     photos: {
       label: "Photos",
       count: "· {n} sur {max}",
@@ -425,6 +432,7 @@ export const fr: Messages = {
       uploading: "Envoi…",
       add: "Ajouter",
       help: "Les photos sont compressées sur votre téléphone. Nous retirons la position GPS. Touchez ★ pour choisir la photo principale.",
+      drop: "Glissez les photos ici ou cliquez pour les choisir.",
     },
   },
 
