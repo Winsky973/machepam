@@ -1,6 +1,6 @@
 import Link from "@/components/Lien";
 import { Suspense } from "react";
-import AnnonceCard from "@/components/AnnonceCard";
+import AnnonceCard, { classeGrilleAkey } from "@/components/AnnonceCard";
 import NavigationBas from "@/components/NavigationBas";
 import { classeBoutonSecondaire, classeBoutonTexte } from "@/components/Champ";
 import { type Annonce, COLONNES } from "@/lib/annonces";
@@ -18,9 +18,9 @@ export default async function Favori() {
   return (
     <main
       id="kontni"
-      className="conteneur flex-1 py-6 sm:py-10"
+      className="conteneur flex-1 py-6 md:py-8"
     >
-      <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{t.favorites.title}</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-[26px] lg:text-[30px]">{t.favorites.title}</h1>
       <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
         <Liste />
       </Suspense>
@@ -60,7 +60,7 @@ async function Liste() {
   }
 
   return (
-    <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
+    <ul className={`mt-5 md:mt-6 ${classeGrilleAkey}`}>
       {lignes.map(({ annonce_id, annonce }) => (
         <li key={annonce_id} className="flex min-w-0 flex-col gap-1">
           {annonce ? (

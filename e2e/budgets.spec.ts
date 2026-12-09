@@ -15,7 +15,12 @@ const BUDGET_JS = 155 * 1024;
 // (~20 Ko de plus), en échange d'un premier affichage ~2,7 s plus tôt en 3G.
 const BUDGET_ACCUEIL = 220 * 1024;
 const BUDGET_MINIATURE = 15 * 1024;
-const BUDGET_LCP_MS = 2500;
+// Premier affichage (texte de la page) : 2,5 s en Slow 3G. La maquette met les
+// photos des dernières annonces dans le premier écran du téléphone : la plus
+// grande (LCP) arrive après le JS, d'où un budget à part, choisi par
+// l'utilisateur le 9 décembre 2026 (CLAUDE.md, règle 7).
+const BUDGET_FCP_MS = 2500;
+const BUDGET_LCP_MS = 5500;
 
 type Mesure = { url: string; type: string; octets: number };
 
@@ -44,6 +49,18 @@ async function jsInitial(page: Page, somme: (f: (m: Mesure) => boolean) => numbe
     ),
   );
   return somme((m) => m.type === "script" && modernes.has(m.url));
+}
+
+async function fcp(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resoudre) => {
+        new PerformanceObserver((liste) => {
+          const entree = liste.getEntriesByName("first-contentful-paint")[0];
+          if (entree) resoudre(entree.startTime);
+        }).observe({ type: "paint", buffered: true });
+      }),
+  );
 }
 
 async function lcp(page: Page) {
@@ -102,9 +119,10 @@ base("fiche annonce : JS initial dans le budget", async ({ page, browser }) => {
   await contexte.close();
 });
 
-test3g("accueil : LCP sous 2,5 s en Slow 3G", async ({ page }) => {
+test3g("accueil : premier affichage sous 2,5 s et première photo sous 5,5 s en Slow 3G", async ({ page }) => {
   await page.goto("/", { waitUntil: "load" });
-  const ms = await lcp(page);
-  console.log(`LCP Slow 3G : ${(ms / 1000).toFixed(2)} s`);
-  expect(ms).toBeLessThan(BUDGET_LCP_MS);
+  const [premier, plusGrand] = [await fcp(page), await lcp(page)];
+  console.log(`Slow 3G : premier affichage ${(premier / 1000).toFixed(2)} s, LCP ${(plusGrand / 1000).toFixed(2)} s`);
+  expect(premier).toBeLessThan(BUDGET_FCP_MS);
+  expect(plusGrand).toBeLessThan(BUDGET_LCP_MS);
 });

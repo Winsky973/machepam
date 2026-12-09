@@ -32,6 +32,10 @@ export default async function NavigationBas({ actif }: { actif: Entree }) {
             <li key={id} className="flex">
               <Link
                 href={lien(chemin)}
+                // Préchargement seulement vers l'Akèy depuis une autre page : la page
+                // courante est déjà là, et les pages de compte renvoient vers Konekte
+                // sans session (octets perdus sur la 3G)
+                prefetch={id === "akey" && !courant ? null : false}
                 aria-current={courant ? "page" : undefined}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bleu ${
                   courant ? "font-semibold text-wouj" : "text-muted hover:text-ink"

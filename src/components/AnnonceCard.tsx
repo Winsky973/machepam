@@ -18,6 +18,11 @@ import { cheminMiniature } from "@/lib/photos";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu";
 
+// Grille de l'Akèy et de Favori : 2 colonnes (mobile), 3 (tablette), puis des
+// colonnes de 208 px au moins (5 sur 1 200 px)
+export const classeGrilleAkey =
+  "grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-7 lg:grid-cols-[repeat(auto-fill,minmax(208px,1fr))] lg:gap-x-5 lg:gap-y-8";
+
 export default async function AnnonceCard({
   annonce,
   variante = "akey",

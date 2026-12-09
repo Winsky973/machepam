@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { dekonekte } from "@/app/[langue]/auth/actions";
 import { IconeAnonsMwen, IconeFavori, IconeKont } from "@/components/Icones";
 import MenuDeroulant from "@/components/MenuDeroulant";
+import RechercheEntete, { FormRechercheEntete } from "@/components/RechercheEntete";
 import { getUtilisateur } from "@/lib/auth";
 import { initiales } from "@/lib/format";
+import { DEPARTEMENTS } from "@/lib/haiti";
 import { contexte } from "@/lib/i18n";
 import { supabaseServeur } from "@/lib/supabase/server";
 
@@ -12,7 +14,8 @@ import { supabaseServeur } from "@/lib/supabase/server";
 // - mobile : logo et bouton rond du compte ; le reste est dans la barre du bas
 //   (components/NavigationBas) ;
 // - tablette : Pibliye yon anons, Favori, Anons mwen, compte ;
-// - ordinateur : Pibliye yon anons, Favori, compte (Anons mwen est dans son menu).
+// - ordinateur : recherche (Akèy, Chache, fiche), Pibliye yon anons, Favori,
+//   compte (Anons mwen est dans son menu).
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bleu";
 const rond = `h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong ${focus}`;
@@ -21,9 +24,20 @@ const elementMenu = `flex min-h-11 w-full items-center rounded-btn px-3 text-lef
 export default async function Header() {
   const { t: tout, lien } = await contexte();
   const t = tout.header;
+  const recherche = {
+    action: lien("/"),
+    t: {
+      prompt: tout.home.searchPrompt,
+      placeholder: tout.home.searchPlaceholder,
+      where: tout.home.where,
+      allHaiti: tout.home.allHaiti,
+      search: tout.home.search,
+    },
+    departements: DEPARTEMENTS.map((d) => ({ slug: d.slug, nom: tout.names.departments[d.slug] ?? d.nom })),
+  };
   return (
     <header className="sticky top-0 z-20 border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)]">
-      <div className="conteneur flex h-16 items-center justify-between gap-2 md:h-[76px]">
+      <div className="conteneur flex h-16 items-center justify-between gap-2 md:h-[76px] lg:h-[84px] lg:gap-6">
         <Link
           href={lien("/")}
           translate="no"
@@ -32,6 +46,10 @@ export default async function Header() {
         >
           MachePam
         </Link>
+        {/* Ordinateur, sur les pages qui le demandent : recherche dans l'en-tête */}
+        <Suspense fallback={<FormRechercheEntete {...recherche} params={[]} />}>
+          <RechercheEntete {...recherche} />
+        </Suspense>
         <nav aria-label={t.navLabel} className="flex items-center gap-2">
           <Link
             href={lien("/mete-anons")}

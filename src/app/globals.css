@@ -82,6 +82,14 @@ body:has([data-nav-bas]) {
   }
 }
 
+/* Recherche de l'en-tête (components/RechercheEntete) : sur ordinateur, et
+   seulement sur les pages qui posent [data-recherche-entete] */
+@media (width >= 64rem) {
+  body:has([data-recherche-entete]) .recherche-entete {
+    display: flex;
+  }
+}
+
 /* Largeur de la maquette : contenu de 1 200 px au plus, marges de 20 px
    (mobile), 32 px (tablette) et 40 px (ordinateur) */
 @utility conteneur {
