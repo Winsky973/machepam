@@ -17,14 +17,18 @@ type Props = { searchParams: Promise<{ next?: string }> };
 export default async function Pwofil({ searchParams }: Props) {
   const { t } = await contexte();
   return (
+    // Maquette : carte centrée de 480 px sur fond gris clair dès la tablette,
+    // comme Konekte ; le fond rejoint le pied de page (-mb-16 compense son mt-16)
     <main
       id="kontni"
-      className="mx-auto w-full max-w-md flex-1 px-[max(1rem,env(safe-area-inset-left))] py-10"
+      className="flex w-full flex-1 justify-center bg-canvas md:-mb-16 md:items-start md:bg-surface-soft md:px-8 md:pt-16 md:pb-32"
     >
-      <h1 className="text-2xl font-bold">{t.profile.title}</h1>
-      <Suspense fallback={<div className="mt-6 h-72 rounded-card bg-surface-strong" />}>
-        <Contenu searchParams={searchParams} />
-      </Suspense>
+      <div className="w-full max-w-[480px] px-[max(1.25rem,env(safe-area-inset-left))] py-7 md:rounded-card md:border md:border-hairline md:bg-canvas md:p-8 md:shadow-float">
+        <h1 className="text-[26px] font-bold leading-tight">{t.profile.title}</h1>
+        <Suspense fallback={<div className="mt-6 h-72 rounded-card bg-surface-strong" />}>
+          <Contenu searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }
@@ -53,7 +57,7 @@ async function Contenu({ searchParams }: Props) {
         />
       </div>
       {!chemin && moderateur === true && (
-        <Link href={lien("/moderasyon")} className={`${classeBoutonSecondaire} mt-8 w-full sm:w-auto`}>
+        <Link href={lien("/moderasyon")} className={`${classeBoutonSecondaire} mt-8 w-full`}>
           {t.goToModeration}
         </Link>
       )}
