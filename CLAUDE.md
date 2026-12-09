@@ -22,7 +22,7 @@ Elles passent avant la rapidité, l'esthétique et la conversion. Celles marqué
 5. **Pas de Stripe.** Les paiements (V1 : boosts, forfaits) passent uniquement par MonCash et NatCash, derrière une interface `PaymentProvider`.
 6. **RLS partout.** Chaque table du schéma `public` a RLS activée, ses politiques explicites et ses `GRANT` : le projet Supabase n'en donne pas automatiquement.
 7. **Chaque octet compte.**
-   - LCP < 2,5 s en Slow 3G (aujourd'hui ~2,2 s, grâce à `inlineCss`).
+   - Premier affichage < 2,5 s en Slow 3G (grâce à `inlineCss`). LCP < 2,5 s, sauf sur l'Akèy : la maquette y met les photos des dernières annonces dans le premier écran du téléphone, et la première arrive après le JS. Exception choisie le 9 décembre 2026 : LCP de l'Akèy < 5,5 s (~5 s), avec les deux premières miniatures préchargées dès l'en-tête de la page.
    - JS initial < 155 Ko gzip : le socle de Next 16 (React, routeur) pèse ~140 Ko à lui seul, les 100 Ko du PRD ne sont pas tenables ; il reste ~15 Ko pour notre code. Pas de `next/image` (miniatures déjà prêtes : `<img>`), pas de police à télécharger.
    - Accueil < 220 Ko hors images (200 Ko au PRD ; `inlineCss` recopie le CSS dans les données React, ~20 Ko), miniature < 15 Ko.
    - Vérifiés par `e2e/budgets.spec.ts` : un budget dépassé fait échouer les tests.
@@ -93,7 +93,7 @@ src/
       pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
       favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
       moderasyon/               # file des signalements, compteurs, décisions (modérateurs seulement)
-  components/                   # Header (menu du compte : MenuDeroulant), NavigationBas (barre du bas, mobile), Icones, AnnonceCard (versions « akey » et « chache »), BadgeStatut, BadgeEtat, Avis (bandeaux de retour), Champ, Lien (à la place de next/link), SelecteurLangue et BoutonEkonomi (pied de page), EnregistrerSW (service worker)
+  components/                   # Header (menu du compte : MenuDeroulant ; RechercheEntete), NavigationBas (barre du bas, mobile), Icones, AnnonceCard (versions « akey » et « chache »), BadgeStatut, BadgeEtat, Avis (bandeaux de retour), Champ, Lien (à la place de next/link), SelecteurLangue et BoutonEkonomi (pied de page), EnregistrerSW (service worker)
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
@@ -192,7 +192,9 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - largeur : classe `conteneur` (globals.css), 1 200 px au plus, marges de 20, 32 puis 40 px ; l'en-tête et le pied de page l'utilisent ;
   - cartes : `AnnonceCard` version « akey » (grille) ou « chache » (liste sur mobile, grille dès la tablette, avec l'équivalent en devise et l'état) ; badges en coins de 6 px (`rounded-md`) ;
   - bandeaux de retour et erreurs de formulaire : `components/Avis` (tons info, attention, erreur), jamais redessinés à la main ;
-  - navigation : sur mobile, barre du bas (`components/NavigationBas`, posée par Akèy, Favori et Anons mwen avec leur entrée active) et bouton rond du compte ; sur tablette et ordinateur, liens dans l'en-tête ; connecté, l'avatar à initiales ouvre le menu du compte (Anons mwen, Favori, Pwofil, Dekonekte).
+  - navigation : sur mobile, barre du bas (`components/NavigationBas`, posée par Akèy, Favori et Anons mwen avec leur entrée active) et bouton rond du compte ; sur tablette et ordinateur, liens dans l'en-tête ; connecté, l'avatar à initiales ouvre le menu du compte (Anons mwen, Favori, Pwofil, Dekonekte) ;
+  - recherche : pilule « Sa w ap chache? » dans la page (mobile, tablette) ; sur ordinateur, dans l'en-tête (`components/RechercheEntete`), affichée seulement sur les pages qui posent `[data-recherche-entete]` ;
+  - liens : pas de préchargement vers la page affichée ni vers les pages de compte (`prefetch={false}`), chaque Ko compte en 3G.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
 - Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :
   - `wouj` est la seule couleur d'action, `bleu` sert à la marque (couleurs du drapeau, pas celles, provisoires, de la maquette) ;
