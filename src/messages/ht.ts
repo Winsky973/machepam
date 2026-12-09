@@ -280,6 +280,7 @@ export const ht = {
 
   signIn: {
     metaTitle: "Konekte · MachePam",
+    cardTitle: "Konekte oswa enskri",
     title: "Byenveni sou MachePam",
     subtitle: "Konekte pou pibliye ak jere anons ou yo.",
     linkExpired: "Lyen an pa mache ankò (li ekspire oswa li deja itilize). Mande yon nouvo kòd.",

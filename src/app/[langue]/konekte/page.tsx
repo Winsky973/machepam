@@ -10,20 +10,26 @@ export async function generateMetadata() {
 
 type Props = { searchParams: Promise<{ next?: string; ere?: string }> };
 
-// Maquette : plein écran sur mobile ; carte centrée de 480 px sur fond gris
-// clair sur tablette et ordinateur. Le fond gris rejoint le pied de page
-// (-mb-16 compense son mt-16).
+// Maquette : plein écran sur mobile ; dès la tablette, carte centrée de 480 px
+// titrée « Konekte oswa enskri », sur fond gris clair. Le fond gris rejoint le
+// pied de page (-mb-16 compense son mt-16).
+// À l'étape du code, « Tcheke imèl ou » prend la place de l'accueil (:has).
 export default async function Konekte({ searchParams }: Props) {
   const t = (await contexte()).t.signIn;
   return (
     <main
       id="kontni"
-      className="flex w-full flex-1 justify-center bg-canvas sm:-mb-16 sm:items-start sm:bg-surface-soft sm:px-6 sm:pt-16 sm:pb-32"
+      className="flex w-full flex-1 justify-center bg-canvas md:-mb-16 md:items-start md:bg-surface-soft md:px-8 md:pt-20 md:pb-32 lg:pt-16"
     >
-      <div className="w-full max-w-[480px] px-[max(1rem,env(safe-area-inset-left))] py-8 sm:rounded-card sm:bg-canvas sm:p-8 sm:shadow-float">
-        <h1 className="text-balance text-2xl font-bold tracking-tight">{t.title}</h1>
-        <p className="mt-1 text-pretty text-muted">{t.subtitle}</p>
-        <div className="mt-6">
+      <div className="group w-full max-w-[480px] md:overflow-hidden md:rounded-card md:border md:border-hairline md:bg-canvas md:shadow-float">
+        <p className="hidden h-16 items-center justify-center border-b border-surface-strong text-[17px] font-bold md:flex">
+          {t.cardTitle}
+        </p>
+        <div className="px-[max(1.5rem,env(safe-area-inset-left))] py-7 md:p-8">
+          <div className="mb-5 group-has-[[data-etape-code]]:hidden">
+            <h1 className="text-balance text-[26px] font-bold leading-tight">{t.title}</h1>
+            <p className="mt-3 text-pretty text-muted">{t.subtitle}</p>
+          </div>
           <Suspense fallback={<div className="h-72 rounded-card bg-surface-strong" />}>
             <Contenu searchParams={searchParams} />
           </Suspense>
