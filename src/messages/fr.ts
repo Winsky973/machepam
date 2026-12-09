@@ -295,6 +295,7 @@ export const fr: Messages = {
 
   signIn: {
     metaTitle: "Connexion · MachePam",
+    cardTitle: "Se connecter ou s'inscrire",
     title: "Bienvenue sur MachePam",
     subtitle: "Connectez-vous pour publier et gérer vos annonces.",
     linkExpired: "Ce lien ne fonctionne plus (il a expiré ou a déjà servi). Demandez un nouveau code.",

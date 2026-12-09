@@ -292,6 +292,7 @@ export const en: Messages = {
 
   signIn: {
     metaTitle: "Sign in · MachePam",
+    cardTitle: "Sign in or sign up",
     title: "Welcome to MachePam",
     subtitle: "Sign in to post and manage your listings.",
     linkExpired: "This link no longer works (it expired or was already used). Ask for a new code.",
