@@ -65,7 +65,7 @@ export default function FormProfil({
           {t.saved}
         </p>
       )}
-      <button type="submit" disabled={enCours} className={classeBoutonPrincipal}>
+      <button type="submit" disabled={enCours} className={`${classeBoutonPrincipal} h-14 text-[17px]`}>
         {enCours ? t.saving : t.save}
       </button>
     </form>

@@ -88,7 +88,7 @@ src/
       san-koneksyon/            # page affichée par le service worker quand le réseau manque
       kontak/[id]/route.ts      # contact : contact_vendeur() puis 302 vers wa.me (message prérempli dans la langue de l'acheteur)
       mete-anons/               # publier sur une page (FormAnnonce, SelecteurPhotos, actions) ; brouillon local (FormNouvelleAnnonce)
-      anons-mwen/               # mes annonces par onglets (?onglet=), clics WhatsApp ; [id]/modifye pour modifier
+      anons-mwen/               # mes annonces par onglets (?onglet=), clics WhatsApp ; ListeAnnonces : cartes (mobile, 2 colonnes sur tablette) et tableau (ordinateur), menu « … » ; [id]/modifye pour modifier
       konekte/, auth/callback/  # connexion : email → code à 6 chiffres (lien de l'email en secours)
       pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
       favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)

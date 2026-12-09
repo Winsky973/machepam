@@ -1,33 +1,24 @@
 import Link from "@/components/Lien";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/[langue]/auth/actions";
-import BadgeStatut from "@/components/BadgeStatut";
 import Avis from "@/components/Avis";
-import { classeBoutonPrincipal, classeBoutonSecondaire } from "@/components/Champ";
+import { classeBoutonPrincipal } from "@/components/Champ";
 import NavigationBas from "@/components/NavigationBas";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
 import {
   dansOnglet,
   heureDeLaRequete,
-  libelleRappel,
   lireOnglet,
   ONGLETS,
   type Onglet,
   type StatutAffiche,
   suiviExpiration,
-  texteExpiration,
 } from "@/lib/cycle";
-import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
-import { trouverCategorie } from "@/lib/haiti";
-import { type Contexte, type Messages, contexte } from "@/lib/i18n";
-import { remplir } from "@/messages/remplir";
-import { cheminAnnonce } from "@/lib/liens";
+import { contexte } from "@/lib/i18n";
 import { lireQuota, messageLimite } from "@/lib/limites";
-import { cheminMiniature } from "@/lib/photos";
 import { supabaseServeur } from "@/lib/supabase/server";
-import { changerStatut, renouvelerAnnonce } from "./actions";
-import BoutonSupprimer from "./BoutonSupprimer";
+import { CarteAnnonce, TableauAnnonces } from "./ListeAnnonces";
 
 export async function generateMetadata() {
   return { title: (await contexte()).t.myListings.metaTitle };
@@ -35,17 +26,13 @@ export async function generateMetadata() {
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bleu";
 const lienDiscret = `flex h-11 items-center rounded-btn px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft ${focus}`;
-const elementMenu = `flex min-h-11 w-full items-center rounded-btn px-3 text-left text-sm font-semibold text-ink hover:bg-surface-soft ${focus}`;
 
 type Params = { avi?: string | string[]; onglet?: string | string[] };
 type Props = { searchParams: Promise<Params> };
 
 export default function AnonsMwen({ searchParams }: Props) {
   return (
-    <main
-      id="kontni"
-      className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:py-10"
-    >
+    <main id="kontni" className="conteneur flex-1 pb-8 pt-4 md:pt-7 lg:pb-12 lg:pt-8">
       <Suspense fallback={null}>
         <AvisRetour searchParams={searchParams} />
       </Suspense>
@@ -122,22 +109,24 @@ async function Contenu({ searchParams }: Props) {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[26px] font-bold">{t.title}</h1>
+        <h1 className="text-[26px] font-bold lg:text-[30px]">{t.title}</h1>
+        {/* Mobile et tablette : bouton rond ; ordinateur : bouton avec son libellé */}
         <Link
           href={lien("/mete-anons")}
           aria-label={t.publish}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wouj text-white transition-colors hover:bg-wouj-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wouj text-white transition-colors hover:bg-wouj-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Plus />
+        </Link>
+        <Link href={lien("/mete-anons")} className={`${classeBoutonPrincipal} hidden gap-2 px-5 lg:flex`}>
+          <Plus />
+          {t.publish}
         </Link>
       </div>
-      <div className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted">
-        <p className="min-w-0 break-words">
-          {profil?.nom || utilisateur.email}
-          {profil?.whatsapp && <> · WhatsApp +{profil.whatsapp}</>}
-        </p>
+      {/* Ligne du compte (sans le numéro WhatsApp, C7) ; sur ordinateur, ces
+          liens sont dans le menu de l'avatar de l'en-tête */}
+      <div className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted lg:hidden">
+        <p className="min-w-0 break-words">{profil?.nom || utilisateur.email}</p>
         <span aria-hidden="true">·</span>
         <Link href={lien("/pwofil")} className={`${lienDiscret} -mx-2 px-2 text-muted underline underline-offset-4`}>
           {t.profile}
@@ -158,8 +147,11 @@ async function Contenu({ searchParams }: Props) {
         </div>
       ) : (
         <>
-          <nav aria-label={t.tabsLabel} className="sans-barre -mx-[max(1rem,env(safe-area-inset-left))] mt-4 overflow-x-auto px-[max(1rem,env(safe-area-inset-left))]">
-            <ul className="flex gap-5 border-b border-hairline">
+          <nav
+            aria-label={t.tabsLabel}
+            className="sans-barre -mx-[max(1.25rem,env(safe-area-inset-left))] mt-4 overflow-x-auto px-[max(1.25rem,env(safe-area-inset-left))] md:mx-0 md:px-0 lg:mt-5"
+          >
+            <ul className="flex gap-5 border-b border-hairline lg:gap-7">
               {onglets.map((o) => {
                 const actif = o.id === onglet;
                 return (
@@ -182,11 +174,15 @@ async function Contenu({ searchParams }: Props) {
           {visibles.length === 0 ? (
             <p className="mt-8 text-center text-muted">{t.emptyTab}</p>
           ) : (
-            <ul className="mt-2 grid sm:grid-cols-2 sm:gap-x-6">
-              {visibles.map((a) => (
-                <CarteAnnonce key={a.id} annonce={a} klik={klikParAnnonce.get(a.id) ?? 0} maintenant={maintenant} ctx={ctx} />
-              ))}
-            </ul>
+            <>
+              {/* Mobile : liste ; tablette : 2 colonnes ; ordinateur : tableau */}
+              <ul className="mt-2 grid md:grid-cols-2 md:gap-x-8 lg:hidden">
+                {visibles.map((a) => (
+                  <CarteAnnonce key={a.id} annonce={a} klik={klikParAnnonce.get(a.id) ?? 0} maintenant={maintenant} ctx={ctx} />
+                ))}
+              </ul>
+              <TableauAnnonces annonces={visibles} klikParAnnonce={klikParAnnonce} maintenant={maintenant} ctx={ctx} />
+            </>
           )}
         </>
       )}
@@ -194,151 +190,8 @@ async function Contenu({ searchParams }: Props) {
   );
 }
 
-type AnnonceAffichee = Omit<AnnonceDuVendeur, "statut"> & {
-  statut: StatutAffiche;
-  suivi: ReturnType<typeof suiviExpiration>;
-};
-
-function CarteAnnonce({
-  annonce: a,
-  klik,
-  maintenant,
-  ctx: { t: tout, langue, lien },
-}: {
-  annonce: AnnonceAffichee;
-  klik: number;
-  maintenant: number;
-  ctx: Contexte;
-}) {
-  const t = tout.myListings;
-  const enVerification = a.statut === "ap-verifye" || a.statut === "kache";
-  const infos =
-    a.statut === "aktif"
-      ? remplir(t.clicks, { n: klik, expiration: texteExpiration(a.expire_le, maintenant, tout.expiry) })
-      : a.statut === "ekspire"
-        ? texteExpiration(a.expire_le, maintenant, tout.expiry)
-        : enVerification
-          ? t.underReview
-          : remplir(t.publishedOn, { date: formatDate(a.cree_le, langue) });
-
-  return (
-    <li className="flex flex-col gap-3 border-b border-hairline py-4">
-      <Link href={lien(a.statut === "aktif" ? cheminAnnonce(a) : `/anons-mwen/${a.id}/modifye`)} className={`flex gap-3.5 rounded-btn ${focus}`}>
-        <div className="h-[84px] w-[84px] shrink-0 overflow-hidden rounded-btn bg-surface-strong">
-          {a.photos[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
-            <img
-              src={urlPhoto(cheminMiniature(a.photos[0]))}
-              alt=""
-              width={84}
-              height={84}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span aria-hidden="true" className="flex h-full items-center justify-center text-3xl">
-              {trouverCategorie(a.categorie)?.icone ?? "📦"}
-            </span>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <BadgeStatut statut={a.statut} />
-          <p className="line-clamp-2 break-words font-semibold text-ink">{a.titre}</p>
-          <p className="text-[15px] font-bold tabular-nums text-ink">{libellePrix(a, tout.common.free, langue)}</p>
-          <p className="text-sm text-muted">{infos}</p>
-        </div>
-      </Link>
-
-      {a.suivi.joursRestants !== null && (
-        <p className="w-fit rounded-full bg-statut-verifye px-2.5 py-0.5 text-xs font-semibold text-statut-verifye-texte">
-          {libelleRappel(a.suivi.joursRestants, tout.expiry)}
-        </p>
-      )}
-      {enVerification && (
-        <p className="rounded-btn bg-statut-verifye px-3 py-2.5 text-sm leading-snug text-statut-verifye-texte">
-          {t.reviewNote}
-        </p>
-      )}
-      {a.statut === "kache-ekip" && (
-        <p className="rounded-btn bg-statut-kache px-3 py-2.5 text-sm leading-snug text-statut-kache-texte">
-          {t.hiddenNote}
-        </p>
-      )}
-
-      <div className="flex gap-2">
-        {a.suivi.renouvelable && (
-          <form action={renouvelerAnnonce.bind(null, a.id)} className="flex-1">
-            <button type="submit" className={`${classeBoutonPrincipal} h-11! w-full px-3! text-[15px]`}>
-              {t.renew}
-            </button>
-          </form>
-        )}
-        {a.statut === "aktif" && (
-          <>
-            <Link href={lien(`/anons-mwen/${a.id}/modifye`)} className={`${classeBoutonSecondaire} h-11! flex-1 px-3! text-[15px]`}>
-              {t.edit}
-            </Link>
-            <form action={changerStatut.bind(null, a.id, "vann")} className="flex-1">
-              <button type="submit" className={`${classeBoutonSecondaire} h-11! w-full px-3! text-[15px]`}>
-                {t.markSold}
-              </button>
-            </form>
-          </>
-        )}
-        <MenuActions annonce={a} t={t} lien={lien} />
-      </div>
-    </li>
-  );
-}
-
-// Menu « … » : les actions moins fréquentes. <details> : aucun JavaScript.
-function MenuActions({
-  annonce: a,
-  t,
-  lien,
-}: {
-  annonce: AnnonceAffichee;
-  t: Messages["myListings"];
-  lien: Contexte["lien"];
-}) {
-  return (
-    <details className="group relative ml-auto">
-      <summary
-        aria-label={remplir(t.moreActions, { titre: a.titre })}
-        className={`flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-btn border border-hairline bg-canvas hover:bg-surface-soft [&::-webkit-details-marker]:hidden ${focus}`}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.8" />
-          <circle cx="12" cy="12" r="1.8" />
-          <circle cx="19" cy="12" r="1.8" />
-        </svg>
-      </summary>
-      <div className="absolute right-0 z-20 mt-1 flex w-52 flex-col rounded-card border border-hairline bg-canvas p-1 shadow-float">
-        {a.statut === "aktif" && (
-          <Link href={lien(cheminAnnonce(a))} className={elementMenu}>
-            {t.view}
-          </Link>
-        )}
-        {a.statut !== "aktif" && (
-          <Link href={lien(`/anons-mwen/${a.id}/modifye`)} className={elementMenu}>
-            {t.edit}
-          </Link>
-        )}
-        {a.statut === "vann" && (
-          <form action={changerStatut.bind(null, a.id, "aktif")}>
-            <button type="submit" className={elementMenu}>
-              {t.relist}
-            </button>
-          </form>
-        )}
-        <BoutonSupprimer
-          id={a.id}
-          titre={a.titre}
-          className={elementMenu}
-          t={{ confirm: t.deleteConfirm, deleting: t.deleting, delete: t.delete }}
-        />
-      </div>
-    </details>
-  );
-}
+const Plus = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
