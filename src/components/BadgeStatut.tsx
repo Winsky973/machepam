@@ -19,7 +19,7 @@ export default async function BadgeStatut({ statut, className = "" }: { statut: 
   const libelle = (await contexte()).t.status[statut];
   const classe = CLASSES[statut];
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${classe} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-semibold ${classe} ${className}`}>
       {libelle}
     </span>
   );

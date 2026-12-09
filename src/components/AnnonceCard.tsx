@@ -1,58 +1,112 @@
 import Link from "@/components/Lien";
+import BadgeEtat from "@/components/BadgeEtat";
 import type { Annonce } from "@/lib/annonces";
-import { formatDate, libellePrix, urlPhoto } from "@/lib/format";
-import { trouverCategorie } from "@/lib/haiti";
+import { equivalentPrix, formatDate, libellePrix, urlPhoto } from "@/lib/format";
+import { trouverCategorie, trouverDepartement } from "@/lib/haiti";
 import { contexte } from "@/lib/i18n";
 import { cheminAnnonce } from "@/lib/liens";
 import { cheminMiniature } from "@/lib/photos";
 
-// Carte « photo d'abord » : image arrondie, puis quelques lignes d'infos, sans cadre.
+// Carte d'annonce de la maquette, en deux versions :
+// - « akey » : photo carrée, titre, prix en gras, « commune, département · date »,
+//   et la catégorie posée sur la photo ;
+// - « chache » : en liste sur mobile (miniature de 104 px), en grille dès la
+//   tablette ; ajoute l'équivalent dans l'autre devise (ou « Pri a ka negosye »)
+//   et le badge d'état.
 // La miniature (320 px, < 15 Ko) est déjà compressée à l'envoi : un simple <img>,
 // next/image ajouterait ~6 Ko de JS pour rien (pas d'optimisation serveur).
-export default async function AnnonceCard({ annonce, prioritaire = false }: { annonce: Annonce; prioritaire?: boolean }) {
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu";
+
+export default async function AnnonceCard({
+  annonce,
+  variante = "akey",
+  taux = null,
+  prioritaire = false,
+}: {
+  annonce: Annonce;
+  variante?: "akey" | "chache";
+  taux?: number | null;
+  prioritaire?: boolean;
+}) {
   const { t, langue, lien } = await contexte();
   const categorie = trouverCategorie(annonce.categorie);
-  const photo = annonce.photos[0];
+  const departement = trouverDepartement(annonce.departement);
+  const lieu = [annonce.commune, departement && (t.names.departments[departement.slug] ?? departement.nom)]
+    .filter(Boolean)
+    .join(", ");
+  const date = formatDate(annonce.cree_le, langue);
+  const prix = libellePrix(annonce, t.common.free, langue);
+  const chache = variante === "chache";
+
+  // Équivalent indicatif au taux du jour, ou « prix à débattre » quand il n'y a pas d'équivalent
+  const equivalent = !annonce.gratuit && taux ? equivalentPrix(annonce.prix, annonce.devise, taux, langue) : null;
+  const sousPrix = equivalent
+    ? `≈ ${equivalent}`
+    : annonce.a_debattre && !annonce.gratuit
+      ? t.listing.priceNegotiable
+      : null;
+
+  const photo = (
+    <div
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-surface-strong transition-shadow group-hover:shadow-float group-focus-visible:shadow-float ${
+        chache
+          ? "h-[104px] w-[104px] rounded-btn text-4xl md:aspect-square md:h-auto md:w-full md:rounded-card md:text-6xl"
+          : "aspect-square rounded-card text-5xl md:text-6xl"
+      }`}
+    >
+      {annonce.photos[0] ? (
+        // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
+        <img
+          // CORS : le service worker peut garder la miniature (scripts/service-worker.js)
+          crossOrigin="anonymous"
+          src={urlPhoto(cheminMiniature(annonce.photos[0]))}
+          alt=""
+          width={320}
+          height={320}
+          decoding="async"
+          loading={prioritaire ? "eager" : "lazy"}
+          fetchPriority={prioritaire ? "high" : "auto"}
+          className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+        />
+      ) : (
+        <span aria-hidden="true" className="transition-transform duration-300 motion-safe:group-hover:scale-110">
+          {categorie?.icone ?? "📦"}
+        </span>
+      )}
+      {categorie && (
+        <span
+          className={`absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float md:left-2.5 md:top-2.5 ${
+            chache ? "hidden md:block" : ""
+          }`}
+        >
+          {t.names.categories[categorie.slug] ?? categorie.nom}
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <Link
       href={lien(cheminAnnonce(annonce))}
-      className="group flex min-w-0 flex-col gap-2 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu"
+      className={`group flex min-w-0 rounded-card ${focus} ${
+        chache ? "gap-3.5 border-b border-surface-strong py-3 md:flex-col md:gap-2 md:border-0 md:py-0" : "flex-col gap-2"
+      }`}
     >
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card bg-surface-strong text-5xl transition-shadow group-hover:shadow-float group-focus-visible:shadow-float sm:text-6xl">
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- miniature déjà préparée à l'envoi (src/lib/photos.ts)
-          <img
-            // CORS : le service worker peut garder la miniature (scripts/service-worker.js)
-            crossOrigin="anonymous"
-            src={urlPhoto(cheminMiniature(photo))}
-            alt=""
-            width={320}
-            height={320}
-            decoding="async"
-            loading={prioritaire ? "eager" : "lazy"}
-            fetchPriority={prioritaire ? "high" : "auto"}
-            className="h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-          />
-        ) : (
-          <span aria-hidden="true" className="transition-transform duration-300 motion-safe:group-hover:scale-110">
-            {categorie?.icone ?? "📦"}
+      {photo}
+      <div className="flex min-w-0 flex-1 flex-col gap-1 px-0.5">
+        <h3 className={`line-clamp-2 break-words font-semibold leading-snug text-ink ${chache ? "text-base" : "text-[15px]"}`}>
+          {annonce.titre}
+        </h3>
+        <p className={`font-bold tabular-nums text-ink ${chache ? "text-[17px] md:text-base" : "text-base"}`}>{prix}</p>
+        {chache && sousPrix && <p className="text-[13px] tabular-nums text-muted">{sousPrix}</p>}
+        <p className="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-muted">
+          {chache && annonce.etat && <BadgeEtat etat={annonce.etat} noms={t.names.conditions} />}
+          <span className="truncate">{chache ? annonce.commune : lieu}</span>
+          <span aria-hidden="true" className="-mx-1">
+            ·
           </span>
-        )}
-        {categorie && (
-          <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink shadow-float sm:left-3 sm:top-3">
-            {t.names.categories[categorie.slug] ?? categorie.nom}
-          </span>
-        )}
-      </div>
-      <div className="min-w-0 px-0.5 text-sm leading-snug">
-        <h3 className="line-clamp-2 break-words font-semibold text-ink">{annonce.titre}</h3>
-        <p className="mt-0.5 flex min-w-0 gap-1 text-muted">
-          <span className="truncate">{annonce.commune}</span>
-          <span aria-hidden="true">·</span>
-          <span className="shrink-0">{formatDate(annonce.cree_le, langue)}</span>
-        </p>
-        <p className="mt-1 font-semibold tabular-nums text-ink">
-          {libellePrix(annonce, t.common.free, langue)}
+          <span className="shrink-0">{date}</span>
         </p>
       </div>
     </Link>

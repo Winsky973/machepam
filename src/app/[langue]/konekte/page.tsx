@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Avis from "@/components/Avis";
 import { cheminSur } from "@/lib/auth";
 import { contexte } from "@/lib/i18n";
 import FormKonekte from "./FormKonekte";
@@ -38,9 +39,9 @@ async function Contenu({ searchParams }: Props) {
   return (
     <>
       {ere && (
-        <p role="alert" className="mb-4 rounded-btn bg-wouj/10 p-3 text-sm text-wouj">
+        <Avis ton="erreur" className="mb-4">
           {t.linkExpired}
-        </p>
+        </Avis>
       )}
       <FormKonekte next={cheminSur(next)} t={t.form} />
     </>

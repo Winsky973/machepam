@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import Avis from "@/components/Avis";
 import BoutonFavori from "@/components/BoutonFavori";
 import SignalerAnnonce from "@/components/SignalerAnnonce";
 import { lireTaux, trouverAnnonce } from "@/lib/annonces";
@@ -81,7 +82,7 @@ export default async function PageAnnonce({ params, searchParams }: PropsPage) {
       className="mx-auto w-full max-w-[1080px] flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-4 sm:px-6 sm:pt-6"
     >
       <Suspense fallback={null}>
-        <Avis searchParams={searchParams} />
+        <AvisRetour searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<Squelette texte={t.common.loading} />}>
         <Contenu params={params} searchParams={searchParams} />
@@ -106,16 +107,14 @@ function Squelette({ texte }: { texte: string }) {
 // Retour de /kontak/[id] quand WhatsApp n'a pas pu s'ouvrir (?kontak=…),
 // ou d'un signalement (?siyale=…)
 
-async function Avis({ searchParams }: Pick<PropsPage, "searchParams">) {
+async function AvisRetour({ searchParams }: Pick<PropsPage, "searchParams">) {
   const [{ kontak, siyale }, { t }] = await Promise.all([searchParams, contexte()]);
   const avis =
     (typeof kontak === "string" ? (t.listing.contactNotices as Record<string, string>)[kontak] : undefined) ??
     (typeof siyale === "string" ? (t.report.notices as Record<string, string>)[siyale] : undefined);
   if (!avis) return null;
   return (
-    <p role="alert" className="mb-4 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
-      {avis}
-    </p>
+    <Avis className="mb-4">{avis}</Avis>
   );
 }
 

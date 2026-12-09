@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import Avis from "@/components/Avis";
 import BadgeStatut from "@/components/BadgeStatut";
 import { classeBoutonPrincipal, classeBoutonSecondaire } from "@/components/Champ";
 import { exigerConnexion } from "@/lib/auth";
@@ -75,9 +76,7 @@ async function Contenu({ searchParams }: Props) {
   return (
     <>
       {avis && (
-        <p role="alert" className="mt-4 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
-          {avis}
-        </p>
+        <Avis className="mt-4">{avis}</Avis>
       )}
 
       {compteurs.data && <Tableau compteurs={compteurs.data} />}

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useActionState, useCallback, useEffect, useRef, useState } from "react";
+import Avis from "@/components/Avis";
 import Champ, { classeBoutonPrincipal, classeChamp } from "@/components/Champ";
 import { brouillonDepuisFormulaire, estVide } from "@/lib/brouillon";
 import { equivalentPrix, type Devise } from "@/lib/format";
@@ -382,9 +383,7 @@ export default function FormAnnonce({
       </Section>
 
       {e.general && (
-        <p role="alert" className="rounded-btn bg-wouj/10 p-3 text-sm text-wouj">
-          {e.general}
-        </p>
+        <Avis ton="erreur">{e.general}</Avis>
       )}
 
       {/* Mobile : bouton collé en bas de l'écran, toujours à portée de pouce */}

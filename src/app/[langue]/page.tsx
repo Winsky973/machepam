@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
+import Avis from "@/components/Avis";
 import NavigationBas from "@/components/NavigationBas";
 import { classeBoutonSecondaire, classeBoutonTexte, classeChamp } from "@/components/Champ";
 import { lireTaux, rechercherAnnonces } from "@/lib/annonces";
@@ -53,9 +54,7 @@ async function AvisSignalement({ searchParams }: { searchParams: Promise<Params>
   const avis = typeof siyale === "string" ? ((await contexte()).t.report.notices as Record<string, string>)[siyale] : undefined;
   if (!avis) return null;
   return (
-    <p role="alert" className="mx-auto mb-4 max-w-3xl rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
-      {avis}
-    </p>
+    <Avis className="mx-auto mb-4 max-w-3xl">{avis}</Avis>
   );
 }
 
@@ -331,9 +330,22 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
       </nav>
 
       {annonces.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4">
+        // Recherche ou filtre (Chache) : liste sur mobile, grille dès la tablette ; sinon grille de l'Akèy
+        <div
+          className={
+            actif
+              ? "flex flex-col md:grid md:grid-cols-2 md:gap-x-4 md:gap-y-8 lg:grid-cols-3"
+              : "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4"
+          }
+        >
           {annonces.map((a, i) => (
-            <AnnonceCard key={a.id} annonce={a} prioritaire={debutDeListe && i < 2} />
+            <AnnonceCard
+              key={a.id}
+              annonce={a}
+              variante={actif ? "chache" : "akey"}
+              taux={taux}
+              prioritaire={debutDeListe && i < 2}
+            />
           ))}
         </div>
       ) : !actif ? (

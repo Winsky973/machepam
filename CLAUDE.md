@@ -93,7 +93,7 @@ src/
       pwofil/                   # profil (nom, WhatsApp), suppression du compte (EfaseKont)
       favori/                   # favoris du compte ; cœur de la fiche dans components/BoutonFavori (formulaire, sans JS)
       moderasyon/               # file des signalements, compteurs, décisions (modérateurs seulement)
-  components/                   # Header (menu du compte : MenuDeroulant), NavigationBas (barre du bas, mobile), Icones, AnnonceCard, Champ, Lien (à la place de next/link), SelecteurLangue et BoutonEkonomi (pied de page), EnregistrerSW (service worker)
+  components/                   # Header (menu du compte : MenuDeroulant), NavigationBas (barre du bas, mobile), Icones, AnnonceCard (versions « akey » et « chache »), BadgeStatut, BadgeEtat, Avis (bandeaux de retour), Champ, Lien (à la place de next/link), SelecteurLangue et BoutonEkonomi (pied de page), EnregistrerSW (service worker)
   lib/
     supabase/                   # config, public (sans session), server (cookies), client
     annonces.ts                 # lectures cachées ("use cache")
@@ -190,6 +190,8 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
 - Mise en page de la maquette (`docs/plan-maquette.md` suit son intégration, étape par étape) :
   - une seule interface, points de rupture `md` (768 px, tablette) et `lg` (1 024 px, ordinateur) ;
   - largeur : classe `conteneur` (globals.css), 1 200 px au plus, marges de 20, 32 puis 40 px ; l'en-tête et le pied de page l'utilisent ;
+  - cartes : `AnnonceCard` version « akey » (grille) ou « chache » (liste sur mobile, grille dès la tablette, avec l'équivalent en devise et l'état) ; badges en coins de 6 px (`rounded-md`) ;
+  - bandeaux de retour et erreurs de formulaire : `components/Avis` (tons info, attention, erreur), jamais redessinés à la main ;
   - navigation : sur mobile, barre du bas (`components/NavigationBas`, posée par Akèy, Favori et Anons mwen avec leur entrée active) et bouton rond du compte ; sur tablette et ordinateur, liens dans l'en-tête ; connecté, l'avatar à initiales ouvre le menu du compte (Anons mwen, Favori, Pwofil, Dekonekte).
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
 - Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :

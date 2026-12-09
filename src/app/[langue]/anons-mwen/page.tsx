@@ -2,6 +2,7 @@ import Link from "@/components/Lien";
 import { Suspense } from "react";
 import { dekonekte } from "@/app/[langue]/auth/actions";
 import BadgeStatut from "@/components/BadgeStatut";
+import Avis from "@/components/Avis";
 import { classeBoutonPrincipal, classeBoutonSecondaire } from "@/components/Champ";
 import NavigationBas from "@/components/NavigationBas";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
@@ -46,7 +47,7 @@ export default function AnonsMwen({ searchParams }: Props) {
       className="mx-auto w-full max-w-3xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:py-10"
     >
       <Suspense fallback={null}>
-        <Avis searchParams={searchParams} />
+        <AvisRetour searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<div className="h-96 rounded-card bg-surface-strong" />}>
         <Contenu searchParams={searchParams} />
@@ -57,7 +58,7 @@ export default function AnonsMwen({ searchParams }: Props) {
 }
 
 // Retour d'une action refusée par la base (?avi=limit, ?avi=bloke pour un compte banni)
-async function Avis({ searchParams }: Props) {
+async function AvisRetour({ searchParams }: Props) {
   const [{ avi }, { t: tout }] = await Promise.all([searchParams, contexte()]);
   const t = tout.limits;
   const message =
@@ -68,9 +69,9 @@ async function Avis({ searchParams }: Props) {
         : null;
   if (!message) return null;
   return (
-    <p role="alert" className="mb-6 rounded-card border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+    <Avis ton="attention" className="mb-6">
       {message}
-    </p>
+    </Avis>
   );
 }
 
