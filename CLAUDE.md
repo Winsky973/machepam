@@ -197,6 +197,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - filtres : un seul panneau (`app/[langue]/PanneauFiltres`), popover du navigateur sans JS ouvert par le bouton « Filtè » : feuille du bas sur mobile, panneau de droite sur tablette (et sur l'Akèy à l'ordinateur), colonne fixe à gauche sur ordinateur pendant une recherche ; filtres actifs en puces à retirer ; tri dans un `MenuDeroulant` ;
   - fiche : photo d'un bord à l'autre sur mobile, retour, Pataje et cœur posés dessus (« Pataje » et « Sove » près du titre sur ordinateur, avec le fil d'Ariane) ; galerie 1 + 2 sur tablette, 1 + 4 sur ordinateur, toutes les photos dans un popover ; carte de contact et Konsèy sekirite à droite dès la tablette ; signalement dans un popover (feuille du bas, fenêtre centrée) ;
   - Pataje : lien de partage `wa.me/?text=…` sans destinataire, le seul `wa.me` permis dans une page (vérifié par `e2e/parcours.spec.ts` et `e2e/langues.spec.ts`) ;
+  - Konekte et Pwofil : carte centrée de 480 px sur fond gris clair dès la tablette ; Moderasyon : fond gris, cartes blanches, liste puis cas (`?ka=`), côte à côte sur ordinateur ;
   - liens : pas de préchargement vers la page affichée ni vers les pages de compte (`prefetch={false}`), chaque Ko compte en 3G.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
 - Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :
