@@ -154,6 +154,11 @@ export const en: Messages = {
     signIn: "Sign in",
     publishShort: "Post",
     publish: "Post a listing",
+    home: "Home",
+    myListings: "My listings",
+    profile: "Profile",
+    signOut: "Sign out",
+    mainNav: "Main navigation",
   },
 
   favorite: {

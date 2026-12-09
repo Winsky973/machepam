@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { dekonekte } from "@/app/[langue]/auth/actions";
 import BadgeStatut from "@/components/BadgeStatut";
 import { classeBoutonPrincipal, classeBoutonSecondaire } from "@/components/Champ";
+import NavigationBas from "@/components/NavigationBas";
 import { type AnnonceDuVendeur, COLONNES_VENDEUR } from "@/lib/annonces";
 import { exigerConnexion, getProfil } from "@/lib/auth";
 import {
@@ -50,6 +51,7 @@ export default function AnonsMwen({ searchParams }: Props) {
       <Suspense fallback={<div className="h-96 rounded-card bg-surface-strong" />}>
         <Contenu searchParams={searchParams} />
       </Suspense>
+      <NavigationBas actif="anons-mwen" />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
+import NavigationBas from "@/components/NavigationBas";
 import { classeBoutonSecondaire, classeBoutonTexte } from "@/components/Champ";
 import { type Annonce, COLONNES } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
@@ -17,12 +18,13 @@ export default async function Favori() {
   return (
     <main
       id="kontni"
-      className="mx-auto w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-6 sm:px-6 sm:py-10"
+      className="conteneur flex-1 py-6 sm:py-10"
     >
       <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{t.favorites.title}</h1>
       <Suspense fallback={<div className="mt-6 h-64 rounded-card bg-surface-strong" />}>
         <Liste />
       </Suspense>
+      <NavigationBas actif="favori" />
     </main>
   );
 }

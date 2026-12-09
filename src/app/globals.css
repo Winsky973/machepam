@@ -71,6 +71,32 @@ body {
   color: var(--color-ink);
 }
 
+/* Barre de navigation du bas (mobile, components/NavigationBas) : le bas de
+   la page reste visible au-dessus d'elle */
+body:has([data-nav-bas]) {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+@media (width >= 48rem) {
+  body:has([data-nav-bas]) {
+    padding-bottom: 0;
+  }
+}
+
+/* Largeur de la maquette : contenu de 1 200 px au plus, marges de 20 px
+   (mobile), 32 px (tablette) et 40 px (ordinateur) */
+@utility conteneur {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
 /* Mobile : pas de délai de double-tap, pas de flash bleu Android au toucher */
 a,
 button,

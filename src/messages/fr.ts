@@ -156,6 +156,11 @@ export const fr: Messages = {
     signIn: "Se connecter",
     publishShort: "Publier",
     publish: "Déposer une annonce",
+    home: "Accueil",
+    myListings: "Mes annonces",
+    profile: "Profil",
+    signOut: "Se déconnecter",
+    mainNav: "Navigation principale",
   },
 
   favorite: {
