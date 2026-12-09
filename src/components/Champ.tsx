@@ -16,12 +16,12 @@ export default function Champ({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="text-[15px] font-semibold">
         {label}
       </label>
       {children}
       {aide && !erreur && (
-        <p id={`${id}-aide`} className="text-xs text-muted">
+        <p id={`${id}-aide`} className="text-[13px] text-muted">
           {aide}
         </p>
       )}

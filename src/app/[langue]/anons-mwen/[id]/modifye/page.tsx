@@ -1,7 +1,8 @@
 import Link from "@/components/Lien";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { modifierAnnonce } from "@/app/[langue]/mete-anons/actions";
+import Entete from "@/app/[langue]/mete-anons/Entete";
 import FormAnnonce from "@/app/[langue]/mete-anons/FormAnnonce";
 import { COLONNES, type Annonce } from "@/lib/annonces";
 import { exigerConnexion } from "@/lib/auth";
@@ -19,28 +20,34 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default async function ModifyeAnons({ params }: Props) {
   const { t: tout, lien } = await contexte();
   const t = tout.publish;
-  return (
-    <main
-      id="kontni"
-      className="mx-auto w-full max-w-xl flex-1 px-[max(1rem,env(safe-area-inset-left))] py-8 sm:py-10"
-    >
+  const entete = (
+    <div>
       <Link
         href={lien("/anons-mwen")}
         className="-ml-2 inline-flex h-11 items-center gap-1 rounded-btn px-2 text-sm font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-bleu"
       >
         <span aria-hidden="true">←</span> {t.myAccount}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">{t.editTitle}</h1>
-      <div className="mt-6">
-        <Suspense fallback={<div className="h-[36rem] rounded-card bg-surface-strong" />}>
-          <Contenu params={params} />
-        </Suspense>
-      </div>
+      <Entete titre={t.editTitle} />
+    </div>
+  );
+  return (
+    <main id="kontni" className="conteneur flex-1 pb-8 pt-3 md:pb-12 md:pt-5 lg:pt-6">
+      <Suspense
+        fallback={
+          <div className="flex max-w-[680px] flex-col gap-6">
+            {entete}
+            <div className="h-[36rem] rounded-card bg-surface-strong" />
+          </div>
+        }
+      >
+        <Contenu params={params} entete={entete} />
+      </Suspense>
     </main>
   );
 }
 
-async function Contenu({ params }: Props) {
+async function Contenu({ params, entete }: Props & { entete: ReactNode }) {
   const [{ id }, utilisateur] = await Promise.all([params, exigerConnexion("/anons-mwen")]);
   if (!UUID.test(id)) notFound();
 
@@ -59,6 +66,7 @@ async function Contenu({ params }: Props) {
 
   return (
     <FormAnnonce
+      entete={entete}
       dossierPhotos={utilisateur.id}
       action={modifierAnnonce.bind(null, annonce.id)}
       photosInitiales={annonce.photos}
