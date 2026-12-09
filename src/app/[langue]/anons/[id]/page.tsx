@@ -204,6 +204,7 @@ async function Contenu({ params, searchParams }: PropsPage) {
             </p>
           </div>
           <div className="hidden shrink-0 items-center gap-1 lg:flex">
+            {/* Ordinateur : WhatsApp Web dans un autre onglet, la fiche reste ouverte */}
             <a href={partage} target="_blank" rel="noopener nofollow" className={`${classeBoutonTexte} px-3`}>
               <IconePataje />
               {t.listing.share}
@@ -234,7 +235,9 @@ async function Contenu({ params, searchParams }: PropsPage) {
             <IconeRetour />
           </Link>
           <div className="absolute right-4 top-4 flex gap-2.5 md:right-5 md:top-5 lg:hidden">
-            <a href={partage} target="_blank" rel="noopener nofollow" aria-label={t.listing.share} className={classeRond}>
+            {/* Même onglet : le téléphone ouvre wa.me dans l'application WhatsApp
+                et la fiche reste derrière (un nouvel onglet resterait ouvert au retour) */}
+            <a href={partage} rel="nofollow" aria-label={t.listing.share} className={classeRond}>
               <IconePataje />
             </a>
             <Suspense fallback={<span className="block h-11 w-11 rounded-full bg-canvas shadow-float" />}>
