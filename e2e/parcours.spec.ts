@@ -107,7 +107,9 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   const bouton = page.getByRole("link", { name: "Kontakte sou WhatsApp" }).first();
   await expect(bouton).toHaveAttribute("href", `/kontak/${id}`);
   const html = await (await page.request.get(chemin)).text();
-  expect(html).not.toMatch(/wa\.me|whatsapp"\s*:/i);
+  // Seul lien wa.me permis : Pataje, partage sans destinataire (wa.me/?text=…)
+  expect(html).not.toMatch(/wa\.me\/(?!\?text=)|whatsapp"\s*:/i);
+  expect(html).toMatch(/wa\.me\/\?text=/);
   // Aperçu WhatsApp : titre, image et adresse à jour
   expect(html).toMatch(/<meta property="og:title"/);
   expect(html).toMatch(/<meta property="og:image"/);

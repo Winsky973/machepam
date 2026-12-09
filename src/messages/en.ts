@@ -8,6 +8,7 @@ export const en: Messages = {
     free: "Free",
     loading: "Loading…",
     notFoundTitle: "Listing not found · MachePam",
+    close: "Close",
   },
 
   names: {
@@ -164,6 +165,7 @@ export const en: Messages = {
   favorite: {
     add: "Save this listing",
     remove: "Remove from saved",
+    save: "Save",
   },
 
   home: {
@@ -196,7 +198,6 @@ export const en: Messages = {
     department: "Department",
     withPhotosShort: "With photos",
     removeFilter: "Remove “{filtre}”",
-    close: "Close",
     all: "All",
     searchPrompt: "What are you looking for?",
     allHaiti: "All of Haiti",
@@ -221,7 +222,6 @@ export const en: Messages = {
     seller: "Seller",
     sellerLabel: "Seller: {nom}",
     directContact: "Direct contact on WhatsApp",
-    condition: "Condition:",
     description: "Description",
     safetyTitle: "Safety tips",
     safetyMeet: "Meet the seller in a public place, during the day.",
@@ -229,6 +229,11 @@ export const en: Messages = {
     safetyPapers: "For land or a house, check the papers with a notary.",
     contact: "Contact on WhatsApp",
     messageHint: "The message will already include the listing title.",
+    numberHidden: "The seller's number is never shown on the site.",
+    share: "Share",
+    shareText: "Check out this listing on MachePam: {titre} {url}",
+    breadcrumb: "Breadcrumb",
+    allPhotos: "See all {n} photos",
     back: "Back to listings",
     photos: "Photos ({n})",
     photoAlt: "{titre}, photo {i} of {n}",
