@@ -194,6 +194,7 @@ On fait évoluer les tables existantes : on ajoute des colonnes, on ne recrée r
   - bandeaux de retour et erreurs de formulaire : `components/Avis` (tons info, attention, erreur), jamais redessinés à la main ;
   - navigation : sur mobile, barre du bas (`components/NavigationBas`, posée par Akèy, Favori et Anons mwen avec leur entrée active) et bouton rond du compte ; sur tablette et ordinateur, liens dans l'en-tête ; connecté, l'avatar à initiales ouvre le menu du compte (Anons mwen, Favori, Pwofil, Dekonekte) ;
   - recherche : pilule « Sa w ap chache? » dans la page (mobile, tablette) ; sur ordinateur, dans l'en-tête (`components/RechercheEntete`), affichée seulement sur les pages qui posent `[data-recherche-entete]` ;
+  - filtres : un seul panneau (`app/[langue]/PanneauFiltres`), popover du navigateur sans JS ouvert par le bouton « Filtè » : feuille du bas sur mobile, panneau de droite sur tablette (et sur l'Akèy à l'ordinateur), colonne fixe à gauche sur ordinateur pendant une recherche ; filtres actifs en puces à retirer ; tri dans un `MenuDeroulant` ;
   - liens : pas de préchargement vers la page affichée ni vers les pages de compte (`prefetch={false}`), chaque Ko compte en 3G.
 - Prix : afficher l'équivalent dans l'autre devise en texte secondaire, au taux du jour.
 - Design : la maquette (sources dans `docs/maquette/`, règles dans `docs/maquette.md`), jetons dans `@theme inline` de [src/app/globals.css](src/app/globals.css) :
