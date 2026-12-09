@@ -1,6 +1,7 @@
 import Link from "@/components/Lien";
 import { Suspense } from "react";
 import AnnonceCard from "@/components/AnnonceCard";
+import NavigationBas from "@/components/NavigationBas";
 import { classeBoutonSecondaire, classeBoutonTexte, classeChamp } from "@/components/Champ";
 import { lireTaux, rechercherAnnonces } from "@/lib/annonces";
 import { filtreActif, lienListe, lireFiltres, lirePosition, nombreFiltres, triParDefaut, TRIS } from "@/lib/filtres";
@@ -26,7 +27,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
   return (
     <main
       id="kontni"
-      className="mx-auto w-full max-w-7xl flex-1 px-[max(1rem,env(safe-area-inset-left))] pt-6 sm:px-6 sm:pt-8"
+      className="conteneur flex-1 pt-6 sm:pt-8"
     >
       <Suspense fallback={null}>
         <AvisSignalement searchParams={searchParams} />
@@ -40,6 +41,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       <Suspense fallback={<Chargement texte={tout.common.loading} />}>
         <Recherche searchParams={searchParams} />
       </Suspense>
+      <NavigationBas actif="akey" />
     </main>
   );
 }
@@ -269,7 +271,7 @@ async function Recherche({ searchParams }: { searchParams: Promise<Params> }) {
 
       <nav
         aria-label={t.category}
-        className="sans-barre -mx-[max(1rem,env(safe-area-inset-left))] mt-6 flex snap-x scroll-px-4 gap-6 overflow-x-auto overscroll-x-contain border-b border-hairline px-[max(1rem,env(safe-area-inset-left))] sm:-mx-6 sm:mt-8 sm:gap-8 sm:px-6"
+        className="sans-barre -mx-[max(1.25rem,env(safe-area-inset-left))] mt-6 flex snap-x scroll-px-5 gap-6 overflow-x-auto overscroll-x-contain border-b border-hairline px-[max(1.25rem,env(safe-area-inset-left))] sm:mt-8 sm:gap-8 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10"
       >
         {CATEGORIES.map((c) => {
           const choisie = f.kat === c.slug;

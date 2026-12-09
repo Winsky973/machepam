@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { equivalentPrix, formatPrix, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
+import { equivalentPrix, formatPrix, initiales, libellePrix, lienWhatsApp, normaliserWhatsApp } from "./format";
 import { ht } from "@/messages/ht";
 
 const NBSP = " "; // espace insécable avant la devise
@@ -70,5 +70,16 @@ describe("lienWhatsApp", () => {
     expect(lien.origin).toBe("https://wa.me");
     expect(lien.pathname).toBe("/50937123456");
     expect(lien.searchParams.get("text")).toContain("“Moto Haojue 125”");
+  });
+});
+
+describe("initiales", () => {
+  it("prend les deux premiers mots du nom", () => {
+    expect(initiales("Jean Pierre Louis")).toBe("JP");
+    expect(initiales("  élise  ")).toBe("É");
+  });
+  it("se rabat sur l'email, puis sur « ? »", () => {
+    expect(initiales("", "marie@example.com")).toBe("M");
+    expect(initiales(null)).toBe("?");
   });
 });

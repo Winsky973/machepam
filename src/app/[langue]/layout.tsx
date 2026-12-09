@@ -54,20 +54,23 @@ export default async function RootLayout({ children }: LayoutProps<"/[langue]">)
         <EnregistrerSW />
         <Header />
         {children}
+        {/* Maquette (ordinateur) : © à gauche, langues à droite ; sur mobile, les blocs s'empilent */}
         <footer className="mt-16 border-t border-hairline bg-surface-soft pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-[max(1rem,env(safe-area-inset-left))] py-8 text-sm text-muted sm:flex-row sm:justify-between sm:px-6">
-            <p>
-              © 2026 <span translate="no">MachePam</span> · {t.site.madeFor}{" "}
-              <span aria-hidden="true">🇭🇹</span>
-            </p>
-            <p>{t.site.footerSafety}</p>
-          </div>
-          <div className="mx-auto max-w-7xl px-[max(1rem,env(safe-area-inset-left))] pb-6 text-sm text-muted sm:px-6">
-            <SelecteurLangue langue={langue} libelle={t.site.languages} />
-            {/* Lit le cookie du mode économie : arrive après le reste de la page */}
-            <Suspense fallback={<div className="min-h-11" />}>
-              <BoutonEkonomi />
-            </Suspense>
+          <div className="conteneur flex flex-col gap-4 py-7 text-sm text-muted lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+            <div className="flex flex-col gap-1">
+              <p>
+                © 2026 <span translate="no">MachePam</span> · {t.site.madeFor}{" "}
+                <span aria-hidden="true">🇭🇹</span>
+              </p>
+              <p>{t.site.footerSafety}</p>
+            </div>
+            <div className="flex flex-col gap-1 lg:items-end">
+              <SelecteurLangue langue={langue} libelle={t.site.languages} />
+              {/* Lit le cookie du mode économie : arrive après le reste de la page */}
+              <Suspense fallback={<div className="min-h-11" />}>
+                <BoutonEkonomi />
+              </Suspense>
+            </div>
           </div>
         </footer>
       </body>

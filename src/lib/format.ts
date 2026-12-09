@@ -66,3 +66,11 @@ export function normaliserWhatsApp(saisie: string): string | null {
 export function urlPhoto(chemin: string) {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/foto/${chemin}`;
 }
+
+// Initiales de l'avatar (en-tête) : premières lettres des deux premiers mots
+// du nom, sinon de l'adresse email ; « ? » s'il n'y a rien.
+export function initiales(nom: string | null | undefined, email?: string | null) {
+  const mots = (nom ?? "").trim().split(/\s+/).filter(Boolean);
+  const lettres = mots.length ? mots.slice(0, 2).map((m) => [...m][0]).join("") : [...(email ?? "").trim()][0] ?? "?";
+  return lettres.toLocaleUpperCase("fr");
+}

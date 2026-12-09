@@ -141,7 +141,12 @@ export const ht = {
     myAccount: "Kont mwen",
     signIn: "Konekte",
     publishShort: "Pibliye",
-    publish: "Mete yon anons",
+    publish: "Pibliye yon anons",
+    home: "Akèy",
+    myListings: "Anons mwen",
+    profile: "Pwofil",
+    signOut: "Dekonekte",
+    mainNav: "Navigasyon",
   },
 
   favorite: {
