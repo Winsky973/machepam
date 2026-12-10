@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Avis from "@/components/Avis";
 import BoutonFavori from "@/components/BoutonFavori";
+import CompterVue from "@/components/CompterVue";
 import { classeBoutonPrincipal, classeBoutonTexte } from "@/components/Champ";
 import { IconeBouclier, IconeFemen, IconeMesaj, IconePataje, IconeRetour } from "@/components/Icones";
 import SignalerAnnonce from "@/components/SignalerAnnonce";
@@ -169,6 +170,8 @@ async function Contenu({ params, searchParams }: PropsPage) {
 
   return (
     <>
+      {/* Nombre de vues, montré au vendeur seulement (Anons mwen) */}
+      <CompterVue id={annonce.id} />
       <div className="flex flex-col">
         {/* Ordinateur : fil d'Ariane */}
         <nav aria-label={t.listing.breadcrumb} className="mb-6 hidden text-sm text-muted lg:block">

@@ -26,11 +26,13 @@ export type AnnonceAffichee = Omit<AnnonceDuVendeur, "statut"> & {
 export function CarteAnnonce({
   annonce: a,
   klik,
+  vues,
   maintenant,
   ctx: { t: tout, langue, lien },
 }: {
   annonce: AnnonceAffichee;
   klik: number;
+  vues: number;
   maintenant: number;
   ctx: Contexte;
 }) {
@@ -38,7 +40,7 @@ export function CarteAnnonce({
   const enVerification = enRevue(a);
   const infos =
     a.statut === "aktif"
-      ? remplir(t.clicks, { n: klik, expiration: texteExpiration(a.expire_le, maintenant, tout.expiry) })
+      ? remplir(t.stats, { vues, n: klik, expiration: texteExpiration(a.expire_le, maintenant, tout.expiry) })
       : texteDate(a, maintenant, { t: tout, langue });
 
   return (
@@ -124,17 +126,19 @@ function texteDate(a: AnnonceAffichee, maintenant: number, { t, langue }: Pick<C
   return remplir(t.myListings.publishedOn, { date: formatDate(a.cree_le, langue) });
 }
 
-// Ordinateur : tableau (Anons, Estati, Klik WhatsApp, Dat, Aksyon) ; les vizit
-// viendront avec C4. Les annonces en revue ou masquées par l'équipe sont
-// expliquées dans des bandeaux sous le tableau.
+// Ordinateur : tableau (Anons, Estati, Vizit, Klik WhatsApp, Dat, Aksyon). Les
+// annonces en revue ou masquées par l'équipe sont expliquées dans des bandeaux
+// sous le tableau.
 export function TableauAnnonces({
   annonces,
   klikParAnnonce,
+  vuesParAnnonce,
   maintenant,
   ctx,
 }: {
   annonces: AnnonceAffichee[];
   klikParAnnonce: Map<string, number>;
+  vuesParAnnonce: Map<string, number>;
   maintenant: number;
   ctx: Contexte;
 }) {
@@ -149,6 +153,7 @@ export function TableauAnnonces({
           <tr className="border-b border-hairline">
             <th scope="col" className={entete}>{t.columns.listing}</th>
             <th scope="col" className={entete}>{t.columns.status}</th>
+            <th scope="col" className={entete}>{t.columns.views}</th>
             <th scope="col" className={entete}>{t.columns.clicks}</th>
             <th scope="col" className={entete}>{t.columns.date}</th>
             <th scope="col" className={`${entete} pr-0 text-right`}>{t.columns.actions}</th>
@@ -189,6 +194,7 @@ export function TableauAnnonces({
               <td className="py-4 pr-4">
                 <BadgeStatut statut={a.statut} />
               </td>
+              <td className="py-4 pr-4 tabular-nums">{vuesParAnnonce.get(a.id) ?? 0}</td>
               <td className="py-4 pr-4 tabular-nums">{klikParAnnonce.get(a.id) ?? 0}</td>
               <td className="py-4 pr-4 text-sm text-muted">
                 {/* Bientôt expirée : la pastille de rappel remplace la date */}
