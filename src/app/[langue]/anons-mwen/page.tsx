@@ -65,7 +65,7 @@ async function AvisRetour({ searchParams }: Props) {
 async function Contenu({ searchParams }: Props) {
   const utilisateur = await exigerConnexion("/anons-mwen");
   const supabase = await supabaseServeur();
-  const [{ onglet: brut }, profil, { data }, { data: kliks }, enRevue, maintenant] = await Promise.all([
+  const [{ onglet: brut }, profil, { data }, { data: kliks }, { data: vues }, enRevue, maintenant] = await Promise.all([
     searchParams,
     getProfil(utilisateur.id),
     supabase
@@ -75,6 +75,8 @@ async function Contenu({ searchParams }: Props) {
       .order("cree_le", { ascending: false }),
     // Totaux de contacts WhatsApp (jamais l'identité des acheteurs)
     supabase.rpc("klik_mes_annonces"),
+    // Nombre de vues (une par visiteur et par jour), pour le vendeur seulement
+    supabase.rpc("vues_mes_annonces"),
     // Annonces masquées qui attendent encore la modération (sans les signalements eux-mêmes)
     supabase.rpc("mes_annonces_en_revue"),
     heureDeLaRequete(),
@@ -82,6 +84,9 @@ async function Contenu({ searchParams }: Props) {
 
   const klikParAnnonce = new Map(
     ((kliks ?? []) as { annonce_id: string; klik: number }[]).map((k) => [k.annonce_id, k.klik]),
+  );
+  const vuesParAnnonce = new Map(
+    ((vues ?? []) as { annonce_id: string; vues: number }[]).map((v) => [v.annonce_id, v.vues]),
   );
   // En cas d'erreur, toute annonce masquée reste présentée comme en revue
   const idsEnRevue = enRevue.error ? null : new Set((enRevue.data ?? []) as string[]);
@@ -178,10 +183,10 @@ async function Contenu({ searchParams }: Props) {
               {/* Mobile : liste ; tablette : 2 colonnes ; ordinateur : tableau */}
               <ul className="mt-2 grid md:grid-cols-2 md:gap-x-8 lg:hidden">
                 {visibles.map((a) => (
-                  <CarteAnnonce key={a.id} annonce={a} klik={klikParAnnonce.get(a.id) ?? 0} maintenant={maintenant} ctx={ctx} />
+                  <CarteAnnonce key={a.id} annonce={a} klik={klikParAnnonce.get(a.id) ?? 0} vues={vuesParAnnonce.get(a.id) ?? 0} maintenant={maintenant} ctx={ctx} />
                 ))}
               </ul>
-              <TableauAnnonces annonces={visibles} klikParAnnonce={klikParAnnonce} maintenant={maintenant} ctx={ctx} />
+              <TableauAnnonces annonces={visibles} klikParAnnonce={klikParAnnonce} vuesParAnnonce={vuesParAnnonce} maintenant={maintenant} ctx={ctx} />
             </>
           )}
         </>

@@ -92,6 +92,11 @@ test("Kontakte sans session renvoie vers Konekte, sans numéro", async ({ reques
 });
 
 test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
+  // Lecture seule : un navigateur piloté n'envoie aucune vue (components/CompterVue)
+  const vues: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.includes("/vizit/")) vues.push(r.url());
+  });
   await page.goto("/");
   const carte = page.locator('a[href^="/anons/"]').first();
   test.skip((await carte.count()) === 0, "Aucune annonce en ligne pour l'instant");
@@ -127,6 +132,7 @@ test("une fiche annonce s'ouvre depuis l'accueil", async ({ page }) => {
   const siyale = page.getByRole("link", { name: "Siyale anons sa a" });
   await expect(siyale).toHaveAttribute("href", `/konekte?next=${encodeURIComponent(chemin)}`);
   await expect(page.getByRole("button", { name: "Voye siyalman an" })).toHaveCount(0);
+  expect(vues).toEqual([]);
 });
 
 test("robots.txt et sitemap.xml listent les annonces, pas les pages de compte", async ({ request }) => {

@@ -347,7 +347,7 @@ export const fr: Messages = {
       verifye: "En vérification",
     },
     emptyTab: "Aucune annonce dans cette rubrique.",
-    clicks: "{n} {n|clic|clics} WhatsApp · {expiration}",
+    stats: "{vues} {vues|vue|vues} · {n} {n|clic|clics} WhatsApp · {expiration}",
     underReview: "Masquée pendant que l'équipe MachePam l'examine",
     publishedOn: "Publiée le {date}",
     reviewNote:
@@ -357,7 +357,7 @@ export const fr: Messages = {
     renewShort: "Renouveler",
     reviewBanner: "« {titre} » a reçu plusieurs signalements. Un membre de l'équipe MachePam l'examinera sous 24 h.",
     hiddenBanner: "L'équipe MachePam a masqué « {titre} » après examen.",
-    columns: { listing: "Annonce", status: "Statut", clicks: "Clics WhatsApp", date: "Date", actions: "Actions" },
+    columns: { listing: "Annonce", status: "Statut", views: "Vues", clicks: "Clics WhatsApp", date: "Date", actions: "Actions" },
     edit: "Modifier",
     markSold: "Marquer vendue",
     moreActions: "Plus d'actions pour {titre}",
